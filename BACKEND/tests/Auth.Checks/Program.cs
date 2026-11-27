@@ -197,7 +197,9 @@ try
     Check((await client.PostAsJsonAsync("/api/Gastos/crear", new {})).StatusCode == HttpStatusCode.Unauthorized,
         "Gastos bloquea escritura anónima");
     Check((await client.GetAsync("/api/MovimientoCaja/listar?idSesionCaja=1")).StatusCode == HttpStatusCode.Unauthorized, "Movimientos bloquea consulta anonima");
+    var inicioLoginUtc = DateTime.UtcNow;
     var token = await Token(await Login("admin", "Password123"));
+    var finLoginUtc = DateTime.UtcNow;
     using (var scope = app.Services.CreateScope())
     {
         var evento = await scope.ServiceProvider.GetRequiredService<SistemaDbContext>().AuditoriaEventos.Include(e => e.Detalles).SingleAsync();
@@ -207,6 +209,9 @@ try
             "Login guarda responsable validado, fecha y referencia sin credenciales");
     }
     var jwt = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(token);
+    Check(jwt.ValidTo >= inicioLoginUtc.AddMinutes(300).AddSeconds(-1) &&
+        jwt.ValidTo <= finLoginUtc.AddMinutes(300),
+        "Sesión interna aplica el máximo de 300 minutos cuando se configuran 720");
     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
     foreach (var gastoRoute in new[] { "/api/Gastos/crear", "/CrearGasto" })
     {
@@ -266,7 +271,6 @@ try
             eventos[3].Detalles.Single().ValorAnterior == "false" && eventos[3].Detalles.Single().ValorNuevo == "true",
             "Estados se registran en detalles");
     }
-    Check(jwt.ValidTo <= DateTime.UtcNow.AddMinutes(61), "Sesión interna respeta el máximo actual de 60 minutos");
     Check(jwt.Claims.All(c => !c.Value.Contains("Password123") && !c.Value.StartsWith("$2")), "JWT sin contraseña ni hash en sus claims");
     client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
     var listing = await client.GetStringAsync("/api/Usuario");

@@ -163,7 +163,7 @@ ASP.NET Core lee variables del proceso y permite reemplazar las claves de `appse
 | `Jwt__Key` | Clave para firmar y validar JWT. | Obligatoria; al menos 32 bytes UTF-8. No está definida en `appsettings.json`. |
 | `Jwt__Issuer` | Emisor del token. | Base: `SistemaPV`. |
 | `Jwt__Audience` | Destinatario del token. | Base: `SistemaPVUsuarios`. |
-| `Jwt__DurationInMinutes` | Duración del token en minutos. | Base: `720`; debe ser mayor que cero. |
+| `Jwt__DurationInMinutes` | Duración configurada del token en minutos. Los JWT internos tienen un máximo de 300 minutos. | Base: `720`. Debe ser mayor que cero. |
 | `OPENAI_API_KEY` | Clave del proveedor para el asistente de IA. | Obligatoria para utilizar el asistente. |
 | `OPENAI_MODEL` | Identificador del modelo utilizado por el asistente. | Obligatoria para utilizar el asistente; no hay valor predeterminado. |
 | `ASPNETCORE_ENVIRONMENT` | Entorno de ejecución. | Los perfiles locales establecen `Development`. |

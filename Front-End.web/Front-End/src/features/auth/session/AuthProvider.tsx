@@ -1,5 +1,6 @@
 import { clearCatalogLookupCache } from '../../../shared/cache/catalogLookupCache'
 import { requestJson } from '../../../shared/api/httpClient'
+import { clearSaleDraft, keepSaleDraftFor } from '../../sales/utils/saleDraftStorage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { AuthContext } from './AuthContext'
@@ -12,6 +13,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const currentSession = useRef<StaffSession | null>(null)
   const logout = useCallback((message = '') => {
     const previous = currentSession.current
+    if (!message) clearSaleDraft()
     clearCatalogLookupCache()
     currentSession.current = null
     if (!message && previous && previous.expiresAt > Date.now()) {
@@ -30,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     clearCatalogLookupCache()
     setNotice('')
+    keepSaleDraftFor(next.user.id)
     currentSession.current = next
     setSession(next)
   }, [logout])

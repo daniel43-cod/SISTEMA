@@ -11,7 +11,7 @@
 
 ## Sesiones
 
-Los JWT internos duran como máximo 30 minutos (o menos si `Jwt:DurationInMinutes` es menor). No se implementó renovación automática: al expirar se debe iniciar sesión de nuevo.
+Los JWT internos emitidos al iniciar sesión duran como máximo 300 minutos (5 horas). Si `Jwt:DurationInMinutes` es menor, se aplica ese valor. Al expirar se debe iniciar sesión de nuevo.
 
 Cada petición con un JWT interno comprueba el usuario y su rol en la base de datos. Se deniega el acceso si no existen, están inactivos, el rol cambió o cambió el hash de contraseña. La versión de credencial es un HMAC; no incluye el hash de contraseña como dato visible del token. Si la base falla, se deniega la sesión.
 

@@ -12,6 +12,7 @@ namespace API_SISTEMA.Services
 {
     public class JwtService
     {
+        private const int MaxDuracionSesionInternaMinutos = 300;
 
         private readonly JwtSettings _jwtSettings;
 
@@ -61,8 +62,8 @@ namespace API_SISTEMA.Services
                 audience: _jwtSettings.Audience,
                 claims: claims,
                 expires: DateTime.UtcNow.AddMinutes(tipoCuenta == "usuario"
-                //tiempo de expiracion del tocken
-                    ? Math.Min(_jwtSettings.DurationInMinutes, 720) : _jwtSettings.DurationInMinutes),
+                    ? Math.Min(_jwtSettings.DurationInMinutes, MaxDuracionSesionInternaMinutos)
+                    : _jwtSettings.DurationInMinutes),
                 signingCredentials: credenciales
             );
 

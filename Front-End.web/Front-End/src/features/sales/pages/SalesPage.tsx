@@ -1,6 +1,7 @@
 import { PendingCreation } from '../../../shared/api/PendingCreation'
 import { catalogSaleLines } from '../utils/catalogSelection'
 import { SaleCatalog } from '../components/SaleCatalog'
+import { clearSaleDraft, loadSaleDraft, saveSaleDraft } from '../utils/saleDraftStorage'
 import type { SurtidoCatalogSelection } from '../../public-catalog/types/product'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
@@ -74,6 +75,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
   const [loadError, setLoadError] = useState('')
   const [revision, setRevision] = useState(0)
   const [rows, setRows] = useState<SaleDraft[]>([{ key: 0, text: '', selection: null }])
+  const [draftReady, setDraftReady] = useState(false)
+  const [draftNotice, setDraftNotice] = useState('')
   const nextRowKey = useRef(1)
   const [surtidoEditor, setSurtidoEditor] = useState<{ option: SaleOption; key: number; initial?: SaleLine } | null>(null)
   const [pendingRows, setPendingRows] = useState<Set<number>>(() => new Set())
@@ -99,6 +102,12 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
   const busy = useRef(false)
   const operationId = useRef('')
   if (!operationId.current) operationId.current = createOperationId()
+  const userId = session?.user.id
+  const sessionExpiresAt = session?.expiresAt
+  useEffect(() => {
+    if (order || !draftReady || userId === undefined || sessionExpiresAt === undefined) return
+    saveSaleDraft(userId, sessionExpiresAt, rows.flatMap(row => row.selection ? [row.selection] : []))
+  }, [order, draftReady, userId, sessionExpiresAt, rows])
   useEffect(() => {
     if (!token) return
     const controller = new AbortController()
@@ -126,6 +135,20 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
                 return { ...row, selection: product && presentation ? { ...row.selection, product, presentation } : null }
               }))
             }
+          } else if (!seeded.current && userId !== undefined) {
+            seeded.current = true
+            const draft = loadSaleDraft(userId)
+            const currentOptions = new Map(saleOptions(catalog).map(option => [option.presentation.id_producto_presentacion, option]))
+            const restored = draft.flatMap(({ presentationId, quantity, discount, componentes }, key) => {
+              const option = currentOptions.get(presentationId)
+              return option ? [{ key, text: option.label, selection: { product: option.product,
+                presentation: option.presentation, quantity, discount, componentes } }] : []
+            })
+            if (restored.length) { setRows(restored); nextRowKey.current = draft.length }
+            if (restored.length < draft.length) {
+              setDraftNotice(`Hay ${draft.length - restored.length} líneas del borrador que ya no están disponibles. Revisa el carrito antes de cobrar.`)
+            }
+            setDraftReady(true)
           }
         }
       } catch (failure) {
@@ -135,7 +158,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       } finally { if (!controller.signal.aborted) setLoading(false) }
     })()
     return () => controller.abort()
-  }, [token, revision, logout, order])
+  }, [token, revision, logout, order, userId])
   let estimated: number | null = null
   try { estimated = lines.reduce((sum, line) => sum + saleLineTotal(line), 0) } catch { /* No mostrar totales válidos para un descuento inválido. */ }
   const receivedCents = received.trim() === '' ? 0 : cashCents(received)
@@ -364,6 +387,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     } finally { busy.current = false; setPending(false) }
   }
   function finishSale(id: number) {
+    if (userId !== undefined) clearSaleDraft(userId)
+    setDraftNotice('')
     saleOperation.complete(); setUncertain(false)
       operationId.current = createOperationId()
       setRows([{ key: nextRowKey.current++, text: '', selection: null }]); setPendingRows(new Set()); setReceived(''); setNote(''); selectCustomer(null); setCustomerReset(v => v + 1)
@@ -472,6 +497,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       {order && <p>Revisa cantidades y precios actuales; puedes aplicar descuentos. El pedido original se conserva hasta confirmar la venta.</p>}
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
+      {draftNotice && <p role="status">{draftNotice}</p>}
       {error && <p className="sales-error" role="alert">{error}</p>}
       <form id={saleFormId} onSubmit={submit} onInvalidCapture={event => {
         if (!order && !customerId && !name.trim() && event.target instanceof HTMLInputElement &&
