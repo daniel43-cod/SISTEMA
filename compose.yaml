@@ -1,3 +1,6 @@
+# Despliegue de producción: un solo servidor.
+#   Internet ──443──▶ caddy (HTTPS) ──▶ frontend (nginx) ──/api, /uploads──▶ backend ──▶ postgres
+# Solo caddy publica puertos. Backend y PostgreSQL quedan en la red interna de Docker.
 services:
   postgres:
     image: postgres:18
@@ -15,37 +18,81 @@ services:
       interval: 5s
       timeout: 5s
       retries: 12
+    networks: [interna]
     restart: unless-stopped
 
   backend:
     build:
       context: ./BACKEND
       dockerfile: Dockerfile
-    image: pos-backend:dev
-    ports:
-      - "127.0.0.1:8080:8080"
+      secrets: [sixlabors_lic]
+    image: pos-backend:prod
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
+      # Production: sin stack traces en las respuestas, sin Swagger y con HSTS.
+      ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__ConexionPostgres: ${POSTGRES_CONNECTION_STRING:?Configura POSTGRES_CONNECTION_STRING con Host=postgres}
       Jwt__Key: ${JWT_KEY:?Configura JWT_KEY de al menos 32 bytes}
+      # Solo se confía en X-Forwarded-For cuando llega desde esta red (nginx).
+      Proxy__RedConfiable: 172.30.0.0/24
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:
       postgres:
         condition: service_healthy
+    networks: [interna]
     restart: unless-stopped
 
   frontend:
     build:
       context: ./Front-End.web/Front-End
       dockerfile: Dockerfile
-    image: pos-frontend:dev
-    ports:
-      - "127.0.0.1:3000:80"
+    image: pos-frontend:prod
     depends_on:
       - backend
+    networks: [interna]
     restart: unless-stopped
 
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      # Dominio público, por ejemplo pos.minegocio.com. Con "localhost" Caddy usa un certificado local.
+      DOMINIO: ${DOMINIO:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    networks: [interna]
+    restart: unless-stopped
+
+# Licencia de ImageSharp: solo se usa al compilar la imagen del backend. No está en git;
+# hay que copiarla también al servidor, junto a este archivo.
+secrets:
+  sixlabors_lic:
+    file: ./sixlabors.lic
+
+networks:
+  interna:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
 volumes:
+  # Base de datos y fotos: volúmenes EXTERNOS. "docker compose down -v" nunca los borra.
+  # Se crean una sola vez en cada servidor:
+  #   docker volume create pos_postgres_data
+  #   docker volume create pos_uploads
   postgres_data:
+    external: true
+    name: pos_postgres_data
   uploads:
+    external: true
+    name: pos_uploads
+  # Certificados de Caddy: si se borran, Caddy los vuelve a pedir solo.
+  caddy_data:
+  caddy_config:

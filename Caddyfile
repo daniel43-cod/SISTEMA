@@ -1,0 +1,14 @@
+# Caddy obtiene y renueva el certificado HTTPS automáticamente (Let's Encrypt)
+# y redirige HTTP → HTTPS. El dominio debe apuntar a la IP del servidor antes de iniciar.
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		# Solo HTTPS durante un año. Va aquí porque Caddy es quien termina TLS.
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Caddy reemplaza X-Forwarded-For con la IP real del cliente; no confía en el que envíe internet.
+	reverse_proxy frontend:80
+}

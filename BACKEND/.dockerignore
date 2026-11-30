@@ -1,5 +1,14 @@
 **/bin/
 **/obj/
+# Solo se compila API_SISTEMA: compilaciones viejas (3 GB), pruebas, herramientas y documentos no entran a la imagen.
+.artifacts/
+tests/
+tools/
+scripts/
+docs/
+documentos/
+publish/
+*.log
 .vs/
 .git/
 .tmp/

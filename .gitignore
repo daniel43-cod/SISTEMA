@@ -1,4 +1,9 @@
 .env
+.env.*
+!.env.example
+# Respaldos de base de datos: contienen datos de clientes y hashes de contraseñas.
+*.dump
+respaldos/
 BACKEND/.artifacts/
 BACKEND/debug.log
 **/bin/
