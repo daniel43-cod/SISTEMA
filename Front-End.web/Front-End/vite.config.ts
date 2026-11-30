@@ -34,8 +34,8 @@ export default defineConfig(({ mode, command }) => {
     react(),
     VitePWA({
       strategies: 'generateSW',
-      injectRegister: 'script',
-      // Las nuevas versiones se activan al cerrar todas las pestañas de la app.
+      // El registro lo hace ServiceWorkerUpdater: aplica la versión nueva sola, en un momento seguro.
+      injectRegister: false,
       registerType: 'prompt',
       pwaAssets: {
         preset: 'minimal-2023',
