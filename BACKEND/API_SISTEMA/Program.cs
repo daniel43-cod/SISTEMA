@@ -14,6 +14,7 @@ using API_SISTEMA.Services.Presentaciones;
 using API_SISTEMA.Services.Ventas;
 using API_SISTEMA.Utilidades;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -247,6 +248,22 @@ builder.Services.AddScoped<ReporteGastosService>();
 
 var app = builder.Build();
 
+// Detrás de Caddy/nginx la conexión siempre llega desde el proxy. Solo se acepta X-Forwarded-For
+// cuando viene de la red interna configurada, para que el límite de login y la auditoría usen
+// la IP real del usuario y nadie pueda falsificarla enviando ese header desde internet.
+var redProxy = builder.Configuration["Proxy:RedConfiable"];
+if (!string.IsNullOrWhiteSpace(redProxy))
+{
+    var opcionesProxy = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    };
+    opcionesProxy.KnownIPNetworks.Clear();
+    opcionesProxy.KnownProxies.Clear();
+    opcionesProxy.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(redProxy));
+    app.UseForwardedHeaders(opcionesProxy);
+}
+
 // El puerto del túnel solo acepta el webhook: la comparación usa el puerto real, no un Host modificable.
 if (app.Environment.IsDevelopment() && builder.Configuration.GetValue<int>("WhatsApp:TunnelPort") is var tunnelPort && tunnelPort > 0)
 {
@@ -269,10 +286,12 @@ else
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+// Las imágenes de /uploads son públicas (catálogo) y un <img> no envía el token: se sirven
+// antes de la autorización para que la FallbackPolicy no les exija sesión.
+app.UseStaticFiles();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
-app.UseStaticFiles();
 app.MapControllers();
 app.Run();
