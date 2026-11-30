@@ -1,3 +1,4 @@
+import { supplierMatches } from '../src/features/purchases/utils/supplierSearch.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { getPurchaseSummary } from '../src/features/purchases/api/purchasesApi.ts'
@@ -58,4 +59,13 @@ test('Compras: distribuidora vacía inválida o nombre demasiado largo se rechaz
 test('Compras: nombre numérico es nombre de distribuidora y admite límite de longitud', () => {
   assert.deepEqual(purchaseSupplier('', '123'), { nombre_proveedor: '123' })
   assert.equal(purchaseSupplier('', 'x'.repeat(100)).nombre_proveedor?.length, 100)
+})
+
+test('Compras: coincidencias de proveedores desde la primera letra, sin depender de datalist', () => {
+  const suppliers = [{ idProveedor: 1, nombre: 'Distribuidora María' }, { idProveedor: 2, nombre: 'Maravilla' }, { idProveedor: 3, nombre: 'La Central' }]
+  assert.deepEqual(supplierMatches(suppliers, 'm').map(s => s.idProveedor), [1, 2])
+  assert.deepEqual(supplierMatches(suppliers, ' MARIA ').map(s => s.idProveedor), [1])
+  assert.deepEqual(supplierMatches(suppliers, 'maria distribuidora').map(s => s.idProveedor), [1])
+  assert.deepEqual(supplierMatches(suppliers, ''), [])
+  assert.deepEqual(supplierMatches(suppliers, 'inexistente'), [])
 })

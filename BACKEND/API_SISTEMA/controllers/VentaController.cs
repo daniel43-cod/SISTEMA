@@ -77,4 +77,9 @@ public class VentaController(VentaService consulta, AbonarSaldoVentaService abon
         await edicion.ModificarVenta(idVenta, dto, Usuario(), ct);
         return Ok(new { mensaje = "Venta modificada correctamente." });
     }
+
+    [HttpGet("edicion/{idVenta:int:min(1)}")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public Task<EdicionVentaDto> ConsultarEdicion(int idVenta, CancellationToken ct = default)
+        => edicion.Consultar(idVenta, Usuario(), ct);
 }

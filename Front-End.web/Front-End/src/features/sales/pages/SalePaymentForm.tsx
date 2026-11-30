@@ -1,3 +1,6 @@
+import { SaleEditDialog } from '../components/SaleEditDialog'
+import { loadSaleEdit } from '../api/saleEditApi'
+import { salePaymentIssues } from '../utils/salePaymentValidation'
 import { MobileAbonoDialog } from '../../../shared/ui/MobileAbonoDialog'
 import { TicketPosDialog } from '../components/TicketPosDialog'
 import { SalePaymentsHistory } from '../components/SalePaymentsHistory'
@@ -25,10 +28,14 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   const paymentButton = useRef<HTMLButtonElement>(null)
   const paymentHeading = useRef<HTMLHeadingElement>(null)
   const paymentAmount = useRef<HTMLInputElement>(null)
+  const paymentNote = useRef<HTMLInputElement>(null)
   const [mobilePaymentOpen, setMobilePaymentOpen] = useState(false)
   const [paymentShareTarget, setPaymentShareTarget] = useState<HTMLSpanElement | null>(null)
   const [hasPayments, setHasPayments] = useState(false)
   const [paymentOpen, setPaymentOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [canEdit, setCanEdit] = useState(false)
+  const [editBusy, setEditBusy] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [certificationOpen, setCertificationOpen] = useState(false)
@@ -61,10 +68,20 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   const [loading, setLoading] = useState(true)
   const [detailError, setDetailError] = useState('')
   const [revision, setRevision] = useState(0)
+  useEffect(() => {
+    if (!token) return
+    const abort = new AbortController()
+    setCanEdit(false)
+    void loadSaleEdit(sale.id_ventas, token, abort.signal).then(result => { if (!abort.signal.aborted) setCanEdit(result.puedeEditar) })
+      .catch(() => { /* La edición solo se ofrece con autorización confirmada por la API. */ })
+    return () => abort.abort()
+  }, [sale.id_ventas, token, felDocument, revision])
   const [amount, setAmount] = useState(pending ? String(pending.amount) : '')
   const [note, setNote] = useState(pending?.note ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [paymentAttempted, setPaymentAttempted] = useState(false)
+  const paymentIssues = paymentAttempted && !pendingPayment.current ? salePaymentIssues(amount, note, sale.saldo_pendiente) : {}
   const [uncertain, setUncertain] = useState(!!pending)
   useEffect(() => {
     alive.current = true
@@ -133,8 +150,16 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
     setError('')
     const input = amount.trim().replace(',', '.')
     const value = pendingPayment.current?.amount ?? Number(input)
-    if (!pendingPayment.current && (!/^\d+(\.\d{1,2})?$/.test(input) || value <= 0 || Math.round(value * 100) > Math.round(sale.saldo_pendiente * 100))) {
-      setError('Ingresa un monto mayor a cero, con hasta dos decimales y que no supere el saldo.'); return
+    if (!pendingPayment.current) {
+      const issues = salePaymentIssues(amount, note, sale.saldo_pendiente)
+      setPaymentAttempted(true)
+      if (issues.amount || issues.note) {
+        requestAnimationFrame(() => {
+          const field = issues.amount ? paymentAmount.current : paymentNote.current
+          field?.focus({ preventScroll: true }); field?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        })
+        return
+      }
     }
     try {
       pendingPayment.current ??= { id: createOperationId(), amount: value, note: note.trim() }
@@ -164,8 +189,8 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
     </button>
   const certificationPanel = <CertifySalePanel saleId={sale.id_ventas} token={token ?? ''} active={true}
     onToggle={() => setCertificationOpen(false)} disabled={saving} onBusy={certificationBusy} onUnauthorized={certificationUnauthorized} onDocumentChange={setFelDocument} />
-  return createPortal(<><dialog ref={dialog} className={`sales-page sale-list-page sale-payment-dialog${desktopView ? ' sale-detail-desktop-dialog' : ''}`} aria-labelledby="sale-payment-title"
-    onCancel={event => { event.preventDefault(); if (!busy.current && !certifying) onClose() }}>
+  return createPortal(<><dialog ref={dialog} className={`sales-page sale-list-page sale-payment-dialog sale-view-dialog${desktopView ? ' sale-detail-desktop-dialog' : ''}`} aria-labelledby="sale-payment-title"
+    onCancel={event => { event.preventDefault(); if (!busy.current && !certifying && !editBusy) onClose() }}>
     <section className="sales-card sale-payment">
       <header className="sale-detail-header">
         <div className="sale-detail-title-row">
@@ -174,7 +199,8 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
             <button type="button" disabled={saving || certifying} onClick={() => setPrinting(true)} aria-haspopup="dialog" aria-label="Imprimir ticket" title="Imprimir ticket"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6zM18 12h.01"/></svg></button>
             <button type="button" className="sale-mobile-share-icon" disabled={saving || certifying} onClick={() => setSharing(true)} aria-haspopup="dialog" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><WhatsAppIcon /></button>
           </div>}
-          <button type="button" className="sale-detail-close" disabled={saving || certifying} onClick={onClose} aria-label="Cerrar detalle de venta" title="Cerrar">×</button>
+          {canEdit && <button type="button" className="sale-detail-edit" disabled={saving || certifying || editBusy} onClick={() => setEditing(true)} aria-haspopup="dialog" aria-label="Editar venta" title="Editar venta"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM14 5l5 5" /></svg></button>}
+          <button type="button" className="sale-detail-close" disabled={saving || certifying || editBusy} onClick={onClose} aria-label="Cerrar detalle de venta" title="Cerrar">×</button>
         </div>
         <p className="sale-detail-metadata">
           {desktopView && <span>Cliente: <strong>{sale.cliente}</strong></span>}
@@ -221,6 +247,7 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
 
     </section>
   </dialog>
+  {editing && <SaleEditDialog saleId={sale.id_ventas} onClose={() => setEditing(false)} onSaved={onClose} onBusy={value => { setEditBusy(value); onSaving(value) }} />}
   {certificationOpen && <dialog ref={certificationDialog} className="wa-receipt-dialog sale-certification-dialog" aria-labelledby="sale-certification-title"
     onCancel={event => { event.preventDefault(); if (!certifying) setCertificationOpen(false) }}>
     <header className="sale-certification-dialog-header"><h2 id="sale-certification-title">Factura · Venta #{sale.id_ventas}</h2>
@@ -240,11 +267,11 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
       <p>Saldo pendiente: <strong>{money.format(sale.saldo_pendiente)}</strong></p>
     <SalePaymentsHistory saleId={sale.id_ventas} onHasPaymentsChange={setHasPayments} mobileShareTarget={!desktopView ? paymentShareTarget : null}
       mobileAction={(sale.saldo_pendiente > 0 || uncertain) && <button type="button" disabled={saving || (!uncertain && (loading || !!detailError))} onClick={() => setMobilePaymentOpen(true)}>Pagar</button>} />
-    {(sale.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={sale.cliente} busy={saving} className="sales-page sale-list-page" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form id={`sale-abono-form-${sale.id_ventas}`} className={`sale-abono-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
+    {(sale.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={sale.cliente} busy={saving} className="sales-page sale-list-page" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form noValidate id={`sale-abono-form-${sale.id_ventas}`} className={`sale-abono-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
       <fieldset className="sales-fields" disabled={saving || uncertain || loading || !!detailError}>
         <legend className="sale-abono-form-legend">Registrar abono en efectivo</legend><div className="sale-abono-mobile-form-heading"><strong>Registrar abono</strong><span className="sale-abono-mobile-balance">Saldo: <strong>{money.format(sale.saldo_pendiente)}</strong></span></div><div className="sale-payment-fields">
-          <label>Monto (Q)<input ref={paymentAmount} inputMode="decimal" value={amount} onChange={event => setAmount(event.target.value)} required maxLength={12} placeholder="0.00" /></label>
-          <label>Observación<input value={note} onChange={event => setNote(event.target.value)} maxLength={100} /></label>
+          <label>Monto (Q)<input ref={paymentAmount} inputMode="decimal" value={amount} aria-invalid={!!paymentIssues.amount} aria-describedby={paymentIssues.amount ? `sale-abono-amount-error-${sale.id_ventas}` : undefined} onChange={event => setAmount(event.target.value)} required maxLength={12} placeholder="0.00" />{paymentIssues.amount && <span className="sale-payment-field-error" id={`sale-abono-amount-error-${sale.id_ventas}`} role="alert">{paymentIssues.amount}</span>}</label>
+          <label>Observación<input ref={paymentNote} value={note} aria-invalid={!!paymentIssues.note} aria-describedby={paymentIssues.note ? `sale-abono-note-error-${sale.id_ventas}` : undefined} onChange={event => setNote(event.target.value)} maxLength={100} />{paymentIssues.note && <span className="sale-payment-field-error" id={`sale-abono-note-error-${sale.id_ventas}`} role="alert">{paymentIssues.note}</span>}</label>
         </div><button className="payment-inline-submit" type="submit">{saving ? 'Registrando abono…' : 'Registrar abono'}</button>
       </fieldset>
       {error && <p role="alert">{error}</p>}

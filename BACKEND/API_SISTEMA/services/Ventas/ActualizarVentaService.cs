@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.Data;
 using API_SISTEMA.Data;
 using API_SISTEMA.Dtos.Ventas;
@@ -11,6 +11,31 @@ namespace API_SISTEMA.Services.Ventas;
 
 public class ActualizarVentaService(SistemaDbContext context)
 {
+    private async Task<string?> Bloqueo(API_SISTEMA.Models.Ventas venta, CancellationToken ct)
+    {
+        if (venta.monto_pagado > 0 || await context.pagos.AnyAsync(p => p.id_venta == venta.id_ventas && p.monto > 0, ct))
+            return "No puedes editar esta venta porque ya tiene un pago inicial o abonos registrados.";
+        if (await context.DocumentosFel.AnyAsync(d => d.id_venta == venta.id_ventas, ct))
+            return "No puedes editar esta venta porque tiene un documento FEL registrado. Revisa su certificación.";
+        return null;
+    }
+
+    public async Task<EdicionVentaDto> Consultar(int idVenta, int idUsuario, CancellationToken ct = default)
+    {
+        await AccesoVenta.Validar(context, idVenta, idUsuario, ct);
+        var permisos = new API_SISTEMA.Services.Permisos.PermisoUsuarioService(context);
+        if (!await permisos.TienePermiso(idUsuario, API_SISTEMA.Utilidades.Permisos.Vender))
+            throw new UnauthorizedAccessException("No tienes permiso para editar ventas.");
+        var venta = await context.ventas.AsNoTracking().Include(v => v.DetalleVentas).ThenInclude(d => d.ComponentesSurtido)
+            .SingleAsync(v => v.id_ventas == idVenta, ct);
+        var bloqueo = await Bloqueo(venta, ct);
+        return new(idVenta, venta.id_cliente, venta.observacion, venta.tipo_identificacion_receptor,
+            venta.identificacion_receptor, venta.nombre_receptor, bloqueo is null, bloqueo,
+            venta.DetalleVentas.OrderBy(d => d.id_detalle_venta).Select(d => new LineaEdicionVenta(d.id_producto, d.id_surtido,
+                d.id_producto_presentacion, d.cantidad, d.descuento ?? 0, d.unidades_descontadas,
+                d.ComponentesSurtido.Select(c => new ComponenteSurtidoVentaDto { id_producto = c.IdProducto, cantidad = c.Cantidad }).ToList())).ToList());
+    }
+
     public async Task ModificarVenta(int idVenta, ModificarVentaDto dto, int idUsuario, CancellationToken ct = default)
     {
         if (dto is null || dto.id_cliente <= 0) throw new ValidationException("Selecciona un cliente válido.");
@@ -22,10 +47,11 @@ public class ActualizarVentaService(SistemaDbContext context)
         await using var tx = await context.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         await AccesoVenta.Validar(context, idVenta, idUsuario, ct);
         await CajaSesionActual.ParaOperacion(context, ct);
+        // El bloqueo de fila también lo usa la certificación; comprobar antes de restaurar inventario.
+        await context.ventas.Where(v => v.id_ventas == idVenta).ExecuteUpdateAsync(s => s.SetProperty(v => v.total, v => v.total), ct);
         var venta = await context.ventas.Include(v => v.DetalleVentas).ThenInclude(d => d.ComponentesSurtido).SingleOrDefaultAsync(v => v.id_ventas == idVenta, ct)
             ?? throw new KeyNotFoundException("La venta no existe.");
-        if (await context.DocumentosFel.AnyAsync(d => d.id_venta == idVenta, ct))
-            throw new VentaConflictoException("La venta tiene un documento FEL registrado y no puede modificarse mientras exista ese documento.");
+        if (await Bloqueo(venta, ct) is { } bloqueo) throw new VentaConflictoException(bloqueo);
         if (!await context.cliente.AnyAsync(c => c.id_cliente == dto.id_cliente, ct)) throw new ValidationException("El cliente no existe.");
         // Nunca reconstruir unidades históricas usando una presentación que pudo cambiar.
         if (venta.DetalleVentas.Any(d => d.unidades_descontadas <= 0 || d.precio <= 0 || d.costo_unitario_venta is null))
@@ -38,6 +64,7 @@ public class ActualizarVentaService(SistemaDbContext context)
             throw new VentaConflictoException("La composición histórica del surtido está incompleta.");
         var ids = restaurar.Select(c => c.Id).Distinct().ToArray();
         var productos = await context.productos.Where(p => ids.Contains(p.IdProducto)).ToDictionaryAsync(p => p.IdProducto, ct);
+       
         foreach (var grupo in restaurar.GroupBy(c => c.Id))
         {
             if (!productos.TryGetValue(grupo.Key, out var p) || p.Stock is null) throw new ValidationException("El inventario requiere revisión.");

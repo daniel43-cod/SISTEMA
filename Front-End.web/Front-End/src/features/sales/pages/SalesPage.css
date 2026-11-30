@@ -372,7 +372,13 @@
   .sales-page .sales-cart-catalog-button { min-height: 40px; padding: 8px 14px; border: 1px solid #cbd8e8; border-radius: 10px; background: #fff; color: #075b96; font-weight: 600; }
 }
 .sales-heading-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.sales-presentation-preferences summary { min-height: 44px; padding: 11px 0; box-sizing: border-box; cursor: pointer; }
+.sales-presentation-preferences fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 4px 16px; min-width: 0; margin: 0 0 8px; }
+.sales-presentation-preferences label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; cursor: pointer; }
+.sales-presentation-preferences input[type="checkbox"] { flex: 0 0 18px; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
 .sales-heading-actions .sales-catalog-access { padding: 0; }
 @media (max-width: 800px) {
   .sales-heading-actions { display: none; }
 }
+
+.sale-payment-field-error { display: block; color: #a12222; font-size: .8rem; line-height: 1.35; }

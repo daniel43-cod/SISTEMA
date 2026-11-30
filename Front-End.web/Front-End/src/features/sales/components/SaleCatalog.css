@@ -30,7 +30,7 @@
 .sale-catalog-page .catalog-surtido-card > .sale-catalog-add { display: block; width: fit-content; max-width: 100%; margin: 12px auto 18px; align-self: center; justify-self: center; }
 
 /* Navegación compartida del catálogo de ventas en PC y móvil. */
-.sale-catalog-toolbar { justify-content: flex-start; flex-wrap: nowrap; gap: 8px; }
+.sale-catalog-toolbar { justify-content: flex-start; gap: 8px; }
 .sale-catalog-toolbar .sale-catalog-back { flex-shrink: 0; margin-left: auto; margin-right: 0; }
 .sale-catalog-categories-label { color: #263747; font-size: .9rem; letter-spacing: .03em; }
 .sale-catalog-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -48,7 +48,36 @@
 .sale-catalog-brand-options button[aria-pressed=true] { background: #075b96; border-color: #075b96; color: white; font-weight: 650; }
 .sale-catalog-brand-options button:focus-visible { outline: 2px solid #075b96; outline-offset: 2px; }
 .sale-catalog-brand-switcher p { margin: 0 0 8px; font-size: .85rem; }
-.sale-catalog-search { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
+.sale-catalog-search { display: flex; flex: 0 0 100%; min-width: 0; align-items: center; gap: 8px; }
 .sale-catalog-search input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 14px; border: 1px solid #cbd8e8; border-radius: 10px; color: #263747; background: white; font: inherit; }
 .sale-catalog-search button { flex-shrink: 0; width: 44px; border: 0; border-radius: 10px; background: #f1f5f9; color: #475569; font-size: 1.5rem; }
 .sale-catalog-search-status { margin: 0 0 14px; color: #526477; font-size: .85rem; }
+
+@media (max-width: 800px) {
+  .sale-catalog-toolbar { z-index: 8; }
+  .sale-catalog-brand-switcher { z-index: 6; }
+  .sale-catalog-page .public-products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sale-catalog-page .sale-catalog-compact-card { display: flex; flex-direction: column; min-width: 0; border-radius: 16px; }
+  .sale-catalog-compact-card .public-category-image { aspect-ratio: 6 / 5; background: #eef3f7; border-radius: 15px 15px 0 0; overflow: hidden; }
+  .sale-catalog-compact-card .public-category-image img { object-fit: contain; }
+  .sale-catalog-page .sale-catalog-compact-card h2 { padding: 12px 10px; font-size: 1rem; line-height: 1.2; }
+  .sale-catalog-compact-card .catalog-presentation-picker { padding: 0 10px 8px; }
+  .sale-catalog-compact-card .catalog-presentation-trigger > span { overflow-wrap: anywhere; white-space: normal; }
+  .sale-catalog-compact-card .catalog-presentation-list { display: grid; gap: 4px; left: 6px; right: 6px; }
+  .sale-catalog-compact-card .catalog-presentation-picker [data-stock='available'] { border: 2px solid #218052; }
+  .sale-catalog-compact-card .catalog-presentation-picker [data-stock='unavailable'] { border: 2px solid #b85b16; }
+  .sale-catalog-compact-quantity { min-width: 0; margin: 0; padding: 0 8px 8px; border: 0; }
+  .sale-catalog-compact-card .public-quantity { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 3px; }
+  .sale-catalog-compact-card .public-quantity button { width: 44px; min-height: 44px; padding: 0; font-size: 1.25rem; }
+  .sale-catalog-page .sale-catalog-compact-card .public-quantity input { width: 100%; padding: 3px; font-size: 16px; }
+  .sale-catalog-line-total { color: #075b96; font-size: clamp(1rem, 4.5vw, 1.3rem); font-weight: 750; overflow-wrap: anywhere; }
+  .sale-catalog-compact-card .sale-catalog-card-footer { margin-top: auto; padding: 0 8px 10px; }
+  .sale-catalog-page .catalog-surtido-card.sale-catalog-compact-card > .sale-catalog-add { width: calc(100% - 16px); margin: auto 8px 10px; }
+  .sale-catalog-compact-card .sale-catalog-add { font-weight: 700; }
+}
+
+@media (max-width: 360px) {
+  .sale-catalog-page .public-products-grid { gap: 8px; }
+  .sale-catalog-compact-card .public-quantity { grid-template-columns: minmax(28px, 1fr) minmax(28px, 1fr) minmax(28px, 1fr); }
+  .sale-catalog-compact-card .public-quantity button { width: 100%; }
+}

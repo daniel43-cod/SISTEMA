@@ -4,40 +4,56 @@ import { surtidoCatalogSelections } from '../utils/surtidoSelection'
 import type { SurtidoCatalogInputs } from '../utils/surtidoSelection'
 import { CatalogImage } from './CatalogImage'
 import './CatalogSurtidoCard.css'
+import { CatalogPresentationPicker, useCatalogMobile } from './CatalogPresentationPicker'
+import { catalogPresentations } from '../utils/catalogPresentation'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
-export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], disabled = false, lockedIds = [] }: {
+export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], disabled = false, lockedIds = [], compactSale = false }: {
   product: PublicSurtido; actionLabel: string; disabled?: boolean; lockedIds?: number[]; initial?: SurtidoCatalogSelection[]
+  compactSale?: boolean
   onAdd: (selections: SurtidoCatalogSelection[]) => string | null
 }) {
   const [values, setValues] = useState<SurtidoCatalogInputs>(() => Object.fromEntries(initial.map(s => [s.idProductoPresentacion,
     { cantidad: String(s.cantidad), productos: Object.fromEntries(s.componentes.map(c => [c.idProducto, String(c.cantidad)])) }])))
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const mobile = useCatalogMobile()
+  const compact = compactSale && mobile
+  const [selectedId, setSelectedId] = useState('')
+  const selected = product.presentaciones.find(p => String(p.idProductoPresentacion) === selectedId)
+  const visible = mobile && !selected && !compact ? product.presentaciones.slice(0, 1) : catalogPresentations(product.presentaciones, selectedId, mobile)
   function change(id: number, quantity?: string, component?: number, value = '') {
     setValues(previous => {
       const prior = previous[id] ?? { cantidad: '', productos: {} }
       return { ...previous, [id]: { cantidad: quantity ?? prior.cantidad, productos: component === undefined ? prior.productos : { ...prior.productos, [component]: value } } }
     }); setError(''); setMessage('')
   }
-  return <li className="public-category-card catalog-surtido-card">
+  return <li className={`public-category-card catalog-surtido-card${compact ? ' sale-catalog-compact-card' : ''}`}>
     <CatalogImage url={product.urlImagen} name={product.nombre} kind="productos" />
     <h2>{product.nombre}</h2><span className="catalog-surtido-label">Surtido</span>
-    {product.presentaciones.map(p => {
+    {mobile && <CatalogPresentationPicker name={product.nombre} items={product.presentaciones} value={selectedId} disabled={disabled} showStockBorder={compact} onChange={id => { setSelectedId(id); setError(''); setMessage('') }} />}
+    {visible.map(p => {
       const current = values[p.idProductoPresentacion] ?? { cantidad: '', productos: {} }
       const total = Object.values(current.productos).reduce((sum, v) => sum + (Number(v) || 0), 0)
       const required = (Number(current.cantidad) || 0) * p.unidadesEquivalentes
       const locked = lockedIds.includes(p.idProductoPresentacion)
-      return <fieldset key={p.idProductoPresentacion} disabled={disabled || locked || !p.disponible} className="catalog-surtido-presentation" onKeyDown={event => {
+      return <fieldset key={p.idProductoPresentacion} disabled={disabled || locked || !p.disponible || (mobile && !selected)} className="catalog-surtido-presentation" onKeyDown={event => {
         if (!(event.target instanceof HTMLInputElement) || event.nativeEvent.isComposing || event.ctrlKey || event.altKey || event.metaKey || !['Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) return
         event.preventDefault()
         const fields = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>('input:not(:disabled)'))
         const i = fields.indexOf(event.target); const delta = event.key === 'ArrowUp' || (event.key === 'Enter' && event.shiftKey) ? -1 : 1
         const next = fields[Math.max(0, Math.min(fields.length - 1, i + delta))]; next?.focus(); next?.select()
       }}>
-        <legend>{p.nombre} · {money.format(p.precio)}</legend>
-        <label>Cantidad<input type="number" inputMode="numeric" min="0" max="999" step="1" value={current.cantidad}
-          onChange={e => change(p.idProductoPresentacion, e.target.value)} /></label>
+        <legend>{compact ? 'Cantidad y composición' : mobile && !selected ? 'Elegí una presentación' : `${p.nombre} · ${money.format(p.precio)}`}</legend>
+        {compact ? <div className="public-quantity" role="group" aria-label={`Cantidad de ${product.nombre}`}>
+          <button type="button" aria-label="Reducir cantidad" disabled={Number(current.cantidad) <= 0}
+            onClick={() => change(p.idProductoPresentacion, String(Math.max(0, (Number(current.cantidad) || 0) - 1)))}>−</button>
+          <input aria-label="Cantidad" inputMode="numeric" value={current.cantidad}
+            onChange={e => change(p.idProductoPresentacion, e.target.value)} />
+          <button type="button" aria-label="Aumentar cantidad" disabled={Number(current.cantidad) >= 999}
+            onClick={() => change(p.idProductoPresentacion, String(Math.min(999, (Number(current.cantidad) || 0) + 1)))}>+</button>
+        </div> : <label>Cantidad<input type="number" inputMode="numeric" min="0" max="999" step="1" value={current.cantidad}
+          onChange={e => change(p.idProductoPresentacion, e.target.value)} /></label>}
         {product.productos.map(c => <label className="catalog-surtido-component" key={c.idProducto}>
           <span>{c.nombre}{!c.disponible && <small>No disponible</small>}</span>
           <input type="number" inputMode="numeric" min="0" max="2147483647" step="1" aria-label={`${product.nombre}, ${p.nombre}: unidades de ${c.nombre}`}
@@ -46,18 +62,21 @@ export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], 
         <small aria-live="polite">{total} de {required} unidades</small>
         {locked && <small>Ya está en la venta. Editala desde Nueva venta.</small>}
         {!p.disponible && <small>No disponible</small>}
+        {compact && <output className="sale-catalog-line-total" aria-label={'Total de ' + product.nombre}>
+          {money.format(/^\d{1,3}$/.test(current.cantidad) ? Math.round(p.precio * 100) * Number(current.cantidad) / 100 : 0)}
+        </output>}
       </fieldset>
     })}
     {error && <p role="alert" className="sale-catalog-error">{error}</p>}
     {message && <p role="status">{message}</p>}
-    <button type="button" className="sale-catalog-add public-checkout-confirm" disabled={disabled || product.presentaciones.every(p => !p.disponible || lockedIds.includes(p.idProductoPresentacion))}
+    <button type="button" className="sale-catalog-add public-checkout-confirm" disabled={disabled || (mobile && (!selected || !selected.disponible || lockedIds.includes(selected.idProductoPresentacion))) || product.presentaciones.every(p => !p.disponible || lockedIds.includes(p.idProductoPresentacion))}
       onClick={() => {
         try {
-          const selections = surtidoCatalogSelections(product, Object.fromEntries(Object.entries(values).filter(([id]) => !lockedIds.includes(Number(id)))))
+          const selections = surtidoCatalogSelections(product, Object.fromEntries(Object.entries(values).filter(([id]) => !lockedIds.includes(Number(id)) && (!mobile || id === selectedId))))
           const failure = onAdd(selections)
           if (failure) setError(failure)
           else { setError(''); setMessage('Surtido agregado correctamente.') }
         } catch (failure) { setError(failure instanceof Error ? failure.message : 'Revisa las cantidades del surtido.') }
-      }}>{actionLabel}</button>
+      }}>{compact ? <><span aria-hidden="true">＋ </span>Agregar</> : actionLabel}</button>
   </li>
 }

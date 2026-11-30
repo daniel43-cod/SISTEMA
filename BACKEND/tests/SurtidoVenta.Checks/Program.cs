@@ -60,6 +60,14 @@ static async Task Run()
         Check(imagen.SelectMany(p => p.Filas).Single().Celdas.Contains("Surtido"), "Comprobante de imagen conserva la línea de surtido");
         var edit = new ModificarVentaDto { id_cliente = 1, detalles = [new() { id_surtido = 1, id_producto_presentacion = 1, cantidad = 1,
             componentes = [new() { id_producto = 1, cantidad = 2 }, new() { id_producto = 2, cantidad = 4 }] }] };
+        try { await new ActualizarVentaService(f.Db).ModificarVenta(v.id_ventas, edit, 1); throw new Exception("Surtido pagado editable"); }
+        catch (VentaConflictoException) { Check(true, "Surtido con abono no se puede editar"); }
+    }
+    await using (var f = await Fixture.Create())
+    {
+        var v = await f.Sell(Request());
+        var edit = new ModificarVentaDto { id_cliente = 1, detalles = [new() { id_surtido = 1, id_producto_presentacion = 1, cantidad = 1,
+            componentes = [new() { id_producto = 1, cantidad = 2 }, new() { id_producto = 2, cantidad = 4 }] }] };
         await new ActualizarVentaService(f.Db).ModificarVenta(v.id_ventas, edit, 1);
         Check((await f.Db.productos.FindAsync(1))!.Stock == 18 && (await f.Db.productos.FindAsync(2))!.Stock == 16,
             "Editar venta restaura composición anterior y descuenta la nueva");

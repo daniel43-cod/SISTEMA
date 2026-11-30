@@ -15,7 +15,10 @@ import type { SaleLine } from '../utils/saleValidation'
 import '../../public-catalog/pages/PublicCategoriesPage.css'
 import './SaleCatalog.css'
 
+const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
+
 type Props = {
+  isPresentationVisible: (name: string) => boolean
   options: SaleOption[]; lines: SaleLine[]; disabled: boolean
   onAdd: (productId: number, selections: { presentationId: number; quantity: string }[]) => string | null
   onAddSurtidos: (idSurtido: number, selections: SurtidoCatalogSelection[]) => string | null
@@ -34,11 +37,15 @@ function SaleCatalogSearchResults({ query, ...props }: Omit<Props, 'onClose'> & 
     <SaleCatalogCards {...props} {...cards} pagina={pagina} setPagina={setPagina} hayMas={pagina * 24 < results.length} loading={false} error="" reload={() => {}} />
   </>
 }
-function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, reload, setPagina, options, lines, disabled, onAdd, onAddSurtidos }:
+function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, reload, setPagina, options, isPresentationVisible, lines, disabled, onAdd, onAddSurtidos }:
   Omit<Props, 'onClose'> & ReturnType<typeof usePublicProducts>) {
   const [quantities, setQuantities] = useState<Record<number, string>>({})
   const [message, setMessage] = useState('')
   const [addError, setAddError] = useState('')
+  const visibleItems = items.map(product => ({ ...product, presentaciones: product.presentaciones.filter(p => isPresentationVisible(p.nombre)) }))
+    .filter(product => product.presentaciones.length > 0)
+  const visibleSurtidos = surtidos.map(product => ({ ...product, presentaciones: product.presentaciones.filter(p => isPresentationVisible(p.nombre)) }))
+    .filter(product => product.presentaciones.length > 0)
   function add(productId: number, presentationIds: number[]) {
     setMessage(''); setAddError('')
     const selections = presentationIds
@@ -60,32 +67,44 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
     {message && <p role="status" className="sale-catalog-success">{message}</p>}
     {addError && <p role="alert" className="sale-catalog-error">{addError}</p>}
     {loading ? <p role="status">Cargando productos…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Reintentar</button></div>
-      : !items.length && !surtidos.length ? <p>No hay productos disponibles en esta página.</p>
+      : !visibleItems.length && !visibleSurtidos.length ? <p>No hay productos con presentaciones visibles en esta página.</p>
       : <ul className="public-products-grid">
-        {surtidos.map(s => <CatalogSurtidoCard key={`surtido-${s.idSurtido}`} product={{ ...s, presentaciones: s.presentaciones.map(p => {
+        {visibleSurtidos.map(s => <CatalogSurtidoCard compactSale key={`surtido-${s.idSurtido}`} product={{ ...s, presentaciones: s.presentaciones.map(p => {
           const option = options.find(o => o.product.id_surtido === s.idSurtido && o.presentation.id_producto_presentacion === p.idProductoPresentacion)
           return { ...p, precio: option?.presentation.precio ?? p.precio, disponible: p.disponible && !!option && !option.product.bloqueo }
         }) }} disabled={disabled} lockedIds={lines.map(l => l.presentation.id_producto_presentacion)} actionLabel="Agregar a la venta"
           onAdd={selections => onAddSurtidos(s.idSurtido, selections)} />)}
-        {items.map(product => <CatalogProductCard key={product.idProducto} product={{
-          ...product,
-          presentaciones: product.presentaciones.map(p => {
-            const option = options.find(o => o.product.id_producto === product.idProducto && o.presentation.id_producto_presentacion === p.idProductoPresentacion)
-            return { ...p, precio: option?.presentation.precio ?? p.precio,
-              disponible: p.disponible && !!option && option.product.stock >= option.presentation.unidades_equivalentes }
-          })
-        }} footer={<div className="sale-catalog-card-footer">
-          <button type="button" className="sale-catalog-add" disabled={disabled ||
-            product.presentaciones.every(p => lines.some(line => line.presentation.id_producto_presentacion === p.idProductoPresentacion))}
-            onClick={() => add(product.idProducto, product.presentaciones.map(p => p.idProductoPresentacion))}>Agregar a la venta</button>
-        </div>} renderActions={presentation => {
-          const id = presentation.idProductoPresentacion
-          const option = options.find(o => o.product.id_producto === product.idProducto && o.presentation.id_producto_presentacion === id)
-          const alreadyAdded = lines.some(line => line.presentation.id_producto_presentacion === id)
+        {visibleItems.map(product => {
           const usedUnits = lines.reduce((sum, line) => sum + (line.product.id_surtido
             ? line.componentes?.find(c => c.id_producto === product.idProducto)?.cantidad ?? 0
             : line.product.id_producto === product.idProducto ? Number(line.quantity) * line.presentation.unidades_equivalentes : 0), 0)
-          const max = option ? Math.max(0, Math.floor((option.product.stock - usedUnits) / option.presentation.unidades_equivalentes)) : 0
+          const presentationOptions = new Map(options.filter(o => !o.product.id_surtido && o.product.id_producto === product.idProducto)
+            .map(o => [o.presentation.id_producto_presentacion, o]))
+          function maxQuantity(id: number) {
+            const option = presentationOptions.get(id)
+            return option ? Math.max(0, Math.floor((option.product.stock - usedUnits) / option.presentation.unidades_equivalentes)) : 0
+          }
+          return <CatalogProductCard compactSale key={product.idProducto} product={{
+          ...product,
+          presentaciones: product.presentaciones.map(p => {
+            const option = presentationOptions.get(p.idProductoPresentacion)
+            return { ...p, precio: option?.presentation.precio ?? p.precio,
+              disponible: p.disponible && maxQuantity(p.idProductoPresentacion) > 0 }
+          })
+        }} footer={(selected, mobile) => <div className="sale-catalog-card-footer">
+          <button type="button" className="sale-catalog-add" disabled={disabled || (mobile && (!selected || !selected.disponible ||
+            !/^\d+$/.test(quantities[selected.idProductoPresentacion] ?? '') || Number(quantities[selected.idProductoPresentacion]) < 1 ||
+            Number(quantities[selected.idProductoPresentacion]) > maxQuantity(selected.idProductoPresentacion) ||
+            lines.some(line => line.presentation.id_producto_presentacion === selected.idProductoPresentacion))) ||
+            product.presentaciones.every(p => lines.some(line => line.presentation.id_producto_presentacion === p.idProductoPresentacion))}
+            onClick={() => add(product.idProducto, mobile ? (selected ? [selected.idProductoPresentacion] : []) : product.presentaciones.map(p => p.idProductoPresentacion))}>
+            {mobile ? <><span aria-hidden="true">＋ </span>Agregar</> : 'Agregar a la venta'}
+          </button>
+        </div>} renderActions={(presentation, mobile) => {
+          const id = presentation.idProductoPresentacion
+          const option = presentationOptions.get(id)
+          const alreadyAdded = lines.some(line => line.presentation.id_producto_presentacion === id)
+          const max = maxQuantity(id)
           const raw = quantities[id] ?? '0'
           const quantity = /^\d+$/.test(raw) ? Number(raw) : 0
           const unavailable = disabled || !presentation.disponible || !option || max < 1
@@ -99,10 +118,15 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
               <button type="button" aria-label={'Aumentar cantidad de ' + label} disabled={unavailable || alreadyAdded || quantity >= max}
                 onClick={() => setQuantities(q => ({ ...q, [id]: String(quantity + 1) }))}>+</button>
             </div>
+            {mobile && <output className="sale-catalog-line-total" aria-label={'Total de ' + product.nombre}>
+              {money.format(quantity <= max && Number.isSafeInteger(quantity) ? Math.round(presentation.precio * 100) * quantity / 100 : 0)}
+            </output>}
+            {mobile && !presentation.disponible && <small>Agotado</small>}
+            {mobile && quantity > max && max > 0 && <small>Disponibles: {max}</small>}
             {alreadyAdded && <p className="sale-catalog-added">Ya está en la venta. Editala desde Nueva venta.</p>}
-            {!option && <small>No disponible para esta venta.</small>}
+            {!mobile && !option && <small>No disponible para esta venta.</small>}
           </div>
-        }} />)}
+        }} />})}
       </ul>}
     <nav className="public-pagination" aria-label="Páginas de productos">
       <button type="button" disabled={disabled || loading || pagina === 1} onClick={() => { setPagina(pagina - 1); setAddError(''); setMessage('') }}>Anterior</button>
@@ -176,12 +200,12 @@ export function SaleCatalog({ onClose, ...props }: Props) {
         </ul>}
       </div>}
       <button type="button" className="sale-catalog-back" onClick={onClose}>Ver venta</button>
-    </header>
-    <div className="sale-catalog-content">
       <div className="sale-catalog-search"><input type="search" aria-label="Buscar producto en todo el catálogo" placeholder="Buscar producto" maxLength={200}
         value={search} disabled={props.disabled} onChange={event => setSearch(event.target.value)} />
         {query && <button type="button" disabled={props.disabled} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => setSearch('')}>×</button>}
       </div>
+    </header>
+    <div className="sale-catalog-content">
       <div className={`sale-catalog-heading${!category ? ' is-categories' : !brand ? ' is-brands' : ' is-products'}`}>
         <h1 ref={titleRef} tabIndex={-1} id={titleId}>{brand ? 'Productos de ' + brand.nombre : category ? 'Marcas de ' + category.nombre : 'Categorías'}</h1>
       </div>

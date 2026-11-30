@@ -11,13 +11,14 @@ import type { SaleProduct } from '../utils/saleValidation'
 const money = (amount: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(amount)
 type Props = {
   mobileActive?: boolean
+  isPresentationVisible: (name: string) => boolean
   row: SaleDraft; options: SaleOption[]; usedIds: number[]; token: string; disabled: boolean; autoFocus: boolean
   onChange: (row: SaleDraft) => void; onChoose: (option: SaleOption) => boolean
   onNext: () => void; onRemove: () => void; onPending: (pending: boolean) => void
   onEditSurtido?: () => void
 }
 
-export function SaleProductRow({ mobileActive, row, options, usedIds, token, disabled, autoFocus, onChange, onChoose, onNext, onRemove, onPending, onEditSurtido }: Props) {
+export function SaleProductRow({ mobileActive, row, options, isPresentationVisible, usedIds, token, disabled, autoFocus, onChange, onChoose, onNext, onRemove, onPending, onEditSurtido }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const [barcodeProduct, setBarcodeProduct] = useState<SaleProduct>()
@@ -34,6 +35,7 @@ export function SaleProductRow({ mobileActive, row, options, usedIds, token, dis
   const listId = useId()
   const matches = barcodeProduct
     ? filterSaleOptions(saleOptions([barcodeProduct]), '', usedIds, barcodeProduct.id_producto)
+      .filter(option => isPresentationVisible(option.presentation.presentacion))
     : filterSaleOptions(options, row.text, usedIds)
   const expanded = open && row.selection === null && matches.length > 0 && !disabled
   const index = Math.min(active, matches.length - 1)
@@ -87,7 +89,7 @@ export function SaleProductRow({ mobileActive, row, options, usedIds, token, dis
     try {
       const product = await findBarcode(row.barcode, token, controller.signal)
       if (controller.signal.aborted || request.current !== controller) return
-      if (!product.presentaciones.some(p => !usedIds.includes(p.id_producto_presentacion)))
+      if (!product.presentaciones.some(p => isPresentationVisible(p.presentacion) && !usedIds.includes(p.id_producto_presentacion)))
         throw new Error('No hay presentaciones disponibles de ese producto para agregar en esta fila.')
       setBarcodeProduct(product); setActive(0); setOpen(true)
       requestAnimationFrame(() => input.current?.focus())

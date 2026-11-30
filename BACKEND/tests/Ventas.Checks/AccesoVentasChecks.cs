@@ -66,10 +66,11 @@ static class AccesoVentasChecks
         await Denegado(() => abonar.AbonarVenta(dto, 1), "reintento ajeno también se autoriza");
         await abonar.AbonarVenta(new() { id_operacion = Guid.NewGuid(), id_venta = propia.id_ventas, monto = 1 }, 2);
         check(propia.saldo_pendiente == 17, "Acceso: administrador puede abonar venta de vendedor");
-        await new ActualizarVentaService(db).ModificarVenta(propia.id_ventas, Edit(1), 3);
-        check(propia.total == 10 && propia.saldo_pendiente == 7, "Acceso: vendedor puede editar su venta");
-        await new ActualizarVentaService(db).ModificarVenta(propia.id_ventas, Edit(2), 2);
-        check(propia.total == 20 && propia.saldo_pendiente == 17, "Acceso: administrador puede editar venta ajena");
+        foreach (var editor in new[] { 3, 2 })
+        {
+            try { await new ActualizarVentaService(db).ModificarVenta(propia.id_ventas, Edit(1), editor); throw new Exception("Edición con abonos aceptada"); }
+            catch (VentaConflictoException) { check(propia.total == 20 && propia.saldo_pendiente == 17, "Acceso: vendedor y administrador no editan ventas con abonos"); }
+        }
         var busqueda = new BuscarVentaService(db);
         check((await busqueda.BuscarVentasClienteCajaActiva(3, 1)).All(v => v.id_venta == propia.id_ventas), "Acceso: búsqueda por cliente no filtra ventas ajenas");
         check((await busqueda.BuscarVentasClienteCajaActiva(2, 1)).Count == 2, "Acceso: búsqueda de administrador incluye ambas ventas");

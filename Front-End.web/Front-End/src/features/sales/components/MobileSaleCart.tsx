@@ -9,13 +9,14 @@ import { saleLineTotal } from '../utils/saleValidation'
 const money = (amount: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(amount)
 
 type Props = {
+  isPresentationVisible: (name: string) => boolean
   rows: SaleDraft[]; options: SaleOption[]; token: string; disabled: boolean
   onChoose: (option: SaleOption, quantity: string, discount: string) => boolean; onQuantity: (key: number, quantity: number) => void
   onOpenCatalog: () => void
   onConfigureSurtido: (option: SaleOption) => void
   onRemove: (key: number) => void; onDiscount: (key: number, value: string) => void
 }
-export function MobileSaleCart({ rows, options, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido }: Props) {
+export function MobileSaleCart({ rows, options, isPresentationVisible, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido }: Props) {
   const [query, setQuery] = useState('')
   const [editor, setEditor] = useState<{ option: SaleOption; quantity: string; discount: string } | null>(null)
   const quantityInput = useRef<HTMLInputElement>(null)
@@ -58,7 +59,7 @@ export function MobileSaleCart({ rows, options, token, disabled, onChoose, onQua
   const [error, setError] = useState('')
   const request = useRef<AbortController | null>(null)
   const id = useId()
-  const matches = barcodeOptions ?? filterSaleOptions(options, query, [])
+  const matches = barcodeOptions?.filter(option => isPresentationVisible(option.presentation.presentacion)) ?? filterSaleOptions(options, query, [])
   const visible = open && matches.length > 0
   const index = Math.max(0, Math.min(active, matches.length - 1))
   const selectedRows = rows.filter(row => row.selection !== null)
@@ -85,7 +86,8 @@ export function MobileSaleCart({ rows, options, token, disabled, onChoose, onQua
     try {
       const product = await findBarcode(query, token, controller.signal)
       if (controller.signal.aborted) return
-      const found = saleOptions([product])
+      const found = saleOptions([product]).filter(option => isPresentationVisible(option.presentation.presentacion))
+      if (!found.length) throw new Error('Este producto no tiene presentaciones visibles.')
       if (found.length === 1) choose(found[0]!)
       else { setBarcodeOptions(found); setOpen(true); setActive(0) }
     } catch (failure) {

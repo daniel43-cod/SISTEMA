@@ -1,3 +1,4 @@
+import { catalogPresentations } from '../src/features/public-catalog/utils/catalogPresentation.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { surtidoCatalogSelections } from '../src/features/public-catalog/utils/surtidoSelection.ts'
@@ -59,4 +60,14 @@ test('API pública rechaza unidades o productos malformados', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ pagina: 1, tamanoPagina: 24, hayMas: false,
     surtidos: [{ ...product, presentaciones: [{ ...product.presentaciones[0], unidadesEquivalentes: -1 }] }] }))
   await assert.rejects(listPublicSurtidos(1, 1))
+})
+
+test('Catálogo: móvil exige elegir presentación; PC conserva todas', () => {
+  const list = [{ idProductoPresentacion: 1, nombre: 'Unidad', precio: 5, disponible: true }, { idProductoPresentacion: 2, nombre: 'Caja', precio: 30, disponible: true }]
+  assert.deepEqual(catalogPresentations(list, '', true), [])
+  assert.deepEqual(catalogPresentations(list, '2', true).map(p => p.nombre), ['Caja'])
+  assert.deepEqual(catalogPresentations(list, '1', true).map(p => p.nombre), ['Unidad'])
+  assert.deepEqual(catalogPresentations(list, '99', true), [])
+  assert.deepEqual(catalogPresentations(list, '', false), list)
+  assert.deepEqual(catalogPresentations(list, '2', false), list)
 })

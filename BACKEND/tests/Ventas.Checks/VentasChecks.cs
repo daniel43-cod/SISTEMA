@@ -659,6 +659,7 @@ await using (var db = new CheckDb(options))
     catch (UnauthorizedAccessException) { Check(true, "FEL lista: exige permiso Vender"); }
 }
 await AccesoVentasChecks.Ejecutar(options, Check);
+await EdicionVentasChecks.Ejecutar(Check);
 Console.WriteLine($"{passed} comprobaciones aprobadas; base SQLite temporal, sin conexión a la base del negocio.");
 
 }

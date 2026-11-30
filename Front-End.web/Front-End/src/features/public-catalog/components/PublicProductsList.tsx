@@ -33,7 +33,7 @@ export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
           }
           return null
         }} />)}
-      {items.map(product => <CatalogProductCard key={product.idProducto} product={product} renderActions={presentation => {
+      {items.map(product => <CatalogProductCard key={product.idProducto} product={product} renderActions={(presentation, mobile) => {
         const quantity = cartItems.find(row => row.idProductoPresentacion === presentation.idProductoPresentacion)?.cantidad ?? 0
         const cartItem = { idProducto: product.idProducto, idProductoPresentacion: presentation.idProductoPresentacion,
           producto: product.nombre, presentacion: presentation.nombre, precio: presentation.precio }
@@ -41,7 +41,8 @@ export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
         return <div className="public-quantity" role="group" aria-label={'Cantidad en carrito de ' + label}>
           <button type="button" aria-label={'Quitar uno: ' + label} disabled={quantity === 0}
             onClick={() => setQuantity(cartItem, quantity - 1)}>−</button>
-          <output aria-label={'Cantidad de ' + label}>{quantity}</output>
+          {mobile ? <input className="public-catalog-quantity-input" aria-label={'Cantidad de ' + label} inputMode="numeric" value={quantity || ''} disabled={!presentation.disponible} maxLength={3} placeholder="0"
+            onChange={event => { const raw = event.target.value; if (/^[0-9]*$/.test(raw) && Number(raw) <= MAX_QUANTITY) setQuantity(cartItem, Number(raw || '0')) }} /> : <output aria-label={'Cantidad de ' + label}>{quantity}</output>}
           <button type="button" aria-label={'Agregar uno: ' + label}
             disabled={!presentation.disponible || quantity >= MAX_QUANTITY}
             onClick={() => setQuantity(cartItem, quantity + 1)}>+</button>

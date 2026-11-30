@@ -1,3 +1,4 @@
+import { PurchaseSupplierPicker } from '../components/PurchaseSupplierPicker'
 import { PendingCreation } from '../../../shared/api/PendingCreation'
 import type { CreatePurchase } from '../types/purchase'
 import type { PurchaseSummary } from '../api/purchasesApi'
@@ -136,7 +137,7 @@ export function PurchasesPage() {
         <fieldset disabled={saving || uncertain} className="purchase-form">
           <legend className="purchase-sr-only">Datos de la compra</legend>
           <div className="purchase-fields purchase-supplier-card">
-            <label>Distribuidora<input id="purchase-supplier" list="purchase-supplier-options" value={supplierName}
+            <>{!desktopView ? <PurchaseSupplierPicker suppliers={suppliers} value={supplierName} disabled={saving || uncertain || loading} onChange={(name, id) => { setSupplierName(name); setSupplier(id) }} /> : <><label>Distribuidora<input id="purchase-supplier" list="purchase-supplier-options" value={supplierName}
               placeholder="Busca o escribe una distribuidora" required maxLength={100} autoComplete="off"
               aria-describedby="purchase-supplier-hint" onChange={event => {
                 const name = event.target.value
@@ -146,7 +147,7 @@ export function PurchasesPage() {
               }} /></label>
             <datalist id="purchase-supplier-options">
               {suppliers.map(item => <option key={item.idProveedor} value={item.nombre} />)}
-            </datalist>
+            </datalist></>}</>
             <small id="purchase-supplier-hint">{supplier ? 'Distribuidora existente seleccionada.' : supplierName.trim() ? 'Se registrará esta distribuidora al guardar la compra.' : 'Selecciona una existente o escribe el nombre de una nueva.'}</small>
             <label>Observación<input maxLength={100} value={note} onChange={e => setNote(e.target.value)} /></label>
           </div>
@@ -160,8 +161,8 @@ export function PurchasesPage() {
             requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.purchase-product-cell input')?.focus())
           }}>Continuar con productos →</button>
           <button type="button" className="purchase-step-back purchase-legacy-back" onClick={() => setPurchaseStep('supplier')}>← Ver proveedor</button>
-          {purchaseStep === 'products' && <MobilePurchaseCart products={products} lines={lines} onChange={setLines}
-            onClose={closeEditor} onSupplier={() => setPurchaseStep('supplier')} total={totalCents} paid={paid} onPaid={setPaid} saving={saving} />}
+          {purchaseStep === 'products' && !desktopView && <MobilePurchaseCart products={products} lines={lines} onChange={setLines}
+            onClose={closeEditor} onSupplier={() => setPurchaseStep('supplier')} total={totalCents} paid={paid} onPaid={setPaid} saving={saving} onRegister={submit} formError={formError} uncertain={uncertain} />}
           <div className="purchase-table-scroll purchase-entry-cards"><table>
             <thead><tr><th>Producto</th><th>Unidades recibidas</th><th>Total de línea (Q)</th><th>Costo unitario (estimado)</th><th /></tr></thead>
             <tbody>{lines.map((line, index) => <PurchaseProductRow key={index} line={line} products={products}

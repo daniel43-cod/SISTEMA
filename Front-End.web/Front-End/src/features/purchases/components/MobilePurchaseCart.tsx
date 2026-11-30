@@ -1,20 +1,45 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { filterProductNames } from '../../products/api/searchProducts'
 import type { ProductSuggestion } from '../../products/api/searchProducts'
 import type { PurchaseLine } from '../types/purchase'
 import { PurchaseUnitCost } from './PurchaseUnitCost'
 import { amountCents } from '../utils/purchaseValidation'
+import { PurchaseCheckoutDialog } from './PurchaseCheckoutDialog'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
-export function MobilePurchaseCart({ products, lines, onChange, onSupplier, total, paid, onPaid, saving, onClose }: {
+export function MobilePurchaseCart({ products, lines, onChange, onSupplier, total, paid, onPaid, saving, onClose, onRegister, formError, uncertain }: {
   products: ProductSuggestion[]; lines: PurchaseLine[]; onChange: (lines: PurchaseLine[]) => void
   onSupplier: () => void; onClose: () => void; total: number; paid: string; onPaid: (value: string) => void; saving: boolean
+  onRegister: (event: React.FormEvent<HTMLFormElement>) => void; formError: string; uncertain: boolean
 }) {
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [draft, setDraft] = useState<PurchaseLine | null>(null)
   const [error, setError] = useState('')
+  const [checkoutOpen, setCheckoutOpen] = useState(false)
   const search = useRef<HTMLInputElement>(null)
+  const overlay = useRef<HTMLDivElement>(null)
+  const quantityInput = useRef<HTMLInputElement>(null)
+  const draftOpen = draft !== null
+  useEffect(() => {
+    if (!draftOpen) return
+    const element = overlay.current
+    const viewport = window.visualViewport
+    const overflow = document.body.style.overflow
+    const previous = document.activeElement
+    const position = () => {
+      element?.style.setProperty('--purchase-product-top', `${viewport?.offsetTop ?? 0}px`)
+      element?.style.setProperty('--purchase-product-height', `${viewport?.height ?? window.innerHeight}px`)
+    }
+    position(); document.body.style.overflow = 'hidden'; quantityInput.current?.focus({ preventScroll: true })
+    viewport?.addEventListener('resize', position); viewport?.addEventListener('scroll', position); window.addEventListener('resize', position)
+    return () => {
+      viewport?.removeEventListener('resize', position); viewport?.removeEventListener('scroll', position); window.removeEventListener('resize', position)
+      document.body.style.overflow = overflow
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
+    }
+  }, [draftOpen])
   const selected = lines.filter(line => line.idProducto > 0)
   const options = filterProductNames(products.filter(p => !selected.some(line => line.idProducto === p.idProducto)), query)
   function choose(product: ProductSuggestion) {
@@ -36,10 +61,11 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
     onChange(selected.map(row => row.idProducto === line.idProducto ? { ...row, cantidad: String(value) } : row))
   }
   return <div className="purchase-mobile-cart">
+    <div className="purchase-cart-header">
     <div className="purchase-cart-top">
-      <button type="button" onClick={onSupplier}>Proveedor</button>
+      <button type="button" onClick={onSupplier}>Ver proveedor</button>
       <p>Total<strong>{money.format(total / 100)}</strong></p>
-      <button type="submit" className="purchase-primary" disabled={!selected.length || saving}>{saving ? 'Registrando…' : 'Registrar'}</button>
+      <button type="button" className="purchase-primary" disabled={!selected.length || saving} onClick={() => setCheckoutOpen(true)}>Pagar</button>
       <button type="button" className="purchase-cart-close" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={saving} onClick={onClose}>×</button>
     </div>
     <div className="purchase-cart-search">
@@ -62,6 +88,8 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
         {!options.length && <li>No hay productos disponibles que coincidan.</li>}
       </ul>}
     </div>
+    </div>
+    <div className="purchase-cart-body">
     <h3>Carrito ({selected.length})</h3>
     {selected.map(line => <article className="purchase-cart-card" key={line.idProducto}>
       <div><strong>{line.nombre}</strong><strong>{money.format((amountCents(line.total) ?? 0) / 100)}</strong></div>
@@ -76,9 +104,9 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
         </button>
       </div>
     </article>)}
-    <label className="purchase-cart-payment">Pago inicial (Q)<input inputMode="decimal" value={paid} onChange={e => onPaid(e.target.value)} /></label>
-    <p>Saldo pendiente: {money.format(Math.max(0, total - (amountCents(paid) ?? 0)) / 100)}</p>
-    {draft && <div className="purchase-cart-overlay">
+    </div>
+    {checkoutOpen && <PurchaseCheckoutDialog total={total} paid={paid} onPaid={onPaid} saving={saving} uncertain={uncertain} error={formError} onRegister={onRegister} onClose={() => setCheckoutOpen(false)} />}
+    {draft && createPortal(<div ref={overlay} className="purchase-cart-overlay">
       <section role="dialog" aria-modal="true" aria-labelledby="purchase-cart-editor-title" onKeyDown={e => {
         if (e.key === 'Escape') { e.preventDefault(); setDraft(null) }
         if (e.key === 'Enter') { e.preventDefault(); finish() }
@@ -90,12 +118,12 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
         }
       }}>
         <h3 id="purchase-cart-editor-title">{draft.nombre}</h3>
-        <label>Unidades recibidas<input autoFocus inputMode="numeric" value={draft.cantidad} onChange={e => setDraft({ ...draft, cantidad: e.target.value })} /></label>
-        <label>Total de línea (Q)<input inputMode="decimal" value={draft.total} onChange={e => setDraft({ ...draft, total: e.target.value })} /></label>
+        <div className="purchase-cart-editor-fields"><label>Unidades recibidas<input ref={quantityInput} inputMode="numeric" value={draft.cantidad} onChange={e => setDraft({ ...draft, cantidad: e.target.value })} /></label>
+        <label>Total de línea (Q)<input inputMode="decimal" value={draft.total} onChange={e => setDraft({ ...draft, total: e.target.value })} /></label></div>
         <p>Costo unitario (estimado): <PurchaseUnitCost line={draft} /></p>
         {error && <p role="alert">{error}</p>}
-        <div><button type="button" onClick={() => setDraft(null)}>Cancelar</button><button type="button" onClick={finish}>Listo</button></div>
+        <div className="purchase-cart-editor-actions"><button type="button" onClick={() => setDraft(null)}>Cancelar</button><button type="button" onClick={finish}>Agregar</button></div>
       </section>
-    </div>}
+    </div>, document.body)}
   </div>
 }

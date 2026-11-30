@@ -1,4 +1,4 @@
-﻿# Registro de ventas: despliegue y reglas
+# Registro de ventas: despliegue y reglas
 
 ## Cambio de esquema pendiente
 
@@ -36,3 +36,8 @@ El abono actualiza monto_pagado, saldo_pendiente y estado dentro de su transacci
 Las pruebas de tests/Ventas.Checks usan SQLite temporal y no cargan appsettings ni la cadena de conexión del negocio. Comprueban cálculo, reglas de costo/margen, inventario, pago parcial, idempotencia, reversión y errores seguros. Validar además concurrencia y script en PostgreSQL de pruebas antes de producción: SQLite no reproduce bloqueos ni deadlocks de PostgreSQL.
 
 No hay un máximo de detalles al crear o editar una venta; se exige al menos una línea válida. El límite de tamaño HTTP de 128 KiB sigue vigente y no equivale a un número fijo de detalles.
+
+## Edición de ventas sin pagos
+GET /api/Venta/edicion/{idVenta} devuelve cliente, receptor fiscal, observación, líneas originales (incluidas unidades históricas y composición de surtidos) y puedeEditar/motivoBloqueo. Administradores pueden acceder a cualquier venta; vendedores únicamente a las propias, conservando el permiso Vender. El formulario se abre desde el lápiz del detalle en Ventas.
+PUT /api/Venta/modificar/{idVenta} rechaza con 409 si monto_pagado es positivo o existe un pago positivo, incluido pago inicial. Se mantiene la protección de documento FEL: no se edita mientras exista uno, incluso si está en proceso o pendiente de confirmar. La transacción serializable toma el bloqueo de caja y la fila de venta antes de comprobar pagos/FEL y antes de restaurar inventario.
+El editor permite elegir otro cliente existente, agregar/quitar productos, cambiar cantidades, descuentos y composición de surtidos. Reutiliza los precios vigentes y validaciones del cálculo de ventas; no crea otra venta ni registra pagos. Las unidades originales se restauran y se descuentan las nuevas dentro de la misma transacción. Una validación fallida revierte la operación. No requiere migración. Las comprobaciones de ventas y surtidos usan bases SQLite temporales; no alteran la base del negocio.

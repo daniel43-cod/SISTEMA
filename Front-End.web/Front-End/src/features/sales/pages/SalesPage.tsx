@@ -81,7 +81,28 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
   const [surtidoEditor, setSurtidoEditor] = useState<{ option: SaleOption; key: number; initial?: SaleLine } | null>(null)
   const [pendingRows, setPendingRows] = useState<Set<number>>(() => new Set())
   const lines: SaleLine[] = rows.flatMap(row => row.selection ? [row.selection] : [])
-  const options = useMemo(() => saleOptions(products), [products])
+  const presentationKey = 'sistema.sales.hidden-presentations.' + session?.user.id
+  const [hiddenPresentations, setHiddenPresentations] = useState<string[]>(() => {
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(presentationKey) ?? '[]')
+      return Array.isArray(saved) ? saved.filter((name): name is string => typeof name === 'string') : []
+    } catch { return [] }
+  })
+  const [presentationSaveError, setPresentationSaveError] = useState(false)
+  const allOptions = useMemo(() => saleOptions(products), [products])
+  const presentationNames = [...new Set(allOptions.map(option => option.presentation.presentacion.trim()))]
+    .sort((a, b) => a.localeCompare(b, 'es'))
+  const isPresentationVisible = (name: string) => !!order || !hiddenPresentations.includes(name.trim().toLocaleLowerCase('es'))
+  const options = allOptions.filter(option => isPresentationVisible(option.presentation.presentacion))
+  function setPresentationVisibility(name: string, visible: boolean) {
+    const key = name.trim().toLocaleLowerCase('es')
+    const next = visible ? hiddenPresentations.filter(value => value !== key) : [...hiddenPresentations, key]
+    setHiddenPresentations(next)
+    try {
+      localStorage.setItem(presentationKey, JSON.stringify(next))
+      setPresentationSaveError(false)
+    } catch { setPresentationSaveError(true) }
+  }
   const productPending = rows.some(row => pendingRows.has(row.key))
   const [customerId, setCustomerId] = useState('')
   const [name, setName] = useState(order?.nombreCliente ?? '')
@@ -464,7 +485,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           </fieldset>
   )
   return <div className={catalogOpen ? "sales-page sales-catalog-open" : "sales-page"}>
-    {catalogOpen && <SaleCatalog options={options} lines={lines} disabled={blocked} onAdd={addFromCatalog} onAddSurtidos={addSurtidosFromCatalog}
+    {catalogOpen && <SaleCatalog options={options} isPresentationVisible={isPresentationVisible} lines={lines} disabled={blocked} onAdd={addFromCatalog} onAddSurtidos={addSurtidosFromCatalog}
       onClose={() => { setCatalogOpen(false); if (lines.length) { setMobileCartVisible(true); setMobileProductKey(null) } requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(window.matchMedia("(max-width: 800px)").matches ? ".sales-cart-catalog-button" : ".sales-catalog-access button")?.focus()) }} />}
     {receiptSaleId !== null && <WhatsAppReceiptDialog saleId={receiptSaleId} mode="registro" onClose={() => {
       setReceiptSaleId(null); if (order) onOrderConfirmed?.()
@@ -498,6 +519,17 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
       {draftNotice && <p role="status">{draftNotice}</p>}
+      {!order && presentationNames.length > 0 && <details className="sales-presentation-preferences">
+        <summary>Presentaciones visibles</summary>
+        <fieldset>
+          <legend>Mostrar al agregar productos</legend>
+          {presentationNames.map(name => <label key={name}>
+            <input type="checkbox" checked={isPresentationVisible(name)}
+              onChange={event => setPresentationVisibility(name, event.target.checked)} /> {name}
+          </label>)}
+        </fieldset>
+        {presentationSaveError && <p role="status">La preferencia solo se aplicará mientras esta pantalla esté abierta.</p>}
+      </details>}
       {error && <p className="sales-error" role="alert">{error}</p>}
       <form id={saleFormId} onSubmit={submit} onInvalidCapture={event => {
         if (!order && !customerId && !name.trim() && event.target instanceof HTMLInputElement &&
@@ -520,7 +552,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           <div className={`sales-entry${mobileProductKey !== null ? ' sales-product-card-open' : ''}${mobileCartVisible && mobileProductKey === null ? ' sales-cart-open' : ''}${!mobileCartVisible && mobileProductKey === null && !order ? ' sales-customer-step' : ''}`} ref={entryRef}>
           {customerFields}
           <div className="sales-mobile-cart-region" hidden={!mobileCartVisible || mobileProductKey !== null}>
-            <MobileSaleCart rows={rows} options={options} token={token ?? ''} disabled={blocked} onConfigureSurtido={openSurtido}
+            <MobileSaleCart rows={rows} options={options} isPresentationVisible={isPresentationVisible} token={token ?? ''} disabled={blocked} onConfigureSurtido={openSurtido}
               onOpenCatalog={() => setCatalogOpen(true)} onChoose={chooseCartProduct}
               onQuantity={changeCartQuantity} onRemove={removeRow} onDiscount={changeCartDiscount}
               />
@@ -533,7 +565,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           </div>}
           <div className="sales-table-scroll" ref={productTableRef}><table className="sales-line-table">
             <thead><tr><th scope="col">Código de barras</th><th scope="col">Producto y presentación</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Descuento (Q)</th><th scope="col">Total</th><th scope="col"><span className="sr-only">Quitar</span></th></tr></thead>
-            <tbody>{rows.map((row, index) => <SaleProductRow key={row.key} mobileActive={row.key === mobileProductKey} row={row} options={options}
+            <tbody>{rows.map((row, index) => <SaleProductRow key={row.key} mobileActive={row.key === mobileProductKey} row={row} options={options} isPresentationVisible={isPresentationVisible}
               usedIds={rows.filter(other => other.key !== row.key).flatMap(other => other.selection ? [other.selection.presentation.id_producto_presentacion] : [])}
               token={token ?? ''} disabled={blocked} autoFocus={index > 0} onEditSurtido={row.selection?.product.id_surtido
                 ? () => openSurtido({ product: row.selection!.product, presentation: row.selection!.presentation, label: row.text }, row.key) : undefined}

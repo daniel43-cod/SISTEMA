@@ -19,6 +19,12 @@ import type { StaffSection } from '../navigation/navigationItems'
 import { NavigationIcon } from '../navigation/NavigationIcon'
 import './StaffLayout.css'
 
+const mobileNavigation = [
+  { id: 'listado-ventas', label: 'Ventas' },
+  { id: 'ventas', label: 'Vender' },
+  { id: 'caja', label: 'Caja' },
+] as const
+
 export function StaffLayout() {
   const { session, logout } = useAuth()
   const [selected, setSelected] = useState<StaffSection>('ventas')
@@ -158,6 +164,15 @@ export function StaffLayout() {
             </Activity>
           ))}
         </main>
+        <nav className="staff-mobile-navigation" aria-label="Navegación principal">
+          {mobileNavigation.filter(shortcut => items.some(item => item.id === shortcut.id)).map(shortcut => (
+            <button key={shortcut.id} type="button" aria-current={current.id === shortcut.id ? 'page' : undefined}
+              onClick={() => selectSection(shortcut.id)}>
+              <NavigationIcon section={shortcut.id} />
+              <span>{shortcut.label}</span>
+            </button>
+          ))}
+        </nav>
       </div>
     </div>
   )

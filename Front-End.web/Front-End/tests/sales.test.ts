@@ -1,3 +1,4 @@
+import { salePaymentIssues } from '../src/features/sales/utils/salePaymentValidation.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createOperationId } from '../src/features/sales/utils/operationId.ts'
@@ -232,4 +233,23 @@ test('Abono conserva la clave y los datos al repetir la solicitud', async t => {
     { id_operacion: operationId, id_venta: 12, monto: 100, observacion: 'Abono' },
     { id_operacion: operationId, id_venta: 12, monto: 100, observacion: 'Abono' },
   ])
+})
+test('Abono: monto vacío, cero y formato incorrecto se asocian al campo monto', () => {
+  for (const value of ['', '0', '0.00', '-1', 'abc', '1.001']) {
+    const issues = salePaymentIssues(value, '', 100)
+    assert.ok(issues.amount)
+    assert.equal(issues.note, undefined)
+  }
+})
+test('Abono: no permite superar el saldo, sí permite monto exacto y coma decimal', () => {
+  assert.match(salePaymentIssues('100.01', '', 100).amount!, /saldo/)
+  assert.deepEqual(salePaymentIssues('100', '', 100), {})
+  assert.deepEqual(salePaymentIssues('10,50', '', 100), {})
+  assert.ok(salePaymentIssues('1', '', 0).amount)
+})
+test('Abono: observación larga aparece en su propio campo y se limpia al corregir', () => {
+  assert.equal(salePaymentIssues('10', 'x'.repeat(101), 100).amount, undefined)
+  assert.match(salePaymentIssues('10', 'x'.repeat(101), 100).note!, /100/)
+  assert.deepEqual(salePaymentIssues('10', 'x'.repeat(100), 100), {})
+  assert.deepEqual(salePaymentIssues('10', '', 100), {})
 })
