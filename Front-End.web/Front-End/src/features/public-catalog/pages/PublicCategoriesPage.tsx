@@ -24,7 +24,7 @@ export function PublicCategoriesPage() {
   }, [selectedCategory, selectedBrand])
   useEffect(() => {
     const previous = document.title
-    document.title = 'Catálogo | Sistema'
+    document.title = 'Catálogo | Dist. San Antonio'
     return () => { document.title = previous }
   }, [])
   return <div className="public-catalog">
@@ -79,6 +79,6 @@ export function PublicCategoriesPage() {
       <FloatingPublicCart items={cart.items} total={cart.total} count={cart.count} storageError={cart.storageError}
         setQuantity={cart.setQuantity} clear={cart.clear} />
     </main>
-    <footer className="public-catalog-footer">Sistema · Catálogo público</footer>
+    <footer className="public-catalog-footer">Dist. San Antonio · Catálogo público</footer>
   </div>
 }

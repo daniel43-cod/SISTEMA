@@ -43,9 +43,9 @@ export default defineConfig(({ mode, command }) => {
       },
       manifest: {
         id: '/',
-        name: 'Sistema',
-        short_name: 'Sistema',
-        description: 'Aplicación web del sistema',
+        name: 'Dist. San Antonio',
+        short_name: 'Dis. San Antonio',
+        description: 'Punto de venta y catálogo de Dist. San Antonio',
         lang: 'es',
         start_url: '/',
         scope: '/',
