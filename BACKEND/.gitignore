@@ -1,6 +1,8 @@
 **/bin/
 **/obj/
 .tmp/
+.certs/
+.tools/
 **/bin/
 **/obj/
 **/.vs/

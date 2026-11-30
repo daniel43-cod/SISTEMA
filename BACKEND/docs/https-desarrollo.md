@@ -1,48 +1,76 @@
-﻿# HTTPS local
+# HTTPS de desarrollo en PC y telefono
 
-## Solo esta computadora: certificado de desarrollo de .NET
+El frontend usa HTTPS en el puerto 5174, y la API HTTPS en localhost:7272. Se conserva 5173 para el frontend HTTP anterior: no hace falta detenerlo para probar HTTPS. El telefono solo necesita acceder al frontend; /api y /uploads pasan por el proxy de Vite y la API no se expone a la LAN.
 
-Para Swagger o llamadas a la API desde el navegador de esta computadora:
+## Configuracion actual
+
+- PC: https://localhost:5174
+- Telefono en la misma red: https://10.193.46.103:5174
+- Swagger: https://localhost:7272/swagger
+- Certificados locales: BACKEND/.certs, excluidos de Git.
+- Herramienta oficial mkcert v1.4.4: BACKEND/.tools, excluida de Git.
+- La CA local ya esta instalada en el almacen de Windows. Node usa NODE_EXTRA_CA_CERTS, manteniendo secure: true en el proxy.
+- Firewall: regla SISTEMA-HTTPS-LAN-5174 para Node, solo TCP 5174, direccion local 10.193.46.103 y origen LocalSubnet.
+
+La direccion 10.193.46.103 es la IP Wi-Fi detectada al preparar este equipo. Si cambia, regenerar el certificado para la nueva IP y revisar la regla del firewall. Las IP de VirtualBox/WSL que Vite muestra no pertenecen al certificado ni son las direcciones para el telefono.
+
+## Iniciar nuevamente
+
+Desde BACKEND, en una terminal:
 
 ```powershell
-dotnet dev-certs https --check --trust
-dotnet run --project API_SISTEMA --launch-profile https-local
+.\scripts\IniciarBackendHttps.ps1
 ```
 
-Abrir https://localhost:7272/swagger. El perfil https-local usa el certificado del almacén del usuario; no requiere los PEM de .certs. En el equipo actual ya se verificó que es confiable. En otro equipo, si la comprobación falla, ejecutar `dotnet dev-certs https --trust` y seguir el aviso del sistema. La configuración es por equipo/usuario, no por cada inicio.
+En otra terminal:
 
-HTTPS cifra la conexión navegador/API y permite comprobar la identidad local del servidor. No sustituye JWT, permisos ni la protección del token de Meta. No modifica ventas ni credenciales.
+```powershell
+.\scripts\IniciarFrontendHttps.ps1
+```
 
-HTTPS usa el puerto 7272; el perfil http conserva localhost:5272. `dotnet run --project API_SISTEMA` sigue usando el primer perfil (http): seleccionar explícitamente https-local para HTTPS. No iniciar dos instancias en el mismo puerto. launchSettings.json es para desarrollo local, no configura producción.
+El script del frontend configura el certificado, la clave y NODE_EXTRA_CA_CERTS antes de iniciar Node. El API_PROXY_TARGET de este proceso apunta a https://localhost:7272; no depende del valor HTTP que pudiera existir en un .env anterior. El frontend sigue consultando /api en el mismo origen.
 
-El certificado tiene clave privada y vencimiento: no compartir ni subir la clave a Git. Si caduca, renovar con .NET. Evitar `--clean` como primer paso, pues elimina certificados que pueden usar otros proyectos. No desactivar la validación TLS para ocultar errores. Referencia: https://learn.microsoft.com/dotnet/core/tools/dotnet-dev-certs
+Comprobacion con validacion TLS normal, sin ignorar certificados:
 
-Este perfil cubre localhost. No configura celulares u otros equipos ni una IP LAN; para eso se conserva el procedimiento mkcert de abajo. Si el frontend llama directamente a la API, cambiar su URL base a https://localhost:7272 y revisar CORS. Si usa un proxy, actualizar su destino y comprobar la confianza en el certificado. Una página HTTPS no debe llamar a una API HTTP por contenido mixto. Este cambio no modifica el frontend.
+```powershell
+.\scripts\ComprobarHttpsLocal.ps1
+```
 
-Las solicitudes salientes a Meta ya usan HTTPS. Para el webhook, Meta no puede llamar a localhost: necesita una URL HTTPS pública. El certificado local no la proporciona. El perfil webhook-local y Cloudflare Quick Tunnel se describen en [whatsapp-webhook-desarrollo.md](whatsapp-webhook-desarrollo.md). HTTPS de producción es una configuración separada.
+La comprobacion espera 200 en frontend/Swagger y 401 en un endpoint privado sin token. No inicia sesion ni registra operaciones.
 
-## Red local y Android: certificados mkcert
+## Instalar el certificado en el telefono
 
-El perfil anterior `https` sigue usando los PEM y scripts siguientes; es distinto de `https-local`.
+1. Copiar unicamente BACKEND/.certs/rootCA.crt al telefono, por ejemplo mediante USB.
+2. En Android, abrir Ajustes y buscar Instalar certificado; seleccionar Certificado de CA e instalar rootCA.crt. El dispositivo puede pedir PIN y confirmacion de confianza. Los nombres exactos dependen del fabricante.
+3. Cerrar y volver a abrir el navegador; entrar a https://10.193.46.103:5174 desde la misma red Wi-Fi.
+4. Confirmar que la pagina abre sin advertencia de certificado. El permiso de camara se solicitara cuando se agregue el escaner; HTTPS no lo concede automaticamente.
 
-1. Instalar mkcert desde sus releases oficiales: https://github.com/FiloSottile/mkcert
-2. Desde BACKEND ejecutar:
-   .\scripts\PrepararHttps.ps1 -LanIp 192.168.0.3
-   El script instala una autoridad local confiable y genera certificados en .certs (ignorada en Git).
-3. Arrancar la API:
-   dotnet run --project API_SISTEMA --launch-profile https
-4. En otra terminal:
-   .\scripts\IniciarFrontendHttps.ps1
-5. Computadora: https://localhost:5173
-   Android: https://192.168.0.3:5173
-   Swagger: https://localhost:7272/swagger
+En iPhone, instalar el perfil del certificado y habilitar su confianza en Ajustes > General > Informacion > Ajustes de confianza de certificados. Revisar las instrucciones vigentes de Apple para el dispositivo concreto.
 
-En Android instalar únicamente .certs/rootCA.pem como certificado de CA confiable.
-Nunca transferir dev-key.pem ni rootCA-key.pem. Las pantallas de instalación varían por dispositivo.
-Permitir el puerto 5173 en firewall solo en red privada/local; API permanece en localhost.
-Vite escucha en las interfaces del equipo para permitir localhost y LAN. No exponerlo a Internet.
-Si la IP cambia, regenerar el certificado con la nueva IP.
-Node usa NODE_EXTRA_CA_CERTS; el proxy mantiene secure: true.
-Las rutas del certificado del perfil se resuelven desde la carpeta del proyecto API_SISTEMA.
-No publicar estos certificados: producción requiere certificado público y proxy configurado.
-HTTPS todavía no recupera sesiones; cookies HttpOnly y renovación son el paso siguiente.
+No transferir dev-key.pem ni rootCA-key.pem. rootCA.crt y rootCA.pem son certificados publicos equivalentes; no contienen la clave privada. No publicar el directorio .certs ni servirlo desde wwwroot/public. Al terminar de usar esta CA de desarrollo, se puede retirar su confianza del telefono desde Ajustes.
+
+## Preparar otra IP/equipo
+
+Usar mkcert de su repositorio oficial. Si no esta instalado globalmente, el script busca BACKEND/.tools/mkcert.exe.
+
+```powershell
+.\scripts\PrepararHttps.ps1 -LanIp 192.168.1.10 -InstallTrust
+```
+
+InstallTrust registra explicitamente la CA de desarrollo en Windows. El script limita TRUST_STORES a system y no modifica Java. Puede aparecer la confirmacion de Windows para confiar en la CA. Si la CA ya esta instalada, se puede regenerar el certificado omitiendo InstallTrust.
+
+Si el firewall impide el acceso del telefono, ejecutar desde PowerShell como administrador:
+
+```powershell
+.\scripts\PermitirHttpsLocal.ps1 -LanIp 192.168.1.10
+```
+
+El script no cambia reglas preexistentes automaticamente. Para una IP nueva, revisar y retirar/actualizar la regla anterior de SISTEMA antes de crear la correspondiente. No abrir el puerto de la API ni desactivar el firewall.
+
+## Alcance
+
+Estos certificados sirven para desarrollo en equipos controlados. Nginx/Compose de produccion no se modifica con este cambio: un VPS requiere dominio y un certificado publico. El perfil https-local de .NET sigue disponible para localhost usando dotnet dev-certs, pero para LAN se usan los PEM de mkcert y el perfil https.
+
+El webhook publico de WhatsApp es independiente; consultar whatsapp-webhook-desarrollo.md. Este cambio no modifica JWT, FEL, datos de negocio ni migraciones.
+
+Referencias: [mkcert](https://github.com/FiloSottile/mkcert) y [HTTPS en Vite](https://vite.dev/config/server-options#server-https).
