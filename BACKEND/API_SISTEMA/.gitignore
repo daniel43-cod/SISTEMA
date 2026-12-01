@@ -13,6 +13,6 @@ obj/
 # Archivos temporales
 *.tmp
 
-# Configuración local
+# Configuración local. appsettings.json SÍ se versiona: no lleva secretos (la conexión
+# y Jwt:Key llegan por variables de entorno) y la API no arranca sin su sección Jwt.
 appsettings.Development.json
-appsettings.json
