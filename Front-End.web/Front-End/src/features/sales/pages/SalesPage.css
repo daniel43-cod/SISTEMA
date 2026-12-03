@@ -382,3 +382,8 @@
 }
 
 .sale-payment-field-error { display: block; color: #a12222; font-size: .8rem; line-height: 1.35; }
+
+/* Buscador del carrito móvil con el botón de cámara a la derecha. */
+.sales-cart-search { display: flex; align-items: center; gap: 8px; }
+.sales-page .sales-cart-search > input { flex: 1; min-width: 0; }
+.sales-page .sales-cart-search > .sales-cart-scan { width: 50px; height: 50px; border-color: #d3deed; border-radius: 12px; }

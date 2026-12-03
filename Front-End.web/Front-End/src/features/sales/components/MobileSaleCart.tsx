@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { SaleSurtidoBreakdown } from './SaleSurtidoBreakdown'
 import { findBarcode } from '../api/salesApi'
+import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
 import { filterSaleOptions, saleOptions } from '../utils/saleSearch'
 import type { SaleDraft, SaleOption } from '../utils/saleSearch'
 import { saleLineTotal } from '../utils/saleValidation'
@@ -77,14 +78,15 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
     setQuery(''); setOpen(false); setBarcodeOptions(null); setError(''); setPending(false)
   }
 
-  async function searchCode() {
-    if (!query.trim() || disabled || pending) return
+  // code: el leído con la cámara; sin él se busca lo escrito en el buscador.
+  async function searchCode(code = query) {
+    if (!code.trim() || disabled || pending) return
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
     setPending(true); setError('')
     try {
-      const product = await findBarcode(query, token, controller.signal)
+      const product = await findBarcode(code, token, controller.signal)
       if (controller.signal.aborted) return
       const found = saleOptions([product]).filter(option => isPresentationVisible(option.presentation.presentacion))
       if (!found.length) throw new Error('Este producto no tiene presentaciones visibles.')
@@ -122,6 +124,11 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
             else void searchCode()
           }
         }} />
+      {!disabled && <BarcodeScanButton className="sales-cart-scan" label="Agregar producto escaneando su código de barras" onCode={code => {
+        request.current?.abort(); request.current = null; setPending(false)
+        setQuery(code); setBarcodeOptions(null); setActive(0); setError('')
+        void searchCode(code)
+      }} />}
       {visible && <ul id={`${id}-matches`} className="sales-cart-matches" role="listbox" aria-label="Productos y presentaciones">
         {matches.map((option, i) => <li key={option.presentation.id_producto_presentacion} id={`${id}-option-${i}`}
           role="option" aria-selected={i === index} onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>
