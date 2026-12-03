@@ -12,7 +12,9 @@ import { InventoryPage } from '../../features/inventory/pages/InventoryPage'
 import { CashPage } from '../../features/cash/pages/CashPage'
 import { Activity, useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../features/auth'
+import { CostNotificationsBell } from '../../features/cost-notifications/components/CostNotificationsBell'
 import { ProductsPage } from '../pages/ProductsPage'
+import type { ProductEditRequest } from '../pages/ProductsPage'
 import { StaffNavigation } from '../navigation/StaffNavigation'
 import { getStaffNavigation } from '../navigation/navigationItems'
 import type { StaffSection } from '../navigation/navigationItems'
@@ -29,6 +31,14 @@ export function StaffLayout() {
   const { session, logout } = useAuth()
   const [selected, setSelected] = useState<StaffSection>('ventas')
   const [expenseCreateRequest, setExpenseCreateRequest] = useState(0)
+  const [productEdit, setProductEdit] = useState<ProductEditRequest | null>(null)
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 801px)').matches)
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 801px)')
+    const update = () => setDesktop(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
   const [visited, setVisited] = useState<StaffSection[]>(['ventas'])
   const [menuOpen, setMenuOpen] = useState(false)
   const [, setCashOpen] = useState<boolean | null>(null)
@@ -75,6 +85,12 @@ export function StaffLayout() {
     contentRef.current?.focus()
   }
 
+  // En PC varias secciones ocultan la cabecera: la campana va en el menú lateral, siempre visible.
+  const costBell = session.user.role === 'ADMINISTRADOR' && <CostNotificationsBell onEdit={productId => {
+    setProductEdit({ productId, key: Date.now() })
+    selectSection('productos')
+  }} />
+
   const accountControls = (
 <div className="staff-account" ref={accountRef}
             onBlur={event => {
@@ -110,6 +126,7 @@ export function StaffLayout() {
         <div className="staff-brand">
           <img src={`${import.meta.env.BASE_URL}icono_principal.jpeg`} width="42" height="42" alt="" />
           <div><strong>Distribuidora San Antonio</strong><span>Punto de venta</span></div>
+          {desktop && costBell}
         </div>
     
         <div id="staff-menu" className={`staff-menu ${menuOpen ? 'is-open' : ''}`}
@@ -149,13 +166,14 @@ export function StaffLayout() {
           {current.id === 'caja' && <div className="cash-header-data" ref={setCashHeaderTarget} />}
           <div id="staff-inventory-search" hidden={current.id !== 'inventario' || menuOpen} />
           <div id="staff-product-search" hidden={current.id !== 'productos' || menuOpen} />
+          {!desktop && costBell}
           {current.id !== 'clientes' && (current.id === 'listado-ventas' && saleAccountTarget ? createPortal(accountControls, saleAccountTarget) : accountControls)}
         </header>
         <main id="staff-content" className="staff-content" ref={contentRef} tabIndex={-1}>
 
           {items.filter(item => visited.includes(item.id) || item.id === current.id).map(item => (
             <Activity key={session.user.id + ':' + session.user.role + ':' + item.id} mode={item.id === current.id ? 'visible' : 'hidden'}>
-              {item.id === 'clientes' ? <ClientsPage key={session.user.id} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} onAccountTarget={setSaleAccountTarget} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} /> : item.id === 'productos' ? <ProductsPage /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
+              {item.id === 'clientes' ? <ClientsPage key={session.user.id} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} onAccountTarget={setSaleAccountTarget} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
             <span className="staff-empty-icon"><NavigationIcon section={item.id} /></span>
             <h2 id="staff-empty-title">{item.label} estará disponible próximamente</h2>
             <p>Por ahora, las operaciones de esta sección aún no están habilitadas.</p>

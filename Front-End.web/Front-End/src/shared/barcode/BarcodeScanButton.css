@@ -1,0 +1,24 @@
+.barcode-scan-button { display: inline-grid; place-items: center; flex: 0 0 auto; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--primary); cursor: pointer; }
+.barcode-scan-button:hover { background: var(--surface-tint); }
+.barcode-scan-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Campo de código de barras con el botón de cámara a la derecha. */
+.barcode-input-row { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.barcode-input-row > .field { flex: 1; min-width: 0; }
+
+.barcode-scanner { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; color: #fff; overflow: hidden; }
+.barcode-scanner[open] { display: flex; flex-direction: column; }
+.barcode-scanner::backdrop { background: #000; }
+.barcode-scanner-view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.barcode-scanner-view video { width: 100%; height: 100%; object-fit: cover; }
+/* Recuadro guía: oscurece el resto de la imagen para indicar dónde poner el código. */
+.barcode-scanner-guide { position: absolute; top: 50%; left: 50%; width: min(80%, 420px); height: min(35%, 200px); transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 12px; box-shadow: 0 0 0 100vmax #00000073; }
+.barcode-scanner-footer { display: grid; gap: 8px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); text-align: center; }
+.barcode-scanner-footer h2 { font-size: 1rem; }
+.barcode-scanner-footer p { line-height: 1.5; }
+.barcode-scanner-error { color: #fecaca; font-weight: 600; }
+.barcode-scanner-footer button { justify-self: center; min-width: 160px; min-height: 44px; padding: 0 24px; border: 1px solid #fff; border-radius: var(--radius); background: transparent; color: #fff; font-weight: 600; cursor: pointer; }
+@media (min-width: 801px) {
+  .barcode-scanner { width: min(720px, calc(100vw - 48px)); height: min(640px, calc(100dvh - 48px)); margin: auto; border-radius: 16px; }
+  .barcode-scanner::backdrop { background: #0f172acc; }
+}

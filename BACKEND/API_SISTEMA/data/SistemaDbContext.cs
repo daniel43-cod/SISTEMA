@@ -65,6 +65,7 @@ namespace API_SISTEMA.Data
         public DbSet<TipoMovimientoCaja> tipomovimientocaja {  get; set; }
         public DbSet<MovimientoCaja> movimientocaja { get; set; }
         public DbSet<Gastos> gastos { get; set; }
+        public DbSet<NotificacionCosto> NotificacionesCosto { get; set; }
         public DbSet<UsuarioPermiso> usuario_permisos { get; set; }
 
 
@@ -85,6 +86,7 @@ namespace API_SISTEMA.Data
             modelBuilder.ApplyConfiguration(new DetalleVentaSurtidoConfiguration());
             modelBuilder.ApplyConfiguration(new DetalleVentaPropietarioConfiguration());
             modelBuilder.ApplyConfiguration(new DetallePedidoSurtidoConfiguration());
+            modelBuilder.ApplyConfiguration(new NotificacionCostoConfiguration());
             modelBuilder.ApplyConfiguration(new ZonaEntregaConfiguration());
             modelBuilder.ApplyConfiguration(new PedidoCatalogoConfiguration());
             modelBuilder.ApplyConfiguration(new DetallePedidoCatalogoConfiguration());

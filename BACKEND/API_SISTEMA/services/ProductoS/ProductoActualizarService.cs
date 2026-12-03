@@ -49,6 +49,7 @@ public sealed class ProductoActualizarService(SistemaDbContext context, Producto
         var producto = await context.productos.SingleOrDefaultAsync(p => p.IdProducto == id, cancellationToken);
         if (producto is null) return null;
         var anteriores = ProductoAuditoriaService.Datos(producto);
+        var cambioPrecio = false;
         var cambiosPresentaciones = new List<(API_SISTEMA.Models.ProductoPresentacion Entidad, Dictionary<string, object?>? Anteriores)>();
 
         if (await context.productos.AnyAsync(p => p.IdProducto != id && p.CodigoBarra != null &&
@@ -98,6 +99,7 @@ public sealed class ProductoActualizarService(SistemaDbContext context, Producto
                 var asociacion = item.id_producto_presentacion.HasValue
                     ? existentes.Single(p => p.id_producto_presentacion == item.id_producto_presentacion.Value)
                     : new API_SISTEMA.Models.ProductoPresentacion { id_producto = id, IdPresentacion = item.id_presentacion };
+                cambioPrecio |= item.id_producto_presentacion.HasValue && asociacion.precio != item.precio;
                 asociacion.precio = item.precio;
                 asociacion.unidades_equivalentes = item.unidades_equivalentes;
                 asociacion.estado = item.estado!.Value;
@@ -125,6 +127,9 @@ public sealed class ProductoActualizarService(SistemaDbContext context, Producto
             foreach (var cambio in cambiosPresentaciones)
                 await auditoria.RegistrarPresentacion(cambio.Entidad, cambio.Anteriores, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
+            // Precio de venta corregido: el aviso de costo ya no está pendiente para ningún administrador.
+            if (cambioPrecio)
+                await context.NotificacionesCosto.Where(n => n.IdProducto == id).ExecuteDeleteAsync(cancellationToken);
             commitIniciado = true;
             await transaction.CommitAsync(cancellationToken);
         }

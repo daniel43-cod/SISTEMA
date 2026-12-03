@@ -349,7 +349,7 @@ sealed class CatalogoDbContext(DbContextOptions<SistemaDbContext> options) : Sis
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        var keep = new[] { typeof(Productos), typeof(Marca), typeof(Categoria), typeof(ProductoPresentacion), typeof(Presentacion), typeof(Usuario), typeof(Rol), typeof(AuditoriaEvento), typeof(AuditoriaEventoDetalle) };
+        var keep = new[] { typeof(Productos), typeof(Marca), typeof(Categoria), typeof(ProductoPresentacion), typeof(Presentacion), typeof(Usuario), typeof(Rol), typeof(AuditoriaEvento), typeof(AuditoriaEventoDetalle), typeof(NotificacionCosto) };
         foreach (var entity in builder.Model.GetEntityTypes().ToArray())
             if (!keep.Contains(entity.ClrType)) builder.Ignore(entity.ClrType);
         builder.Entity<Productos>().Ignore(p => p.DetalleVentas).Ignore(p => p.ProductoPrecios);

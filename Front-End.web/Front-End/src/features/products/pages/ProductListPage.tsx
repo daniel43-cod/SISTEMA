@@ -16,10 +16,11 @@ import './ProductsPage.css'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 
-export function ProductListPage({ idMarca, idCategoria, productId, onProductSaved, createAction }: { createAction?: ReactNode; idMarca?: number; idCategoria?: number; productId?: number; onProductSaved?: () => void } = {}) {
+// editProductId: muestra solo el diálogo de ese producto, ya en edición de presentaciones.
+export function ProductListPage({ idMarca, idCategoria, productId, editProductId, onEditClosed, onProductSaved, createAction }: { editProductId?: number; onEditClosed?: () => void; createAction?: ReactNode; idMarca?: number; idCategoria?: number; productId?: number; onProductSaved?: () => void } = {}) {
   const { session, logout } = useAuth()
-  const [editing, setEditing] = useState(false)
-  const [focusPresentations, setFocusPresentations] = useState(false)
+  const [editing, setEditing] = useState(editProductId !== undefined)
+  const [focusPresentations, setFocusPresentations] = useState(editProductId !== undefined)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
   const [revision, setRevision] = useState(0)
@@ -29,7 +30,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, onProductSave
   const [editingSurtido, setEditingSurtido] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [selected, setSelected] = useState<number | null>(null)
+  const [selected, setSelected] = useState<number | null>(editProductId ?? null)
   const [detail, setDetail] = useState<ProductDetail | null>(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [detailError, setDetailError] = useState('')
@@ -56,7 +57,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, onProductSave
     return () => window.clearInterval(timer)
   }, [retryAt])
   useEffect(() => {
-    if (!token) return
+    if (!token || editProductId !== undefined) return
     const controller = new AbortController()
     void Promise.resolve().then(() => {
       if (controller.signal.aborted) return null
@@ -94,7 +95,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, onProductSave
     }).catch(failure => { if (!controller.signal.aborted) report(failure, setError) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [token, report, revision, idMarca, idCategoria, productId])
+  }, [token, report, revision, idMarca, idCategoria, productId, editProductId])
   useEffect(() => {
     if (!token || selected === null) return
     const controller = new AbortController()
@@ -125,10 +126,11 @@ export function ProductListPage({ idMarca, idCategoria, productId, onProductSave
     if (saving) return
     setEditing(false); setSelected(null); setDetail(null); setDetailError('')
     requestAnimationFrame(() => trigger.current?.focus())
+    onEditClosed?.()
   }
 
   return <div className="product-browser">
-    <section className="product-card product-list-card" aria-labelledby="product-list-title" aria-busy={loading}>
+    {editProductId === undefined && <section className="product-card product-list-card" aria-labelledby="product-list-title" aria-busy={loading}>
       <div className="product-list-heading">
         <h2 id="product-list-title">Productos</h2>
         <div className="product-list-header-actions">{createAction}<RefreshButton loading={busy} onClick={() => setRevision(value => value + 1)} label="Actualizar productos" /></div>
@@ -194,7 +196,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, onProductSave
           </table>
         </div>
       </>}
-    </section>
+    </section>}
     {selectedSurtido !== null && <SurtidoDetailDialog key={selectedSurtido} id={selectedSurtido} token={token} startEditing={editingSurtido}
       onUpdated={() => { setRevision(v => v + 1); onProductSaved?.() }} onClose={() => setSelectedSurtido(null)} />}
     {selected !== null && createPortal(<dialog id="product-detail" ref={detailPanel} tabIndex={-1} className="product-card product-detail-dialog"

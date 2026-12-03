@@ -213,6 +213,9 @@ namespace API_SISTEMA.Services.Compras
                         );
                 }
 
+                // Compara con la última compra; por eso va antes de guardar los detalles nuevos.
+                await API_SISTEMA.Services.Notificaciones.GenerarNotificacionesCosto.Preparar(_context, compra, compraDto.detalle_compra, ct);
+
                 foreach (var detalleDto in compraDto.detalle_compra)
                 {
                     var producto =productosPorId[detalleDto.id_producto];

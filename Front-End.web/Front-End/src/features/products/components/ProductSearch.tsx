@@ -1,8 +1,11 @@
 ﻿import { createPortal } from 'react-dom'
 import type { ReactNode } from 'react'
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useAuth } from '../../auth'
-import { filterProductNames } from '../api/searchProducts'
+import { ApiError } from '../../../shared/api/ApiError'
+import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
+import { filterProductNames, searchProducts } from '../api/searchProducts'
+import type { ProductSuggestion } from '../api/searchProducts'
 import { useProductNames } from '../hooks/useProductNames'
 
 import { ProductListPage } from '../pages/ProductListPage'
@@ -18,11 +21,40 @@ export function ProductSearch({ onResult, namesRevision, onNamesRefresh, onBack,
   const listId = useId()
   const listRef = useRef<HTMLUListElement>(null)
   const names = useProductNames(namesRevision)
-  const suggestions = filterProductNames(names.items, text)
-  function changeText(value: string) { setText(value); setActiveId(null); setSelected(null); onResult(false) }
+  // Resultado de un código escaneado: reemplaza las sugerencias por nombre hasta que se escriba otra cosa.
+  const [scanResults, setScanResults] = useState<ProductSuggestion[] | null>(null)
+  const [scanMessage, setScanMessage] = useState('')
+  const [scanPending, setScanPending] = useState(false)
+  const scanRequest = useRef<AbortController | null>(null)
+  useEffect(() => () => scanRequest.current?.abort(), [])
+  const suggestions = scanResults ?? filterProductNames(names.items, text)
+  function changeText(value: string) {
+    scanRequest.current?.abort(); setScanResults(null); setScanMessage(''); setScanPending(false)
+    setText(value); setActiveId(null); setSelected(null); onResult(false)
+  }
   const expanded = selected === null && suggestions.length > 0
   const activeIndex = suggestions.findIndex(item => item.idProducto === activeId)
   function chooseProduct(id: number) { setSelected(id); setActiveId(null); onResult(true) }
+  async function findBarcode(code: string) {
+    if (!session) return
+    changeText(code)
+    const controller = new AbortController()
+    scanRequest.current = controller
+    setScanPending(true)
+    try {
+      const found = await searchProducts('codigoBarra', code, session.token, controller.signal)
+      if (controller.signal.aborted) return
+      if (found.length === 1) { setText(found[0].nombre); chooseProduct(found[0].idProducto) }
+      else {
+        setScanResults(found)
+        setScanMessage(found.length ? 'Varios productos tienen este código. Elige uno.' : `No hay ningún producto con el código ${code}.`)
+      }
+    } catch (failure) {
+      if (!controller.signal.aborted) setScanMessage(failure instanceof ApiError ? failure.message : 'No se pudo buscar el código.')
+    } finally {
+      if (scanRequest.current === controller) setScanPending(false)
+    }
+  }
   if (session?.user.role !== 'ADMINISTRADOR') return null
   const headerTarget = document.getElementById('staff-product-search')
   const search = <section className="product-search product-search-compact" aria-label="Buscar productos por nombre">
@@ -56,12 +88,15 @@ export function ProductSearch({ onResult, namesRevision, onNamesRefresh, onBack,
             }
           }} />
         {text && <button type="button" className="product-search-clear" aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => changeText('')}>×</button>}
+        <BarcodeScanButton className="product-search-scan" label="Buscar producto escaneando su código de barras" onCode={code => void findBarcode(code)} />
       </div>
 
     </div>
     {names.loading && <p role="status">Cargando nombres de productos…</p>}
     {names.error && <><p role="alert" className="product-error">{names.error}</p><button type="button" onClick={onNamesRefresh}>Reintentar</button></>}
-    {text.trim().length >= 3 && !names.loading && !names.error && !selected && !suggestions.length && <p role="status">No se encontraron productos.</p>}
+    {scanPending && <p role="status">Buscando el código…</p>}
+    {scanMessage && !selected && <p role="status">{scanMessage}</p>}
+    {scanResults === null && !scanPending && text.trim().length >= 3 && !names.loading && !names.error && !selected && !suggestions.length && <p role="status">No se encontraron productos.</p>}
     {suggestions.length > 0 && !selected && <ul ref={listRef} id={listId} role="listbox" className="product-search-suggestions" aria-label="Productos sugeridos">
       {suggestions.map(item => <li key={item.idProducto} id={`${listId}-${item.idProducto}`} role="option" aria-selected={activeId === item.idProducto} onMouseEnter={() => setActiveId(item.idProducto)} onMouseDown={event => event.preventDefault()} onClick={() => chooseProduct(item.idProducto)}>{item.nombre}</li>)}
     </ul>}

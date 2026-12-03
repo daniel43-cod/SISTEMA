@@ -1,4 +1,5 @@
 import { PurchaseSupplierPicker } from '../components/PurchaseSupplierPicker'
+import { refreshCostNotifications } from '../../cost-notifications/api/costNotificationsApi'
 import { PendingCreation } from '../../../shared/api/PendingCreation'
 import type { CreatePurchase } from '../types/purchase'
 import type { PurchaseSummary } from '../api/purchasesApi'
@@ -105,6 +106,7 @@ export function PurchasesPage() {
     try {
       await createPurchase(token, payload)
       operation.complete(); setUncertain(false)
+      refreshCostNotifications()
       setLines([{ idProducto: 0, nombre: '', cantidad: '', total: '' }]); setSupplier(''); setSupplierName(''); setNote(''); setPaid('0')
       setPage(1); setRevision(v => v + 1)
       closeEditor()

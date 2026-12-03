@@ -3,7 +3,9 @@ import type { FormEvent } from 'react'
 import { useAuth } from '../../auth'
 import { useBrands } from '../../brands/hooks/useBrands'
 import { ApiError } from '../../../shared/api/ApiError'
+import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
 import { updateProduct } from '../api/updateProduct'
+import { refreshCostNotifications } from '../../cost-notifications/api/costNotificationsApi'
 import { usePresentations } from '../../presentations/hooks/usePresentations'
 import type { ProductDetail } from '../types/product'
 import { ProductImagePicker } from './ProductImagePicker'
@@ -56,6 +58,7 @@ export function EditProductForm({ product, onSaved, onCancel, onPending, focusPr
         ...(presentationsChanged ? { presentaciones: rows.map(row => ({ ...(row.id ? { id_producto_presentacion: row.id } : {}),
           id_presentacion: Number(row.presentation), unidades_equivalentes: row.units.trim() ? Number(row.units) : 0,
           precio: row.price.trim() ? Number(row.price) : 0, estado: row.active })) } : {}) }, session.token, controller.signal)
+      refreshCostNotifications()
       if (!controller.signal.aborted) onSaved()
     } catch (failure) {
       if (controller.signal.aborted) return
@@ -70,7 +73,10 @@ export function EditProductForm({ product, onSaved, onCancel, onPending, focusPr
     <h3>Editar producto</h3>
     <fieldset className="product-fields" disabled={pending}>
       <label className="field">Nombre<input autoFocus={!focusPresentations} required maxLength={200} value={name} onChange={event => setName(event.target.value)} /></label>
-      <label className="field">Código de barras<input required maxLength={100} value={code} onChange={event => setCode(event.target.value)} /></label>
+      <div className="barcode-input-row">
+        <label className="field">Código de barras<input required maxLength={100} value={code} onChange={event => setCode(event.target.value)} /></label>
+        <BarcodeScanButton onCode={setCode} />
+      </div>
       <label className="field">Marca<select required value={brand} disabled={brands.loading || Boolean(brands.error)} onChange={event => setBrand(event.target.value)}>
         {!brands.items.some(item => item.idMarca === product.idMarca) && <option value={product.idMarca} disabled>{product.marca} (no disponible)</option>}
         {brands.items.map(item => <option key={item.idMarca} value={item.idMarca}>{item.nombre}</option>)}

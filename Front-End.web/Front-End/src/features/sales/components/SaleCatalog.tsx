@@ -11,7 +11,11 @@ import { usePublicProducts } from '../../public-catalog/hooks/usePublicProducts'
 import type { PublicCategory } from '../../public-catalog/types/category'
 import type { PublicBrand } from '../../public-catalog/types/brand'
 import type { SaleOption } from '../utils/saleSearch'
-import type { SaleLine } from '../utils/saleValidation'
+import type { SaleLine, SaleProduct } from '../utils/saleValidation'
+import { useAuth } from '../../auth'
+import { ApiError } from '../../../shared/api/ApiError'
+import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
+import { findBarcode } from '../api/salesApi'
 import '../../public-catalog/pages/PublicCategoriesPage.css'
 import './SaleCatalog.css'
 
@@ -28,12 +32,11 @@ function SaleCatalogProducts({ brandId, ...props }: Omit<Props, 'onClose'> & { b
   const page = usePublicProducts(brandId)
   return <SaleCatalogCards {...props} {...page} />
 }
-function SaleCatalogSearchResults({ query, ...props }: Omit<Props, 'onClose'> & { query: string }) {
+function SaleCatalogSearchResults({ results, status, ...props }: Omit<Props, 'onClose'> & { results: SaleProduct[]; status?: string }) {
   const [pagina, setPagina] = useState(1)
-  const results = searchCatalogProducts(props.options, query)
   const cards = catalogSearchCards(results.slice((pagina - 1) * 24, pagina * 24))
   return <>
-    <p role="status" className="sale-catalog-search-status">{results.length} {results.length === 1 ? 'resultado' : 'resultados'} en todo el catálogo</p>
+    <p role="status" className="sale-catalog-search-status">{status ?? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'} en todo el catálogo`}</p>
     <SaleCatalogCards {...props} {...cards} pagina={pagina} setPagina={setPagina} hayMas={pagina * 24 < results.length} loading={false} error="" reload={() => {}} />
   </>
 }
@@ -151,8 +154,40 @@ function BrandSwitcher({ categoryId, selectedId, disabled, onSelect }: {
 }
 export function SaleCatalog({ onClose, ...props }: Props) {
   const categories = usePublicCategories()
+  const { session } = useAuth()
   const [search, setSearch] = useState('')
   const query = search.trim()
+  // Código escaneado: muestra solo ese producto hasta que se escriba o se limpie la búsqueda.
+  const [scanned, setScanned] = useState<{ code: string; product: SaleProduct | null } | null>(null)
+  const [scanMessage, setScanMessage] = useState('')
+  const [scanPending, setScanPending] = useState(false)
+  const scanRequest = useRef<AbortController | null>(null)
+  useEffect(() => () => scanRequest.current?.abort(), [])
+  function changeSearch(value: string) {
+    scanRequest.current?.abort(); setScanned(null); setScanMessage(''); setScanPending(false); setSearch(value)
+  }
+  async function findCode(code: string) {
+    if (!session) return
+    changeSearch('')
+    const controller = new AbortController()
+    scanRequest.current = controller
+    setScanPending(true)
+    try {
+      const found = await findBarcode(code, session.token, controller.signal)
+      if (controller.signal.aborted) return
+      // Se usa el producto de la lista de venta: trae existencias y presentaciones visibles para esta venta.
+      const product = props.options.find(option => !option.product.id_surtido && option.product.id_producto === found.id_producto)?.product ?? null
+      setScanned({ code, product })
+      if (!product) setScanMessage(`${found.nombre} no tiene presentaciones disponibles para la venta.`)
+    } catch (failure) {
+      if (controller.signal.aborted) return
+      setScanned({ code, product: null })
+      setScanMessage(failure instanceof ApiError && failure.status === 404 ? `No hay ningún producto con el código ${code}.`
+        : failure instanceof Error ? failure.message : 'No se pudo buscar el código.')
+    } finally {
+      if (scanRequest.current === controller) setScanPending(false)
+    }
+  }
   const toolbarRef = useRef<HTMLElement>(null)
   useEffect(() => {
 
@@ -195,22 +230,27 @@ export function SaleCatalog({ onClose, ...props }: Props) {
         </button>
         {categoryMenuOpen && <ul id={categoryMenuId} className="sale-catalog-category-list" aria-label="Categorías">
           {categories.items.map(item => <li key={item.idCategoria}><button type="button" aria-pressed={category.idCategoria === item.idCategoria} onClick={() => {
-            setBrand(null); setCategory(item); setCategoryMenuOpen(false); setSearch('')
+            setBrand(null); setCategory(item); setCategoryMenuOpen(false); changeSearch('')
           }}>{item.nombre}</button></li>)}
         </ul>}
       </div>}
       <button type="button" className="sale-catalog-back" onClick={onClose}>Ver venta</button>
       <div className="sale-catalog-search"><input type="search" aria-label="Buscar producto en todo el catálogo" placeholder="Buscar producto" maxLength={200}
-        value={search} disabled={props.disabled} onChange={event => setSearch(event.target.value)} />
-        {query && <button type="button" disabled={props.disabled} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => setSearch('')}>×</button>}
+        value={search} disabled={props.disabled} onChange={event => changeSearch(event.target.value)} />
+        {(query || scanned || scanPending) && <button type="button" disabled={props.disabled} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => changeSearch('')}>×</button>}
+        {!props.disabled && <BarcodeScanButton className="sale-catalog-scan" label="Buscar producto escaneando su código de barras" onCode={code => void findCode(code)} />}
       </div>
     </header>
     <div className="sale-catalog-content">
       <div className={`sale-catalog-heading${!category ? ' is-categories' : !brand ? ' is-brands' : ' is-products'}`}>
         <h1 ref={titleRef} tabIndex={-1} id={titleId}>{brand ? 'Productos de ' + brand.nombre : category ? 'Marcas de ' + category.nombre : 'Categorías'}</h1>
       </div>
-      {!query && category && brand && <BrandSwitcher key={category.idCategoria} categoryId={category.idCategoria} selectedId={brand.idMarca} disabled={props.disabled} onSelect={setBrand} />}
-      {query ? <SaleCatalogSearchResults key={query} query={query} {...props} /> : brand ? <SaleCatalogProducts key={brand.idMarca} brandId={brand.idMarca} {...props} />
+      {!query && !scanned && !scanPending && category && brand && <BrandSwitcher key={category.idCategoria} categoryId={category.idCategoria} selectedId={brand.idMarca} disabled={props.disabled} onSelect={setBrand} />}
+      {scanPending ? <p role="status" className="sale-catalog-search-status">Buscando el código…</p>
+        : scanned ? scanned.product
+          ? <SaleCatalogSearchResults key={'codigo:' + scanned.code} results={[scanned.product]} status={`Código ${scanned.code}`} {...props} />
+          : <p role="status" className="sale-catalog-search-status">{scanMessage}</p>
+        : query ? <SaleCatalogSearchResults key={query} results={searchCatalogProducts(props.options, query)} {...props} /> : brand ? <SaleCatalogProducts key={brand.idMarca} brandId={brand.idMarca} {...props} />
         : category ? <PublicBrandsList key={category.idCategoria} idCategoria={category.idCategoria} onSelect={setBrand} />
         : categories.loading ? <p role="status">Cargando categorías…</p>
         : categories.error ? <div role="alert"><p>{categories.error}</p><button type="button" onClick={categories.reload}>Reintentar</button></div>

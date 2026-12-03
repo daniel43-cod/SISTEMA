@@ -82,6 +82,7 @@
 .product-search-input input::-webkit-search-cancel-button { display: none; }
 .product-search-input:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
 .product-search-input input:focus-visible { outline: none; }
+.product-search button.product-search-scan { width: 44px; height: 42px; border: 0; border-radius: 0 8px 8px 0; background: transparent; }
 .product-search button.product-search-clear { border: 0; background: transparent; padding: 0; min-width: 44px; font-size: 24px; cursor: pointer; }
 
 .product-catalog-heading { display: flex; align-items: center; gap: 12px; margin-top: 20px; }

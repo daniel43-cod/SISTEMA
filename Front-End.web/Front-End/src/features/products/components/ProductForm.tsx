@@ -4,6 +4,7 @@ import { useBrands } from '../../brands'
 import { usePresentations } from '../../presentations'
 import { Input } from '../../../shared/ui/Input'
 import { Button } from '../../../shared/ui/Button'
+import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
 import { ProductImagePicker } from './ProductImagePicker'
 import { useCreateProduct } from '../hooks/useCreateProduct'
 
@@ -49,7 +50,10 @@ export function ProductForm({ onSaved }: { onSaved: () => void }) {
   }
   return <form className="product-form" onSubmit={save} aria-busy={pending}>
     <fieldset disabled={pending} className="product-fields">
-      <Input label="Código de barras" value={code} required maxLength={100} onChange={event => setCode(event.target.value)} />
+      <div className="barcode-input-row">
+        <Input label="Código de barras" value={code} required maxLength={100} onChange={event => setCode(event.target.value)} />
+        <BarcodeScanButton onCode={setCode} />
+      </div>
       <Input label="Nombre del producto" value={name} required maxLength={200} onChange={event => setName(event.target.value)} />
       <Input label="Stock mínimo (unidades)" type="number" inputMode="numeric" min="0" max="2147483647" step="1"
         value={minimum} required onChange={event => setMinimum(event.target.value)} />

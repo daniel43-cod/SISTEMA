@@ -4,12 +4,16 @@ import { PresentationsPage } from '../../features/presentations'
 import { CreateCategoryPage } from '../../features/categories'
 import { BrandsPage } from '../../features/brands'
 import { CreateProductPage } from '../../features/products'
+import { ProductListPage } from '../../features/products/pages/ProductListPage'
 import './ProductsPage.css'
 
-export function ProductsPage() {
+export type ProductEditRequest = { productId: number; key: number }
+
+export function ProductsPage({ editRequest, onEditClosed }: { editRequest?: ProductEditRequest | null; onEditClosed?: () => void } = {}) {
   const { session } = useAuth()
   //formulario inicial
   const [section, setSection] = useState<'presentations' | 'categories' | 'brands' | 'products'>('products')
+  useEffect(() => { if (editRequest) setSection('products') }, [editRequest])
   const content = useRef<HTMLDivElement>(null)
   useEffect(() => { content.current?.scrollTo({ top: 0 }) }, [section])
   if (!session) return null
@@ -36,6 +40,7 @@ export function ProductsPage() {
     {canCreate && <Activity mode={showCategories ? 'visible' : 'hidden'}><CreateCategoryPage /></Activity>}
     <Activity mode={section === 'presentations' || !canCreate ? 'visible' : 'hidden'}><PresentationsPage /></Activity>
     </div>
+    {canCreate && editRequest && <ProductListPage key={editRequest.key} editProductId={editRequest.productId} onEditClosed={onEditClosed} />}
   </div>
 }
 

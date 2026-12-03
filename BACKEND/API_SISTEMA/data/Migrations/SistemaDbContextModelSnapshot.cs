@@ -1167,6 +1167,57 @@ namespace API_SISTEMA.Data.Migrations
                     b.ToTable("movimiento_caja", "public");
                 });
 
+            modelBuilder.Entity("API_SISTEMA.Models.NotificacionCosto", b =>
+                {
+                    b.Property<int>("IdNotificacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_notificacion");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdNotificacion"));
+
+                    b.Property<decimal>("CostoAnterior")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("costo_anterior");
+
+                    b.Property<decimal>("CostoNuevo")
+                        .HasPrecision(18, 6)
+                        .HasColumnType("numeric(18,6)")
+                        .HasColumnName("costo_nuevo");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<int>("IdCompra")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_compra");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_producto");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_usuario");
+
+                    b.HasKey("IdNotificacion");
+
+                    b.HasIndex("IdCompra");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdUsuario", "IdProducto")
+                        .IsUnique()
+                        .HasDatabaseName("UX_notificacion_costo_usuario_producto");
+
+                    b.ToTable("notificacion_costo", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_notificacion_costo_valores", "costo_anterior >= 0 AND costo_nuevo >= 0");
+                        });
+                });
+
             modelBuilder.Entity("API_SISTEMA.Models.Pagos", b =>
                 {
                     b.Property<int>("id_pago")
@@ -2646,6 +2697,33 @@ namespace API_SISTEMA.Data.Migrations
                     b.Navigation("usuario");
 
                     b.Navigation("venta");
+                });
+
+            modelBuilder.Entity("API_SISTEMA.Models.NotificacionCosto", b =>
+                {
+                    b.HasOne("API_SISTEMA.Models.RegistroCompras", "Compra")
+                        .WithMany()
+                        .HasForeignKey("IdCompra")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API_SISTEMA.Models.Productos", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API_SISTEMA.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Compra");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("API_SISTEMA.Models.Pagos", b =>
