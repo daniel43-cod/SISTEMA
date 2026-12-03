@@ -1,33 +1,65 @@
 :root {
-  --primary: #0B5C9E;
-  --primary-hover: #094A80;
-  --surface: #FFFFFF;
-  --surface-tint: #EAF4FD;
-  --border: #D5DDE5;
-  --text: #1F2A37;
-  --text-muted: #5B6B7C;
-  --success: #1E8E5A;
-  --danger: #D64545;
+  /* Paleta única de la app. Las pantallas usan solo estas variables, nunca colores escritos a mano. */
+  /* Principal: azul marino del logo. */
+  --color-primary: #1d3f8f;
+  --color-primary-hover: #15306f;
+  --color-primary-soft: #e9eef8;
+  --color-primary-border: #c3cfe8;
+  /* Acento: naranja de las estrellas. Solo contadores e insignias, nunca botones. */
+  --color-accent: #f59e0b;
+  --color-accent-ink: #1f1300;
+  /* Estados. */
+  --color-success: #15803d;
+  --color-success-soft: #e8f6ee;
+  --color-success-border: #a7d8b8;
+  --color-warning: #b45309;
+  --color-warning-soft: #fef3e2;
+  --color-warning-border: #f3cf9a;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fdecec;
+  --color-danger-border: #f5c2c2;
+  /* Textos. */
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  /* Bordes: separadores y tarjetas, controles, y campos (este con contraste suficiente). */
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-border-input: #7d8ba0;
+  /* Fondos. */
+  --color-bg: #f8fafc;
+  --color-bg-subtle: #f1f5f9;
+  --color-surface: #ffffff;
+
+  /* Escalas (fase 3: aún no aplicadas en las pantallas). */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-control: 8px; --radius-card: 12px; --radius-pill: 999px;
+  --font-xs: .75rem; --font-sm: .875rem; --font-md: 1rem; --font-lg: 1.25rem; --font-xl: 1.5rem; --font-2xl: 1.875rem;
+
+  /* Nombres anteriores: apuntan a la paleta para no romper pantallas existentes. */
+  --primary: var(--color-primary);
+  --primary-hover: var(--color-primary-hover);
+  --surface: var(--color-surface);
+  --surface-tint: var(--color-primary-soft);
+  --border: var(--color-border-strong);
+  --text: var(--color-text);
+  --text-muted: var(--color-text-muted);
+  --success: var(--color-success);
+  --danger: var(--color-danger);
+  --color-background: var(--color-bg);
+  --color-muted: var(--color-text-secondary);
+  --color-error: var(--color-danger);
   --radius: 10px;
   --space: 8px;
-  --shadow-card: 0 1px 2px rgba(16,42,67,.06), 0 4px 12px rgba(16,42,67,.04);
+  --shadow-card: 0 1px 2px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+
   font-family: Inter, 'Segoe UI', system-ui, sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  color: var(--color-text);
+  background: var(--color-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-background: #f8fafc;
-  --color-surface: #ffffff;
-  --color-text: #0f172a;
-  --color-muted: #475569;
-  --color-border: #94a3b8;
-  --color-success: #15803d;
-  --color-warning: #b45309;
-  --color-error: #b91c1c;
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }

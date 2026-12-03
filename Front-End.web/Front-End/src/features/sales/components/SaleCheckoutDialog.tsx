@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { cashCents } from '../utils/saleValidation'
 import './SaleCheckoutDialog.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = (cents: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(cents / 100)
 export function SaleCheckoutDialog({ total, received, onReceived, pending, blocked, error, onRegister, onClose }: {
@@ -42,8 +43,8 @@ export function SaleCheckoutDialog({ total, received, onReceived, pending, block
       {payment !== null && payment > total && <p>Cambio <strong>{money(payment - total)}</strong></p>}
       {payment === null && <p role="alert" className="sales-error">Ingresa un importe válido con hasta dos decimales.</p>}
       {error && <p role="alert" className="sales-error">{error}</p>}
-      <div className="sales-payment-dialog-actions"><button type="button" disabled={pending} onClick={onClose}>Cancelar</button>
-        <button type="submit" className="sales-primary" disabled={blocked || payment === null}>{pending ? 'Registrando…' : 'Registrar venta'}</button></div>
+      <div className="sales-payment-dialog-actions"><Button variant="secondary" disabled={pending} onClick={onClose}>Cancelar</Button>
+        <Button variant="primary" type="submit" disabled={blocked || payment === null}>{pending ? 'Registrando…' : 'Registrar venta'}</Button></div>
     </form>
   </dialog>, document.body)
 }

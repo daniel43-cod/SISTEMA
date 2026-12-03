@@ -1,12 +1,12 @@
-﻿.presentation-card { width: 100%; max-width: 560px; padding: clamp(20px, 4vw, 32px); background: var(--color-surface); border: 1px solid #e2e8f0; border-radius: 16px; }
+﻿.presentation-card { width: 100%; max-width: 560px; padding: clamp(20px, 4vw, 32px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; }
 .presentation-label { color: var(--color-primary); font-size: .75rem; font-weight: 650; }
 .presentation-card h2 { margin: 10px 0; font-size: 1.4rem; }
 .presentation-description, .presentation-hint { color: var(--color-muted); font-size: .85rem; line-height: 1.7; }
 .presentation-form { display:grid; gap: 16px; margin-top: 24px;}
 .presentation-hint { margin-top: -6px; font-size: .78rem; }
 .presentation-error, .presentation-success { padding: 12px; border-radius: 8px; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
-.presentation-error { background: #fef2f2; color: var(--color-error); }
-.presentation-success { background: #f0fdf4; color: var(--color-success); }
+.presentation-error { background: var(--color-danger-soft); color: var(--color-error); }
+.presentation-success { background: var(--color-success-soft); color: var(--color-success); }
 .presentation-success:empty { display: none; }
 .presentation-form .button { width: auto; justify-self: start; }
 @media (max-width: 480px) { .presentation-form .button { width: 100%; } }
@@ -17,19 +17,19 @@
 .presentation-refresh { min-height: 44px; padding: 8px 12px; border:0; border-radius: 8px; background: white; color: var(--color-primary); }
 .presentation-refresh:disabled { color: var(--color-muted); }
 .presentation-list-items { list-style: none; padding: 0; margin: 16px 0 0; }
-.presentation-list-items li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid #e2e8f0; }
+.presentation-list-items li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--color-border); }
 .presentation-list-items strong { font-size: .9rem; overflow-wrap: anywhere; min-width: 0; }
-.presentation-active { color: var(--color-success); background: #f0fdf4; border-radius: 6px; padding: 4px 8px; font-size: .75rem; }
+.presentation-active { color: var(--color-success); background: var(--color-success-soft); border-radius: 6px; padding: 4px 8px; font-size: .75rem; }
 .presentation-row-actions, .presentation-edit-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .presentation-row-actions { flex-shrink: 0; }
 .presentation-edit-button { min-height: 44px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--color-primary); font-size: .8rem; }
-.presentation-edit-button:hover:not(:disabled) { background: #eff6ff; }
+.presentation-edit-button:hover:not(:disabled) { background: var(--color-primary-soft); }
 .presentation-edit-button:disabled { color: var(--color-muted); }
 .presentation-state-button { min-height: 44px; min-width: 78px; padding: 8px 12px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
-.presentation-state-active { color: #166534; }
-.presentation-state-active:hover:not(:disabled) { color: #14532d; }
-.presentation-state-inactive { color: #9a3412; }
-.presentation-state-inactive:hover:not(:disabled) { color: #7c2d12; }
+.presentation-state-active { color: var(--color-success); }
+.presentation-state-active:hover:not(:disabled) { color: var(--color-success); }
+.presentation-state-inactive { color: var(--color-warning); }
+.presentation-state-inactive:hover:not(:disabled) { color: var(--color-warning); }
 .presentation-state-button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .presentation-state-button:disabled { opacity: .6; cursor: default; }
 
@@ -40,9 +40,9 @@
 }
 
 @media (max-width: 800px) {
-  .presentation-card.presentation-list { padding: 12px; border: 0; background: #f5f7fb; }
+  .presentation-card.presentation-list { padding: 12px; border: 0; background: var(--color-bg); }
   .presentation-list .presentation-list-items { display: grid; gap: 12px; }
-  .presentation-list .presentation-list-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border: 1px solid #dce5ef; border-radius: 16px; background: #fff; }
+  .presentation-list .presentation-list-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; background: #fff; }
   .presentation-list .presentation-list-items > li > strong { font-size: 1rem; min-height: 32px; display: flex; align-items: center; }
   .presentation-list .presentation-row-actions { justify-content: space-between; width: 100%; }
   .presentation-list .presentation-row-actions button { min-height: 44px; }

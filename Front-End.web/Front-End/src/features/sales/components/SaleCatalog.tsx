@@ -16,6 +16,7 @@ import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
 import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
 import { findBarcode } from '../api/salesApi'
+import { Button } from '../../../shared/ui/Button'
 import '../../public-catalog/pages/PublicCategoriesPage.css'
 import './SaleCatalog.css'
 
@@ -69,7 +70,7 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
   return <>
     {message && <p role="status" className="sale-catalog-success">{message}</p>}
     {addError && <p role="alert" className="sale-catalog-error">{addError}</p>}
-    {loading ? <p role="status">Cargando productos…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Reintentar</button></div>
+    {loading ? <p role="status">Cargando productos…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button></div>
       : !visibleItems.length && !visibleSurtidos.length ? <p>No hay productos con presentaciones visibles en esta página.</p>
       : <ul className="public-products-grid">
         {visibleSurtidos.map(s => <CatalogSurtidoCard compactSale key={`surtido-${s.idSurtido}`} product={{ ...s, presentaciones: s.presentaciones.map(p => {
@@ -95,14 +96,14 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
               disponible: p.disponible && maxQuantity(p.idProductoPresentacion) > 0 }
           })
         }} footer={(selected, mobile) => <div className="sale-catalog-card-footer">
-          <button type="button" className="sale-catalog-add" disabled={disabled || (mobile && (!selected || !selected.disponible ||
+          <Button variant="primary" className="sale-catalog-add" disabled={disabled || (mobile && (!selected || !selected.disponible ||
             !/^\d+$/.test(quantities[selected.idProductoPresentacion] ?? '') || Number(quantities[selected.idProductoPresentacion]) < 1 ||
             Number(quantities[selected.idProductoPresentacion]) > maxQuantity(selected.idProductoPresentacion) ||
             lines.some(line => line.presentation.id_producto_presentacion === selected.idProductoPresentacion))) ||
             product.presentaciones.every(p => lines.some(line => line.presentation.id_producto_presentacion === p.idProductoPresentacion))}
             onClick={() => add(product.idProducto, mobile ? (selected ? [selected.idProductoPresentacion] : []) : product.presentaciones.map(p => p.idProductoPresentacion))}>
             {mobile ? <><span aria-hidden="true">＋ </span>Agregar</> : 'Agregar a la venta'}
-          </button>
+          </Button>
         </div>} renderActions={(presentation, mobile) => {
           const id = presentation.idProductoPresentacion
           const option = presentationOptions.get(id)
@@ -132,9 +133,9 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
         }} />})}
       </ul>}
     <nav className="public-pagination" aria-label="Páginas de productos">
-      <button type="button" disabled={disabled || loading || pagina === 1} onClick={() => { setPagina(pagina - 1); setAddError(''); setMessage('') }}>Anterior</button>
+      <Button variant="secondary" disabled={disabled || loading || pagina === 1} onClick={() => { setPagina(pagina - 1); setAddError(''); setMessage('') }}>Anterior</Button>
       <span>Página {pagina}</span>
-      <button type="button" disabled={disabled || loading || !!error || !hayMas} onClick={() => { setPagina(pagina + 1); setAddError(''); setMessage('') }}>Siguiente</button>
+      <Button variant="secondary" disabled={disabled || loading || !!error || !hayMas} onClick={() => { setPagina(pagina + 1); setAddError(''); setMessage('') }}>Siguiente</Button>
     </nav>
   </>
 }
@@ -147,7 +148,7 @@ function BrandSwitcher({ categoryId, selectedId, disabled, onSelect }: {
     nav.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
   }, [selectedId, items])
   return <nav className="sale-catalog-brand-switcher" aria-label="Marcas de esta categoría" ref={nav}>
-    {loading ? <p role="status">Cargando marcas…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Reintentar marcas</button></div> :
+    {loading ? <p role="status">Cargando marcas…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar marcas</Button></div> :
       <div className="sale-catalog-brand-options">{items.map(item => <button key={item.idMarca} type="button" disabled={disabled} aria-pressed={selectedId === item.idMarca}
         onClick={() => { if (selectedId !== item.idMarca) onSelect(item) }}>{item.nombre}</button>)}</div>}
   </nav>
@@ -234,7 +235,7 @@ export function SaleCatalog({ onClose, ...props }: Props) {
           }}>{item.nombre}</button></li>)}
         </ul>}
       </div>}
-      <button type="button" className="sale-catalog-back" onClick={onClose}>Ver venta</button>
+      <Button variant="secondary" className="sale-catalog-back" onClick={onClose}>Ver venta</Button>
       <div className="sale-catalog-search"><input type="search" aria-label="Buscar producto en todo el catálogo" placeholder="Buscar producto" maxLength={200}
         value={search} disabled={props.disabled} onChange={event => changeSearch(event.target.value)} />
         {(query || scanned || scanPending) && <button type="button" disabled={props.disabled} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => changeSearch('')}>×</button>}
@@ -253,7 +254,7 @@ export function SaleCatalog({ onClose, ...props }: Props) {
         : query ? <SaleCatalogSearchResults key={query} results={searchCatalogProducts(props.options, query)} {...props} /> : brand ? <SaleCatalogProducts key={brand.idMarca} brandId={brand.idMarca} {...props} />
         : category ? <PublicBrandsList key={category.idCategoria} idCategoria={category.idCategoria} onSelect={setBrand} />
         : categories.loading ? <p role="status">Cargando categorías…</p>
-        : categories.error ? <div role="alert"><p>{categories.error}</p><button type="button" onClick={categories.reload}>Reintentar</button></div>
+        : categories.error ? <div role="alert"><p>{categories.error}</p><Button variant="secondary" onClick={categories.reload}>Reintentar</Button></div>
         : !categories.items.length ? <p>No hay categorías disponibles.</p>
         : <CatalogCategoriesList items={categories.items} onSelect={setCategory} />}
     </div>

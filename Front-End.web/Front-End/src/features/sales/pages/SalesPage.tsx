@@ -25,6 +25,7 @@ import type { OrderDetail } from '../../orders/api/ordersApi'
 import { confirmOrderSale } from '../../orders/api/ordersApi'
 import { createOperationId } from '../utils/operationId'
 import { WhatsAppReceiptDialog } from '../components/WhatsAppReceipt'
+import { Button } from '../../../shared/ui/Button'
 
 const money = (cents: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(cents / 100)
 export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
@@ -496,25 +497,25 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       <p id={paymentDescriptionId}>¿Estás seguro de que quieres registrar esta venta con un pago inicial de <strong>Q0.00</strong>?</p>
       <p>El total de <strong>{estimated === null ? '—' : money(estimated)}</strong> quedará como saldo pendiente.</p>
       <div className="sales-payment-dialog-actions">
-        <button type="button" autoFocus onClick={() => closePaymentConfirmation(false)}>Cancelar</button>
-        <button type="button" className="sales-primary" onClick={() => closePaymentConfirmation(true)}>Sí, registrar venta</button>
+        <Button variant="secondary" autoFocus onClick={() => closePaymentConfirmation(false)}>Cancelar</Button>
+        <Button variant="primary" onClick={() => closePaymentConfirmation(true)}>Sí, registrar venta</Button>
       </div>
     </dialog>
     <section className="sales-card" aria-labelledby="sale-title">
       <div className="sales-heading"><h2 id="sale-title">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</h2>
-        <button className="sales-mobile-customer-heading" type="button" aria-controls={customerFieldsId}
+        <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
           disabled={pending} onClick={() => {
             setMobileCartVisible(false)
             setMobileProductKey(null)
             setCustomerCollapsed(false)
             productsInView.current = false
             entryRef.current?.scrollTo({ top: 0 })
-          }}>Ver cliente</button>
-        {order && <button type="button" disabled={pending} onClick={onCancelOrder}>Volver a pedidos</button>}<div className="sales-heading-actions"><div className="sales-catalog-access"><button type="button" disabled={blocked || productPending}
+          }}>Ver cliente</Button>
+        {order && <Button variant="secondary" disabled={pending} onClick={onCancelOrder}>Volver a pedidos</Button>}<div className="sales-heading-actions"><div className="sales-catalog-access"><Button variant="secondary" disabled={blocked || productPending}
             aria-expanded={catalogOpen} onClick={() => setCatalogOpen(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
             Catálogo
-          </button></div><RefreshButton label="Actualizar catálogo y clientes" loading={loading || pending} onClick={() => setRevision(v => v + 1)} /></div></div>
+          </Button></div><RefreshButton label="Actualizar catálogo y clientes" loading={loading || pending} onClick={() => setRevision(v => v + 1)} /></div></div>
       {order && <p>Revisa cantidades y precios actuales; puedes aplicar descuentos. El pedido original se conserva hasta confirmar la venta.</p>}
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
@@ -542,10 +543,10 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           <div className="sales-mobile-summary">
             <p aria-live="polite">Total <strong>{estimated === null ? '—' : money(estimated)}</strong></p>
             {mobileCartVisible && mobileProductKey === null && (
-            <button type="button" className="sales-mobile-register-sale" onClick={openCheckout} aria-haspopup="dialog"
+            <Button variant="primary" size="sm" className="sales-mobile-register-sale" onClick={openCheckout} aria-haspopup="dialog"
               disabled={blocked || !lines.length || estimated === null || customerPending || productPending}>
               Cobrar
-            </button>
+            </Button>
             )}
           </div>
 
@@ -558,10 +559,10 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
               />
 
           </div>
-          {mobileCartVisible === false && mobileProductKey === null && lines.length > 0 && <button type="button" className="sales-mobile-return-cart" onClick={() => { setMobileCartVisible(true); setCustomerCollapsed(false) }}>Ver carrito ({lines.length})</button>}
+          {mobileCartVisible === false && mobileProductKey === null && lines.length > 0 && <Button variant="secondary" block className="sales-mobile-return-cart" onClick={() => { setMobileCartVisible(true); setCustomerCollapsed(false) }}>Ver carrito ({lines.length})</Button>}
           {mobileProductKey !== null && <div className="sales-mobile-product-heading">
             <h3>Agregar producto</h3>
-            <button type="button" onClick={() => setMobileProductKey(null)} aria-label="Volver a los datos del cliente">Volver</button>
+            <Button variant="text" size="sm" onClick={() => setMobileProductKey(null)} aria-label="Volver a los datos del cliente">Volver</Button>
           </div>}
           <div className="sales-table-scroll" ref={productTableRef}><table className="sales-line-table">
             <thead><tr><th scope="col">Código de barras</th><th scope="col">Producto y presentación</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Descuento (Q)</th><th scope="col">Total</th><th scope="col"><span className="sr-only">Quitar</span></th></tr></thead>
@@ -595,7 +596,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
 >
   <span aria-hidden="true">+</span>
 </button>
-          {mobileProductKey !== null && <button type="button" className="sales-mobile-product-done" disabled={blocked} onClick={() => {
+          {mobileProductKey !== null && <Button variant="primary" className="sales-mobile-product-done" disabled={blocked} onClick={() => {
             const row = rows.find(item => item.key === mobileProductKey)
             if (!row?.selection) { setError('Selecciona un producto y presentación.'); return }
             try {
@@ -604,19 +605,19 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
               setMobileProductKey(null)
               setMobileCartVisible(true)
             } catch (failure) { setError((failure as Error).message) }
-          }}>Listo</button>}
+          }}>Listo</Button>}
           <label className="sales-observation">Observación<input value={note} maxLength={100} placeholder="Observación (opcional)" onChange={e => setNote(e.target.value)} /></label>
           </div>
           {!order && !mobileCartVisible && mobileProductKey === null && <div className="sales-customer-continue">
             <div><span>Total</span><strong>{estimated === null ? '—' : money(estimated)}</strong></div>
-            <button type="button" disabled={blocked || customerPending || customerSelectionFailed} onClick={addMobileRow}>
+            <Button variant="primary" size="lg" disabled={blocked || customerPending || customerSelectionFailed} onClick={addMobileRow}>
               Continuar a productos <span aria-hidden="true">→</span>
-            </button>
+            </Button>
           </div>}
-          <div className="sales-checkout"><p className="sales-checkout-total">Total:<strong>{estimated === null ? '—' : money(estimated)}</strong></p><label>Efectivo recibido (Q)<input inputMode="decimal" value={received} placeholder="0.00" onChange={e => setReceived(e.target.value)} /></label><p>Cambio:<strong>{estimated === null ? '—' : money(Math.max(0, (receivedCents ?? 0) - estimated))}</strong></p><button className="sales-primary" type="submit" onClick={checkCustomerBeforeRegister} disabled={!lines.length || customerPending || productPending}>{pending ? 'Registrando…' : order ? 'Confirmar y registrar venta' : 'Registrar venta'}</button></div>
+          <div className="sales-checkout"><p className="sales-checkout-total">Total:<strong>{estimated === null ? '—' : money(estimated)}</strong></p><label>Efectivo recibido (Q)<input inputMode="decimal" value={received} placeholder="0.00" onChange={e => setReceived(e.target.value)} /></label><p>Cambio:<strong>{estimated === null ? '—' : money(Math.max(0, (receivedCents ?? 0) - estimated))}</strong></p><Button variant="primary" className="sales-primary" type="submit" onClick={checkCustomerBeforeRegister} disabled={!lines.length || customerPending || productPending}>{pending ? 'Registrando…' : order ? 'Confirmar y registrar venta' : 'Registrar venta'}</Button></div>
         </fieldset>
       </form>
-      {uncertain && (order ? <button type="button" onClick={() => { setUncertain(false); setError('') }}>Ya revisé el historial y confirmé que esta venta no se registró</button> : <button type="button" disabled={pending} onClick={() => void retrySale()}>Reintentar la misma venta</button>)}
+      {uncertain && (order ? <Button variant="secondary" onClick={() => { setUncertain(false); setError('') }}>Ya revisé el historial y confirmé que esta venta no se registró</Button> : <Button variant="secondary" disabled={pending} onClick={() => void retrySale()}>Reintentar la misma venta</Button>)}
     </section>
 
     {checkoutOpen && estimated !== null && <SaleCheckoutDialog total={estimated} received={received} onReceived={setReceived} pending={pending}

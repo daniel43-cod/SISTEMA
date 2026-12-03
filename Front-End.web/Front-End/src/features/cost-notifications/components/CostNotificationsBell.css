@@ -1,10 +1,10 @@
 .cost-bell { position: relative; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
 .cost-bell:hover { background: #7fb5dc40; }
-.cost-bell-count { position: absolute; top: 1px; right: 0; min-width: 19px; padding: 0 5px; border-radius: 10px; background: var(--danger); color: #fff; font-size: .7rem; font-weight: 700; line-height: 19px; text-align: center; }
+.cost-bell-count { position: absolute; top: 1px; right: 0; min-width: 19px; padding: 0 5px; border-radius: 10px; background: var(--color-accent); color: var(--color-accent-ink); font-size: .7rem; font-weight: 700; line-height: 19px; text-align: center; }
 /* En PC va en el encabezado azul del menú, visible en todas las secciones. */
 .staff-brand .cost-bell { margin-left: auto; }
 .staff-brand .cost-bell:focus-visible { outline-color: #fff; outline-offset: 0; }
-.staff-brand .cost-bell-count { display: block; margin: 0; color: #fff; font-size: .7rem; }
+.staff-brand .cost-bell-count { display: block; margin: 0; color: var(--color-accent-ink); font-size: .7rem; }
 .staff-header .cost-bell { margin-left: auto; color: var(--color-muted); }
 .staff-header .cost-bell + .staff-account { margin-left: 0; }
 

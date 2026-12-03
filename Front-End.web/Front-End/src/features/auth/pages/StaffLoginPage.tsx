@@ -13,9 +13,9 @@ export function StaffLoginPage() {
           <span>Distribuidora San Antonio</span>
         </div>
         <div className="login-welcome">
-          <p className="login-eyebrow">TU ESPACIO DE TRABAJO</p>
-          <h1>Bienvenido<br />a tu sistema.</h1>
-          <p>Todo lo que necesitas para gestionar tu negocio, en un solo lugar.</p>
+         
+          <h1>Bienvenido<br />a Distribuidora San Antonio.</h1>
+
         </div>
         <span className="login-orb login-orb-one" aria-hidden="true" />
         <span className="login-orb login-orb-two" aria-hidden="true" />

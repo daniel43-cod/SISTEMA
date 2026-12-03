@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { SaleSurtidoBreakdown } from './SaleSurtidoBreakdown'
 import { findBarcode } from '../api/salesApi'
 import { BarcodeScanButton } from '../../../shared/barcode/BarcodeScanButton'
+import { Button } from '../../../shared/ui/Button'
 import { filterSaleOptions, saleOptions } from '../utils/saleSearch'
 import type { SaleDraft, SaleOption } from '../utils/saleSearch'
 import { saleLineTotal } from '../utils/saleValidation'
@@ -138,7 +139,7 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
     </div>
     {pending && <p role="status">Buscando código…</p>}
     {error && <p role="alert" className="sales-error">{error}</p>}
-    {query.trim() && !matches.length && !pending && <button type="button" disabled={disabled} onClick={() => void searchCode()}>Buscar código</button>}
+    {query.trim() && !matches.length && !pending && <Button variant="secondary" disabled={disabled} onClick={() => void searchCode()}>Buscar código</Button>}
     {editor && createPortal(<dialog ref={editorDialog} className="sales-page sales-cart-editor-dialog" aria-labelledby={`${id}-editor-title`}
       onCancel={event => { event.preventDefault(); setEditor(null); setError(''); searchInput.current?.focus() }}>
       <fieldset className="sales-cart-product-editor" disabled={disabled} aria-labelledby={`${id}-editor-title`}>
@@ -163,17 +164,17 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
       </div>
       {error && <p role="alert" className="sales-error">{error}</p>}
       <div className="sales-cart-editor-actions">
-        <button type="button" onClick={() => { setEditor(null); setError(''); searchInput.current?.focus() }}>Cancelar</button>
-        <button type="button" onClick={() => {
+        <Button variant="secondary" onClick={() => { setEditor(null); setError(''); searchInput.current?.focus() }}>Cancelar</Button>
+        <Button variant="primary" onClick={() => {
           try {
             saleLineTotal({ product: editor.option.product, presentation: editor.option.presentation, quantity: editor.quantity, discount: editor.discount })
             if (!onChoose(editor.option, editor.quantity, editor.discount)) { setError('No se pudo agregar el producto. Revisa las existencias y los importes.'); return }
             setEditor(null); setError(''); searchInput.current?.focus()
           } catch (failure) { setError((failure as Error).message); quantityInput.current?.focus() }
-        }}>Listo</button>
+        }}>Listo</Button>
       </div>
     </fieldset></dialog>, document.body)}
-    <div className="sales-cart-title-row"><h3>Carrito ({selectedRows.length})</h3><button type="button" className="sales-cart-catalog-button" disabled={disabled} onClick={onOpenCatalog}>Catálogo</button></div>
+    <div className="sales-cart-title-row"><h3>Carrito ({selectedRows.length})</h3><Button variant="secondary" size="sm" className="sales-cart-catalog-button" disabled={disabled} onClick={onOpenCatalog}>Catálogo</Button></div>
     {!selectedRows.length && <p>Busca un producto para agregarlo.</p>}
     <ul className="sales-cart-items">
       {selectedRows.map(row => {

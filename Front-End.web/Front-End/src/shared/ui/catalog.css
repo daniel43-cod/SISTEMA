@@ -3,7 +3,7 @@
 .catalog-notice:empty { display: none; }
 .catalog-add-button { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 20; width: 56px; height: 56px; display: grid; place-items: center; border: none; border-radius: 50%; background: var(--color-primary); color: white; box-shadow: 0 4px 14px #0f172a33; cursor: pointer; }
 .catalog-add-button span { font-size: 32px; line-height: 1; }
-.catalog-add-button:hover { background: var(--color-primary-hover, #1e40af); }
+.catalog-add-button:hover { background: var(--color-primary-hover, var(--color-primary-hover)); }
 .catalog-add-button:focus-visible, .catalog-close:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
 .catalog-close { min-height: 44px; padding: 8px 0; border: none; background: transparent; color: var(--color-muted); cursor: pointer; font: inherit; font-size: .85rem; }
 
@@ -11,7 +11,7 @@
 .catalog-editor { position: relative; }
 .catalog-editor h2 { padding-right: 40px; }
 .catalog-editor .catalog-close { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; font-size: 26px; }
-.catalog-editor .catalog-close:hover { background: #f1f5f9; }
+.catalog-editor .catalog-close:hover { background: var(--color-bg-subtle); }
 
 .catalog-add-button .catalog-create-label { display: none; }
 @media (min-width: 801px) {

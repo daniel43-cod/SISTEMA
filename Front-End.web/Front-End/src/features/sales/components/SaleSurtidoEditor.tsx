@@ -4,6 +4,7 @@ import type { SaleLine } from '../utils/saleValidation'
 import { saleTotals, surtidoLineFromInputs } from '../utils/saleValidation'
 import type { SaleOption } from '../utils/saleSearch'
 import './SaleSurtidoEditor.css'
+import { Button } from '../../../shared/ui/Button'
 
 export function SaleSurtidoEditor({ option, initial, existing, disabled, onSave, onClose }: {
   option: SaleOption; initial?: SaleLine; existing: SaleLine[]; disabled: boolean
@@ -72,8 +73,8 @@ export function SaleSurtidoEditor({ option, initial, existing, disabled, onSave,
         <label>Descuento (Q)<input type="text" inputMode="decimal" placeholder="0.00" value={discount} onChange={e => setDiscount(e.target.value)} /></label>
       </fieldset>
       {(option.product.bloqueo || error) && <p role="alert" className="sales-error">{option.product.bloqueo || error}</p>}
-      <div className="sale-surtido-actions"><button type="button" disabled={disabled} onClick={onClose}>Cancelar</button>
-        <button type="submit" disabled={disabled || !!option.product.bloqueo || total !== required || !Number.isSafeInteger(required) || required < 1 || required > 2147483647}>Agregar a la venta</button></div>
+      <div className="sale-surtido-actions"><Button variant="secondary" disabled={disabled} onClick={onClose}>Cancelar</Button>
+        <Button variant="primary" type="submit" disabled={disabled || !!option.product.bloqueo || total !== required || !Number.isSafeInteger(required) || required < 1 || required > 2147483647}>Agregar a la venta</Button></div>
     </form>
   </dialog>, document.body)
 }
