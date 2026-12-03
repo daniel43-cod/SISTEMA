@@ -8,8 +8,6 @@
 .accounts-toolbar input { box-sizing: border-box; min-height: 44px; width: min(100%, 340px); border: 1px solid var(--color-border-strong); border-radius: 10px; padding: 10px 14px; font: inherit; }
 .accounts-panel button { min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: 10px; background: white; color: var(--color-primary); padding: 8px 14px; font: inherit; cursor: pointer; }
 .accounts-panel button:disabled { opacity: .5; cursor: default; }
-.accounts-tabs { display: flex; gap: 8px; }
-.accounts-tabs button[aria-pressed=true] { background: var(--color-primary); color: white; border-color: var(--color-primary); }
 .accounts-table-scroll { overflow-x: auto; }
 .accounts-panel table { width: 100%; border-collapse: collapse; }
 .accounts-panel th { background: var(--color-primary-soft); color: var(--color-primary); text-align: left; }

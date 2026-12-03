@@ -17,8 +17,10 @@
 .surtido-form button:disabled { opacity: .55; cursor: not-allowed; }
 .surtido-form button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .product-create-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.product-create-actions .surtido-create-button { position: static; display: inline-flex; align-items: center; gap: 6px; width: auto; height: auto; min-height: 44px; padding: 8px 14px; border-radius: 8px; font: inherit; box-shadow: none; }
-.product-create-actions .surtido-create-button span { font-size: .9rem; }
+.product-create-actions .surtido-create-button { position: static; display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: #fff; font: inherit; font-size: .9375rem; font-weight: 600; box-shadow: none; }
+.product-create-actions .surtido-create-button:hover:not(:disabled) { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
+.product-create-actions .surtido-create-button span { font-size: inherit; line-height: 1.2; }
+.product-create-actions .surtido-create-button span[aria-hidden] { font-size: 20px; }
 @media (max-width: 800px) {
   .surtido-identity { grid-template-columns: minmax(0, 1fr); }
   .surtido-section { padding: 14px; }

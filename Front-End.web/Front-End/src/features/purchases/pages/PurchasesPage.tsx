@@ -198,7 +198,7 @@ export function PurchasesPage() {
           <div><span>Total de compras</span><strong>{summary ? money.format(summary.totalComprado) : '—'}</strong><small>{summary ? summary.totalRegistros + (summary.totalRegistros === 1 ? ' compra' : ' compras') : '—'}</small></div>
           <div><span>Por pagar</span><strong>{summary ? money.format(summary.totalPorPagar) : '—'}</strong><small>Caja activa</small></div>
         </section>
-        <div className="purchase-mobile-status-tabs" role="group" aria-label="Filtrar compras de la caja activa">
+        <div className="purchase-mobile-status-tabs filter-chips" role="group" aria-label="Filtrar compras de la caja activa">
           <button type="button" disabled={loading || saving} aria-pressed={statusFilter === ''} onClick={() => { setStatusFilter(''); setPage(1) }}>Todas ({summary ? summary.cantidadPendientes + summary.cantidadPagadas : '—'})</button>
           <button type="button" disabled={loading || saving} aria-pressed={statusFilter === 'pendientes'} onClick={() => { setStatusFilter('pendientes'); setPage(1) }}>Pendientes ({summary?.cantidadPendientes ?? '—'})</button>
           <button type="button" disabled={loading || saving} aria-pressed={statusFilter === 'pagadas'} onClick={() => { setStatusFilter('pagadas'); setPage(1) }}>Pagadas ({summary?.cantidadPagadas ?? '—'})</button>
@@ -216,7 +216,7 @@ export function PurchasesPage() {
           onClick={() => { setSelected(null); setPurchaseStep('supplier'); setOpen(true) }}>+ Registrar compra</button>
           <RefreshButton label="Actualizar historial de compras" loading={saving || loading} onClick={() => setRevision(v => v + 1)} />
         </div>
-        <div className="purchase-history-tabs" role="group" aria-label="Filtrar compras por estado">
+        <div className="purchase-history-tabs filter-chips" role="group" aria-label="Filtrar compras por estado">
           <button type="button" aria-pressed={statusFilter === ''} onClick={() => { setStatusFilter(''); setPage(1) }}>Todas ({summary ? summary.cantidadPendientes + summary.cantidadPagadas : '—'})</button>
           <button type="button" aria-pressed={statusFilter === 'pendientes'} onClick={() => { setStatusFilter('pendientes'); setPage(1) }}>Pendientes ({summary?.cantidadPendientes ?? '—'})</button>
           <button type="button" aria-pressed={statusFilter === 'pagadas'} onClick={() => { setStatusFilter('pagadas'); setPage(1) }}>Pagadas ({summary?.cantidadPagadas ?? '—'})</button>

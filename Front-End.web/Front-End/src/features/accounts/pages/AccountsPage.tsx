@@ -71,7 +71,7 @@ export function AccountsPage() {
       <article><span>Por pagar</span><strong>{!loading && data ? money.format(data.totalPorPagar) : '—'}</strong></article>
     </div>
     <div className="accounts-toolbar">
-      <div className="accounts-tabs" aria-label="Tipo de cuenta">{(['cobrar', 'pagar'] as const).map(t => <button key={t} type="button" disabled={saving} aria-pressed={type === t}
+      <div className="accounts-tabs filter-chips" role="group" aria-label="Tipo de cuenta">{(['cobrar', 'pagar'] as const).map(t => <button key={t} type="button" disabled={saving} aria-pressed={type === t}
         onClick={() => { setType(t); setPage(1); setSelected(null) }}>Por {t}</button>)}</div>
       <input aria-label={type === 'cobrar' ? 'Buscar cliente o número de venta' : 'Buscar proveedor o número de compra'} placeholder={type === 'cobrar' ? 'Cliente o número de venta' : 'Proveedor o número de compra'}
         maxLength={100} value={search} disabled={saving} onChange={e => setSearch(e.target.value)} />

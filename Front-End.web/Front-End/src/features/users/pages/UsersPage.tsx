@@ -145,7 +145,7 @@ export function UsersPage() {
         <input type="search" aria-label="Buscar por nombre, usuario o correo" placeholder="Buscar por nombre, usuario o correo"
           value={search} onChange={e => setSearch(e.target.value)} />
       </label>
-      <div className="users-role-tabs" role="group" aria-label="Filtrar usuarios por rol">
+      <div className="users-role-tabs filter-chips" role="group" aria-label="Filtrar usuarios por rol">
         <button type="button" aria-pressed={roleFilter === null} onClick={() => setRoleFilter(null)}>Todos ({items.length})</button>
         {roleTabs.map(role => <button type="button" key={role.id_rol} aria-pressed={roleFilter === role.id_rol}
           onClick={() => setRoleFilter(role.id_rol)}>{roleLabel(role.nombre, true)} ({items.filter(item => item.id_rol === role.id_rol).length})</button>)}

@@ -25,7 +25,6 @@ export function PresentationList({ items, loading, error, onReload, onEdit, onSt
       error ? <p className="presentation-error" role="alert">{error}</p> :
       items.length === 0 ? <p className="presentation-description" role="status">No hay presentaciones para mostrar.</p> :
       <>
-        <p className="presentation-hint" role="status">{items.length} presentaciones</p>
     <ul className="mobile-catalog-cards" aria-label="Presentaciones">
       {items.map(item => <li key={item.idPresentacion}>
         <div className="mobile-catalog-card-info">

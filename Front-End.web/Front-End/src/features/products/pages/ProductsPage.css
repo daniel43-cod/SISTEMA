@@ -415,8 +415,9 @@
 
 .product-list-header-actions { display: flex; align-items: center; gap: 10px; }
 @media (min-width: 801px) {
-  .product-list-card > .product-list-heading { justify-content: flex-start; gap: 14px; }
-  .product-list-header-actions .catalog-add-button.catalog-create-responsive { min-height: 44px; padding: 8px 14px; }
+  /* Título a la izquierda; Crear producto, Crear surtido y Actualizar a la derecha, como en las demás pantallas. */
+  .product-list-card > .product-list-heading { gap: 14px; }
+  .product-list-card > .product-list-heading > .product-list-header-actions { margin-left: auto; }
 }
 
 .product-image-column { display: contents; }

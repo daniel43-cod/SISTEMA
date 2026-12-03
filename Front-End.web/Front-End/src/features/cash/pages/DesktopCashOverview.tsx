@@ -41,7 +41,7 @@ export function DesktopCashOverview({ current, summary, error, saving, onClose, 
     </div>
     <div className="cash-desktop-movement-toolbar">
       <h3>Movimientos del turno ({valid?.total_movimientos ?? '—'})</h3>
-      <div className="cash-desktop-tabs" role="group" aria-label="Filtrar movimientos">
+      <div className="cash-desktop-tabs filter-chips" role="group" aria-label="Filtrar movimientos">
         <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Todos ({movements.length})</button>
         <button type="button" aria-pressed={filter === 'in'} onClick={() => setFilter('in')}>Entradas ({incomingCount})</button>
         <button type="button" aria-pressed={filter === 'out'} onClick={() => setFilter('out')}>Salidas ({movements.length - incomingCount})</button>

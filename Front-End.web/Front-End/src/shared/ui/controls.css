@@ -24,6 +24,20 @@ button.btn:disabled { opacity: .5; cursor: not-allowed; }
 button.btn[aria-busy="true"] { cursor: progress; }
 button.btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
+/* Filtros tipo píldora (Todas / Pendientes / Pagadas…): mismo aspecto en todas las pantallas.
+   Uso: <div className="filter-chips" role="group"> con botones aria-pressed. Un solo renglón; si no cabe, se desliza. */
+.filter-chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.filter-chips::-webkit-scrollbar { display: none; }
+.filter-chips.filter-chips > button {
+  display: inline-flex; align-items: center; flex-shrink: 0; min-height: 40px; margin: 0; padding: 0 16px;
+  border: 1px solid var(--color-border-strong); border-radius: var(--radius-pill); background: var(--color-surface);
+  color: var(--color-text-secondary); font: inherit; font-size: .875rem; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.filter-chips.filter-chips > button:hover:not(:disabled):not([aria-pressed="true"]) { background: var(--color-primary-soft); border-color: var(--color-primary-border); color: var(--color-primary); }
+.filter-chips.filter-chips > button[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; font-weight: 600; }
+.filter-chips.filter-chips > button:disabled { opacity: .5; cursor: not-allowed; }
+.filter-chips.filter-chips > button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+
 /* Estilo anterior: lo usan los <Button> sin variant hasta que se migre su pantalla. */
 .button {
   min-height: 48px; padding: 12px 20px; border: 1px solid transparent;

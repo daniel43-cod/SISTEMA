@@ -41,7 +41,7 @@ export function MobileCashOverview({ current, summary, error, saving, onClose, o
     </section>
     {elapsedHours >= 24 && <p className="cash-mobile-duration">Este turno lleva {Math.floor(elapsedHours / 24)} d {elapsedHours % 24} h abierto.</p>}
     {error ? <p role="alert" className="cash-error">{error} Usa actualizar para volver a consultar.</p> : !validSummary ? <p role="status">Consultando movimientos…</p> : <>
-      <div className="cash-mobile-filters" role="group" aria-label="Filtrar movimientos">
+      <div className="cash-mobile-filters filter-chips" role="group" aria-label="Filtrar movimientos">
         <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>Todos ({movements.length})</button>
         <button type="button" aria-pressed={filter === 'in'} onClick={() => setFilter('in')}>Entradas ({movements.filter(m => incoming(m.naturaleza)).length})</button>
         <button type="button" aria-pressed={filter === 'out'} onClick={() => setFilter('out')}>Salidas ({movements.filter(m => !incoming(m.naturaleza)).length})</button>

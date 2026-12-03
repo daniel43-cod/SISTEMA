@@ -272,12 +272,6 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
         }} /></label>
         <button type="button" disabled={saving || loading} onClick={() => { setSelectedDate(''); setRange(undefined); setUserId(''); setPage(1); setSelected(null) }}>Caja activa</button>
       </div></dialog>, document.body)}
-      <div className="sale-mobile-tabs" role="group" aria-label="Estado de las ventas de esta página">
-        <button type="button" aria-pressed={mobileStatus === 'all'} onClick={() => setMobileStatus('all')}>Todas ({rows.length})</button>
-        <button type="button" aria-pressed={mobileStatus === 'pending'} onClick={() => setMobileStatus('pending')}>Pendientes ({rows.filter(sale => sale.saldo_pendiente > 0).length})</button>
-        <button type="button" aria-pressed={mobileStatus === 'paid'} onClick={() => setMobileStatus('paid')}>Pagadas ({rows.filter(sale => sale.saldo_pendiente === 0).length})</button>
-        <small>Ventas de la página {page}</small>
-      </div>
       {isAdmin && <div className="sale-mobile-summary-card">
         <div><span>Total de ventas</span><strong>{salesVisible ? (salesTotal === null ? '—' : money.format(salesTotal)) : 'Q ••••••'}</strong></div>
         <div><span>Ganancia</span><strong>{profitVisible ? (profitTotal === null ? '—' : money.format(profitTotal)) : 'Q ••••••'}</strong></div>
@@ -285,6 +279,15 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!(salesVisible && profitVisible) && <path d="m3 3 18 18" />}</svg>
         </button>
       </div>}
+      {/* Filtros debajo del resumen: primero los totales, luego qué ventas ver. */}
+      <div className="sale-mobile-tabs">
+        <div className="sale-mobile-tab-row filter-chips" role="group" aria-label="Estado de las ventas de esta página">
+          <button type="button" aria-pressed={mobileStatus === 'all'} onClick={() => setMobileStatus('all')}>Todas ({rows.length})</button>
+          <button type="button" aria-pressed={mobileStatus === 'pending'} onClick={() => setMobileStatus('pending')}>Pendientes ({rows.filter(sale => sale.saldo_pendiente > 0).length})</button>
+          <button type="button" aria-pressed={mobileStatus === 'paid'} onClick={() => setMobileStatus('paid')}>Pagadas ({rows.filter(sale => sale.saldo_pendiente === 0).length})</button>
+        </div>
+        <small>Ventas de la página {page}</small>
+      </div>
       {error && <div role="alert" className="sale-list-error"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div>}
       {felStatusesError && <p className="sale-fel-status-error" role="status">No se pudo consultar la certificación. <button type="button" onClick={() => setFelRevision(value => value + 1)}>Reintentar estados FEL</button></p>}
       <div className="sale-list-body" aria-busy={loading}>

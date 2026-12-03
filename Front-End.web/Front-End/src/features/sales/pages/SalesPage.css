@@ -6,8 +6,8 @@
 .sales-page label { display: grid; gap: var(--space); min-width: 0; font-size: .85rem; font-weight: 600; color: var(--text-muted); }
 .sales-page .sales-observation { display: none; }
 .sales-page input, .sales-page select { min-height: 44px; width: 100%; min-width: 0; padding: var(--space) calc(var(--space) * 2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
-.sales-page button:not(.refresh-button):not(.btn) { min-height: 44px; padding: var(--space) calc(var(--space) * 2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--primary); cursor: pointer; font: inherit; }
-.sales-page button:not(.btn):disabled { opacity: .55; cursor: not-allowed; }
+.sales-page button:not(.refresh-button):not(.btn):not(.filter-chips > button) { min-height: 44px; padding: var(--space) calc(var(--space) * 2); border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--primary); cursor: pointer; font: inherit; }
+.sales-page button:not(.btn):not(.filter-chips > button):disabled { opacity: .55; cursor: not-allowed; }
 .sales-customer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: calc(var(--space) * 2); }
 .sales-table-scroll { min-width: 0; overflow-x: auto; }
 .sales-page table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem; }
