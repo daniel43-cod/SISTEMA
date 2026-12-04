@@ -9,6 +9,8 @@ import { loadClients, loadClientSummary, loadClientSales } from '../api/clientsA
 import type { Client, ClientPage, ClientSummary, ClientSalesPage, ClientSale } from '../api/clientsApi'
 import '../../sales/pages/SalesPage.css'
 import './ClientsPage.css'
+import { titleCase } from '../../../shared/text/titleCase'
+import { loadAccounts } from '../../accounts/api/accountsApi'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short' })
@@ -18,7 +20,9 @@ function Pages({ page, more, loading, onChange }: { page: number; more: boolean;
     <span>Página {page}</span><button className="icon-btn icon-btn-outline" type="button" aria-label="Página siguiente" disabled={loading || !more} onClick={() => onChange(page + 1)}>→</button>
   </nav> : null
 }
-export function ClientsPage() {
+const moneyFormat = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
+
+export function ClientsPage({ onOpenAccounts }: { onOpenAccounts?: () => void } = {}) {
   const { session, logout } = useAuth()
   const token = session?.token
   const allowed = session?.user.role === 'ADMINISTRADOR'
@@ -29,6 +33,9 @@ export function ClientsPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
+  // Resumen del encabezado: total de clientes (sin búsqueda) y lo pendiente de cobro (de Cuentas por cobrar).
+  const [allClients, setAllClients] = useState<number | null>(null)
+  const [receivable, setReceivable] = useState<{ total: number; sales: number } | null>(null)
   const fail = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 401) logout('La sesión ya no es válida.')
     return e instanceof Error ? e.message : 'No se pudo consultar la información de clientes.'
@@ -41,22 +48,56 @@ export function ClientsPage() {
     if (!token || !allowed || selected !== null) return
     const abort = new AbortController()
     setLoading(true); setError(''); setData(null)
-    void loadClients(token, filter.page, filter.search, abort.signal).then(result => { if (!abort.signal.aborted) setData(result) })
+    void loadClients(token, filter.page, filter.search, abort.signal).then(result => {
+      if (abort.signal.aborted) return
+      setData(result)
+      if (!filter.search) setAllClients(result.totalRegistros)
+    })
       .catch(e => { if (!abort.signal.aborted) setError(fail(e)) })
       .finally(() => { if (!abort.signal.aborted) setLoading(false) })
     return () => abort.abort()
   }, [token, allowed, filter, revision, selected, fail])
+  useEffect(() => {
+    if (!token || !allowed) return
+    const abort = new AbortController()
+    // Si falla, el resumen solo se oculta: no impide consultar los clientes.
+    void loadAccounts(token, 'cobrar', 1, '', abort.signal)
+      .then(result => { if (!abort.signal.aborted) setReceivable({ total: result.totalPorCobrar, sales: result.totalRegistros }) })
+      .catch(() => { if (!abort.signal.aborted) setReceivable(null) })
+    return () => abort.abort()
+  }, [token, allowed, revision])
   if (!allowed || !token) return null
   if (selected !== null) return <ClientDetails key={selected} id={selected} token={token} fail={fail} onBack={() => setSelected(null)} />
   return <section className="clients-panel clients-list-panel" aria-label="Clientes">
-    <div className="clients-toolbar"><input type="search" aria-label="Buscar clientes por nombre, NIT o teléfono" placeholder="Buscar cliente " maxLength={100} value={search} onChange={e => setSearch(e.target.value)} />
-      <RefreshButton label="Actualizar clientes" loading={loading} onClick={() => setRevision(v => v + 1)} /></div>
+    <header className="clients-header">
+      <div className="clients-heading">
+        <h1>Clientes</h1>
+        <p>Consulta a tus clientes, su historial de compras y lo que tienen pendiente.</p>
+      </div>
+      <div className="clients-toolbar">
+        <label className="clients-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input type="search" aria-label="Buscar clientes por nombre, NIT o teléfono" placeholder="Buscar por nombre, NIT o teléfono" maxLength={100} value={search} onChange={e => setSearch(e.target.value)} />
+        </label>
+        <RefreshButton label="Actualizar clientes" loading={loading} onClick={() => setRevision(v => v + 1)} />
+      </div>
+    </header>
+    <div className="clients-summary" aria-label="Resumen de clientes">
+      <article><span>Clientes</span>
+        <strong>{filter.search && data ? data.totalRegistros.toLocaleString('es-GT') : allClients === null ? '—' : allClients.toLocaleString('es-GT')}</strong>
+        <small>{filter.search && data && allClients !== null ? `de ${allClients.toLocaleString('es-GT')} registrados` : 'registrados'}</small></article>
+      {receivable && <>
+        <article><span>Ventas con saldo</span><strong>{receivable.sales.toLocaleString('es-GT')}</strong><small>pendientes de pago</small></article>
+        <article className="is-due"><span>Total por cobrar</span><strong>{moneyFormat.format(receivable.total)}</strong>
+          {onOpenAccounts ? <button type="button" className="clients-summary-link" onClick={onOpenAccounts}>Ver en Cuentas <span aria-hidden="true">→</span></button> : <small>en Cuentas por cobrar</small>}</article>
+      </>}
+    </div>
     {error && <p role="alert">{error}</p>}
     {loading ? <p role="status">Cargando clientes…</p> : data && <>
       {data.items.length === 0 ? <p>No hay clientes que coincidan con la búsqueda.</p> : <div className="clients-table-scroll"><table>
         <thead><tr><th>Cliente</th><th>NIT</th><th>Teléfono</th><th>Dirección</th></tr></thead>
-        <tbody>{data.items.map(c => <tr key={c.idCliente}><td data-label="Cliente"><button type="button" className="clients-name" onClick={() => setSelected(c.idCliente)}>{c.nombre}</button></td>
-          <td className="clients-list-nit" data-label="NIT">{c.nit || '—'}</td><td data-label="Teléfono">{c.telefono || '—'}</td><td data-label="Dirección">{c.direccion || '—'}</td>
+        <tbody>{data.items.map(c => <tr key={c.idCliente} className="clients-row" onClick={() => setSelected(c.idCliente)}><td data-label="Cliente"><button type="button" className="clients-name" onClick={event => { event.stopPropagation(); setSelected(c.idCliente) }}>{c.nombre}</button></td>
+          <td className="clients-list-nit clients-muted" data-label="NIT">{c.nit || '—'}</td><td data-label="Teléfono" className="clients-muted">{c.telefono || '—'}</td><td data-label="Dirección" className="clients-secondary">{c.direccion || '—'}</td>
 </tr>)}</tbody>
       </table></div>}
       <Pages page={filter.page} more={data.hayMas} loading={loading} onChange={page => setFilter(f => ({ ...f, page }))} />
@@ -98,10 +139,10 @@ function ClientDetails({ id, token, fail, onBack }: { id: number; token: string;
     </>}
     <div className="clients-history-toolbar"><div className="clients-history-title"><h3><span className="clients-history-desktop-title">Historial de ventas</span><span className="clients-history-mobile-title">Historial</span></h3>{!selectedDate && <span className="clients-history-period">últimos 30 días</span>}</div><label className="clients-history-date" title={selectedDate || 'Filtrar por fecha'}><span className="clients-history-date-label">Fecha</span><svg className="clients-history-calendar-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg><input type="date" aria-label="Filtrar ventas del cliente por fecha" onClick={e => { if (window.matchMedia('(max-width: 800px)').matches) { try { e.currentTarget.showPicker?.() } catch { /* El control nativo sigue disponible. */ } } }} value={selectedDate} max={today} onChange={e => { const value = e.target.value; if (value && value > today) return; setSelectedDate(value); setPage(1); setSelectedSale(null) }} /></label></div>
 
-    {!loading && sales && <>{sales.items.length === 0 ? <p>No hay ventas para la fecha o período seleccionado.</p> : <div className="clients-table-scroll"><table>
+    {!loading && sales && <>{sales.items.length === 0 ? <p>No hay ventas para la fecha o período seleccionado.</p> : <div className="clients-table-scroll"><table className="clients-sales-table">
       <thead><tr><th>Venta</th><th>Fecha</th><th>Responsable</th><th>Total</th><th>Pagado</th><th>Saldo</th><th>Estado</th></tr></thead>
-      <tbody>{sales.items.map(s => <tr key={s.idVenta} className="clients-sale-row" tabIndex={0} aria-haspopup="dialog" aria-label={`Ver detalles de venta ${s.idVenta}`} onClick={event => { event.currentTarget.focus(); setSelectedSale(s) }} onKeyDown={event => { if (event.target === event.currentTarget && !event.nativeEvent.isComposing && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelectedSale(s) } }}><td data-label="Venta">#{s.idVenta}</td><td data-label="Fecha">{date.format(new Date(s.fecha))}</td><td data-label="Responsable"><span className="clients-responsible-full">{s.responsable}</span><span className="clients-responsible-name">{s.nombreResponsable ?? s.responsable}</span></td>
-        <td data-label="Total">{money.format(s.total)}</td><td data-label="Pagado">{money.format(s.pagado)}</td><td data-label="Saldo">{money.format(s.saldo)}</td><td data-label="Estado">{s.estado}</td>
+      <tbody>{sales.items.map(s => <tr key={s.idVenta} className="clients-sale-row" tabIndex={0} aria-haspopup="dialog" aria-label={`Ver detalles de venta ${s.idVenta}`} onClick={event => { event.currentTarget.focus(); setSelectedSale(s) }} onKeyDown={event => { if (event.target === event.currentTarget && !event.nativeEvent.isComposing && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelectedSale(s) } }}><td data-label="Venta">#{s.idVenta}</td><td data-label="Fecha">{date.format(new Date(s.fecha))}</td><td data-label="Responsable" className="clients-secondary"><span className="clients-responsible-full">{titleCase(s.responsable)}</span><span className="clients-responsible-name">{titleCase(s.nombreResponsable ?? s.responsable)}</span></td>
+        <td data-label="Total">{money.format(s.total)}</td><td data-label="Pagado">{money.format(s.pagado)}</td><td data-label="Saldo" className={s.saldo > 0 ? 'clients-due' : 'clients-zero'}>{s.saldo > 0 ? money.format(s.saldo) : <span aria-label="Sin saldo">—</span>}</td><td data-label="Estado"><span className={s.saldo > 0 ? 'clients-status' : 'clients-status is-paid'}>{s.estado}</span></td>
         </tr>)}</tbody>
     </table></div>}<Pages page={page} more={sales.hayMas} loading={loading} onChange={setPage} /></>}
     {editing && summary && <EditClientDialog summary={summary} token={token} fail={fail} onClose={() => setEditing(false)} onSaved={updated => { setSummary(updated); setEditing(false) }} />}

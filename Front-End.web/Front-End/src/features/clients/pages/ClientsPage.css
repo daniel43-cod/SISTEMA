@@ -1,6 +1,29 @@
 .clients-panel { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: var(--card-padding); color: var(--color-text); min-width: 0; }
-.clients-toolbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
-.clients-toolbar input { width: min(100%, 420px); min-width: 0; min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); padding: 10px 14px; font: inherit; }
+/* Encabezado: título y descripción (solo PC), buscador y resumen. */
+.clients-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-4); flex-shrink: 0; }
+.clients-heading { display: grid; gap: var(--space-1); min-width: 0; }
+.clients-heading h1 { margin: 0; font-size: var(--font-xl); }
+.clients-heading p { margin: 0; color: var(--color-text-muted); font-size: var(--font-sm); }
+.clients-toolbar { display: flex; align-items: center; gap: var(--space-2); flex: 0 1 460px; min-width: 0; }
+.clients-search { display: flex; align-items: center; gap: var(--space-2); flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border-input); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text-muted); }
+.clients-search:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+.clients-search input { flex: 1; min-width: 0; min-height: 42px; padding: 0; border: 0; background: transparent; color: var(--color-text); font: inherit; outline: none; }
+.clients-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin-bottom: var(--space-4); flex-shrink: 0; }
+.clients-summary > article { display: grid; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.clients-summary span { color: var(--color-text-secondary); font-size: var(--font-xs); font-weight: 600; }
+.clients-summary strong { font-size: var(--font-lg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.clients-summary small { color: var(--color-text-muted); font-size: var(--font-xs); }
+.clients-summary > article.is-due strong { color: var(--color-warning); }
+.clients-panel button.clients-summary-link { justify-self: start; min-height: 0; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: var(--font-xs); font-weight: 600; cursor: pointer; }
+.clients-panel button.clients-summary-link:hover { text-decoration: underline; }
+/* Teléfono: el título ya está arriba; el resumen se desliza de lado para no ocupar media pantalla. */
+@media (max-width: 800px) {
+  .clients-heading { display: none; }
+  .clients-toolbar { flex: 1 1 100%; }
+  .clients-summary { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .clients-summary::-webkit-scrollbar { display: none; }
+  .clients-summary > article { flex: 0 0 auto; min-width: 150px; }
+}
 .clients-panel button:where(:not(.btn)), .clients-sale-dialog button:where(:not(.btn)) { min-height: 44px; padding: 8px 12px; background: white; color: var(--color-primary); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); font: inherit; cursor: pointer; }
 .clients-panel button:where(:not(.btn)):disabled { opacity: .5; cursor: default; }
 .clients-panel .clients-name { border: 0; text-align: left; font-weight: 700; }
@@ -173,3 +196,29 @@
 .clients-edit-dialog button:where(:not(.btn)):disabled { opacity: .55; cursor: default; }
 .clients-edit-dialog [role=alert] { color: var(--color-danger); }
 @media(max-width:480px) { .clients-edit-dialog { padding: 14px; } .clients-edit-dialog fieldset { grid-template-columns: minmax(0, 1fr); } }
+
+/* PC: mismo estilo que Ventas, Caja, Inventario, Gastos, Compras y Cuentas. */
+@media (min-width: 801px) {
+  .clients-panel th { padding: 12px; font-size: var(--font-xs); font-weight: 650; white-space: nowrap; }
+  .clients-panel td { padding: 8px 12px; line-height: 1.4; vertical-align: middle; }
+  /* El nombre es un botón para abrir el detalle, pero se ve como texto: sin el alto de 44 px de los botones. */
+  .clients-panel button.clients-name { min-height: 0; padding: 0; border: 0; background: transparent; color: var(--color-text); font-weight: 600; text-align: left; }
+  .clients-panel button.clients-name:hover { color: var(--color-primary); text-decoration: underline; }
+  .clients-panel td.clients-muted { color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+  .clients-panel td.clients-secondary { color: var(--color-text-secondary); }
+  /* Ventas del cliente: venta, fecha, responsable, total, pagado, saldo, estado. */
+  .clients-sales-table td:is(:nth-child(1), :nth-child(2)) { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clients-sales-table :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .clients-sales-table td:nth-child(4) { font-weight: 650; color: var(--color-text); }
+  .clients-sales-table td:nth-child(5) { color: var(--color-text-secondary); }
+  .clients-sales-table td.clients-due { color: var(--color-warning); font-weight: 650; }
+  .clients-sales-table td.clients-zero { color: var(--color-text-muted); }
+}
+/* Estado de la venta: insignia igual a la de Ventas. */
+.clients-status { display: inline-block; padding: 4px 8px; border-radius: var(--radius-control); background: var(--color-warning-soft); color: var(--color-warning); font-size: var(--font-xs); font-weight: 600; white-space: nowrap; }
+.clients-status.is-paid { background: var(--color-success-soft); color: var(--color-success); }
+
+/* Toda la fila abre el historial del cliente (el nombre sigue siendo el control para el teclado). */
+.clients-row { cursor: pointer; }
+.clients-row:hover > td { background: var(--color-primary-soft); }
+.clients-row:hover .clients-name { color: var(--color-primary); }

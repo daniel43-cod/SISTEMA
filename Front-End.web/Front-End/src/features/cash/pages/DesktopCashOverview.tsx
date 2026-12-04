@@ -3,6 +3,8 @@ import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import type { CashSession, CashSummary } from '../api/cashApi'
 import { cashAgeHours, cashDate, cashDay, cashIncoming, groupCashMovements } from '../utils/cashMovementView'
 import { Button } from '../../../shared/ui/Button'
+import { movementDescription } from '../utils/movementDescription'
+import { titleCase } from '../../../shared/text/titleCase'
 
 const money = (value: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(value)
 const dayLabel = new Intl.DateTimeFormat('es-GT', { timeZone: 'America/Guatemala', weekday: 'long', day: 'numeric', month: 'long' })
@@ -61,8 +63,8 @@ export function DesktopCashOverview({ current, summary, error, saving, onClose, 
               const entry = cashIncoming(m.naturaleza)
               return <tr key={m.id_movimiento_caja}>
                 <td><div className="cash-desktop-movement-label"><span className={entry ? 'cash-desktop-arrow is-in' : 'cash-desktop-arrow is-out'} aria-label={entry ? 'Entrada' : 'Salida'}>{entry ? '↗' : '↙'}</span>
-                  <div><strong>{m.tipo_movimiento}</strong>{m.descripcion && <small>{m.descripcion}</small>}</div></div></td>
-                <td>{m.usuario}</td><td><time dateTime={m.fecha_movimiento}>{(grouped ? time : fullDate).format(cashDate(m.fecha_movimiento))}</time></td>
+                  <div><strong>{m.tipo_movimiento}</strong>{movementDescription(m.descripcion) && <small>{movementDescription(m.descripcion)}</small>}</div></div></td>
+                <td className="cash-desktop-user">{titleCase(m.usuario)}</td><td className="cash-desktop-time"><time dateTime={m.fecha_movimiento}>{(grouped ? time : fullDate).format(cashDate(m.fecha_movimiento))}</time></td>
                 <td><strong className={entry ? 'cash-incoming' : 'cash-outgoing'}>{entry ? '+' : '−'}{money(m.monto)}</strong></td>
               </tr>
             })}

@@ -185,17 +185,7 @@ headerTarget ? createPortal(
 )
     )}
     </header>
-    {notice && <p className="cash-success" role="status">{notice}</p>}
-    {result && <section className="cash-closing-result" aria-labelledby="cash-result-title">
-      <h3 id="cash-result-title">Resultado del cierre · turno {result.id_sesion_caja}</h3>
-      <dl className="cash-summary">
-        <div><dt>Monto esperado</dt><dd>{money(result.monto_esperado)}</dd></div>
-        <div><dt>Efectivo contado</dt><dd>{money(result.monto_contado)}</dd></div>
-        <div><dt>{result.diferencia === 0 ? 'Diferencia' : result.diferencia > 0 ? 'Sobrante' : 'Faltante'}</dt>
-          <dd className={result.diferencia === 0 ? 'cash-success' : 'cash-difference'}>{money(Math.abs(result.diferencia))}</dd></div>
-        <div><dt>Fecha de cierre</dt><dd>{new Date(result.fecha_cierre).toLocaleString('es-GT')}</dd></div>
-      </dl>
-    </section>}
+    {notice && <p className="cash-notice" role="status"><span aria-hidden="true">✓</span>{notice}</p>}
     {error && !closing && <p className="cash-error" role="alert">{error}</p>}
     {phase === 'loading' ? <p role="status">Consultando caja…</p> : phase === 'error' ?
       <Button variant="secondary" onClick={() => { setError(''); setSummary(null); setSummaryError(''); setPhase('loading'); setVersion(value => value + 1) }}>Volver a consultar</Button> :
@@ -227,17 +217,17 @@ headerTarget ? createPortal(
             {review && <div className="cash-confirmation" role="group" aria-labelledby="cash-confirm-title">
               <h3 id="cash-confirm-title">Confirmar cierre</h3>
               <p>Efectivo contado: <strong>{money(review.amount)}</strong>.</p>
-              <p>Se cerrará el turno {review.id}. El servidor calculará el monto esperado y la diferencia al confirmar.</p>
               <div className="cash-actions">
                 <Button variant="danger" className="cash-close-button" disabled={saving} onClick={confirmClosing}>{saving ? 'Cerrando caja…' : 'Confirmar cierre'}</Button>
                 <Button variant="secondary" className="cash-secondary" disabled={saving} onClick={() => setReview(null)}>Volver a editar</Button>
               </div>
             </div>}
           </form></dialog>, document.body)}
-      </> : <>
-        <p className="cash-status is-closed">Caja cerrada</p>
-        {available.length === 0 ? <p>No hay cajas activas disponibles para abrir.</p> :
-          <form className="cash-form" onSubmit={submit}>
+      </> : <div className="cash-closed-layout">
+        <section className="cash-card cash-open-card" aria-labelledby="cash-open-title">
+          <header className="cash-card-header"><h2 id="cash-open-title">Abrir caja</h2><span className="cash-state-badge">Cerrada</span></header>
+        {available.length === 0 ? <p className="cash-hint">No hay cajas activas disponibles para abrir.</p> :
+          <form className="cash-form cash-open-form" onSubmit={submit}>
             <p className="cash-hint">Abre el turno con el efectivo inicial disponible en caja.</p>
             <fieldset disabled={saving}>
               <div className="field"><label htmlFor="opening-cash">Caja</label>
@@ -252,6 +242,20 @@ headerTarget ? createPortal(
               <Button variant="primary" type="submit">{saving ? 'Abriendo caja…' : 'Abrir caja'}</Button>
             </fieldset>
           </form>}
-      </>}
+        </section>
+        {result && <section className="cash-card cash-closing-result" aria-labelledby="cash-result-title">
+          <header className="cash-card-header">
+            <h2 id="cash-result-title">Último cierre</h2>
+            <span className="cash-card-meta">Turno {result.id_sesion_caja} · {new Date(result.fecha_cierre).toLocaleString('es-GT', { dateStyle: 'short', timeStyle: 'short' })}</span>
+          </header>
+          <dl className="cash-result-tiles">
+            <div><dt>Monto esperado</dt><dd>{money(result.monto_esperado)}</dd></div>
+            <div><dt>Efectivo contado</dt><dd>{money(result.monto_contado)}</dd></div>
+            <div className={result.diferencia === 0 ? 'is-even' : result.diferencia > 0 ? 'is-over' : 'is-short'}>
+              <dt>{result.diferencia === 0 ? 'Sin diferencia' : result.diferencia > 0 ? 'Sobrante' : 'Faltante'}</dt>
+              <dd>{money(Math.abs(result.diferencia))}</dd></div>
+          </dl>
+        </section>}
+      </div>}
   </section>
 }

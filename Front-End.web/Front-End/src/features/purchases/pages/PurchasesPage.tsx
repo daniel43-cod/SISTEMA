@@ -20,6 +20,7 @@ import type { Purchase, PurchaseLine, Supplier } from '../types/purchase'
 import './PurchasesPage.css'
 import '../../../shared/ui/catalog.css'
 import { Button } from '../../../shared/ui/Button'
+import { titleCase } from '../../../shared/text/titleCase'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PurchasesPage() {
@@ -247,8 +248,8 @@ export function PurchasesPage() {
           <thead><tr><th scope="col">Distribuidor</th><th scope="col">Usuario</th><th scope="col">Total</th><th scope="col">Saldo</th><th scope="col">Estado</th></tr></thead>
           <tbody>{purchases.map(p => <tr key={p.id_compra} className="purchase-history-row" tabIndex={saving ? -1 : 0} aria-label={`Ver compra de ${p.nombre_proveedor}`} onClick={() => { if (!saving) setSelected(p) }} onKeyDown={event => { if (!saving && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelected(p) } }}>
 
-            <td data-label="Proveedor">{p.nombre_proveedor}</td><td data-label="Responsable">{p.nombre_usuario}</td><td data-label="Total">{money.format(p.total_compra)}</td>
-            <td data-label="Saldo pendiente" className={p.saldo_pendiente > 0 ? 'purchase-balance-pending' : undefined}>{money.format(p.saldo_pendiente)}</td><td data-label="Estado">{p.saldo_pendiente > 0 ? 'Pendiente' : 'Pagada'}</td>
+            <td data-label="Proveedor" className="purchase-history-supplier">{p.nombre_proveedor}</td><td data-label="Responsable" className="purchase-history-user">{titleCase(p.nombre_usuario)}</td><td data-label="Total" className="purchase-history-total">{money.format(p.total_compra)}</td>
+            <td data-label="Saldo pendiente" className={p.saldo_pendiente > 0 ? 'purchase-balance-pending' : 'purchase-balance-zero'}>{p.saldo_pendiente > 0 ? money.format(p.saldo_pendiente) : <span aria-label="Sin saldo">—</span>}</td><td data-label="Estado"><span className={p.saldo_pendiente > 0 ? 'purchase-status' : 'purchase-status is-paid'}>{p.saldo_pendiente > 0 ? 'Pendiente' : 'Pagada'}</span></td>
 
 
           </tr>)}</tbody>

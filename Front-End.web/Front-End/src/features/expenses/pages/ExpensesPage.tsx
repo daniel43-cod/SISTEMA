@@ -13,6 +13,7 @@ import { checkExpenseCash, createExpense, listExpenses } from '../api/expensesAp
 import { buildExpense } from '../utils/expenseValidation'
 import './ExpensesPage.css'
 import { Button } from '../../../shared/ui/Button'
+import { titleCase } from '../../../shared/text/titleCase'
 
 export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } = {}) {
   const { session, logout } = useAuth()
@@ -260,8 +261,8 @@ export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } =
         <tbody>{history.items.map(item => <tr key={item.idGasto}>
           <td data-label="Descripción">{item.descripcion}</td>
           <td data-label="Monto">{new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(item.monto)}</td>
-          <td data-label="Observación">{item.observacion || '—'}</td><td data-label="Encargado">{item.encargado}</td>
-          <td data-label="Fecha y hora"><time dateTime={item.fecha}>{new Date(item.fecha).toLocaleString('es-GT')}</time></td>
+          <td data-label="Observación" className="expense-muted">{item.observacion || '—'}</td><td data-label="Encargado" className="expense-muted">{titleCase(item.encargado)}</td>
+          <td data-label="Fecha y hora" className="expense-time"><time dateTime={item.fecha}>{new Date(item.fecha).toLocaleString('es-GT')}</time></td>
         </tr>)}</tbody>
       </table></div>}
     {!historyLoading && !historyError && history && history.total > 25 && <nav className="expense-pagination" aria-label="Páginas de gastos">

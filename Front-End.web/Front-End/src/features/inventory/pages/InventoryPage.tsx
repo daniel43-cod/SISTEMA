@@ -215,10 +215,7 @@ export function InventoryPage() {
             <th scope="col" className="inventory-number">Existencia</th><th scope="col" className="inventory-number">Costo unitario</th><th scope="col" className="inventory-number">Costo total</th></tr></thead>
           <tbody>{data.items.map(item => <tr key={item.idProducto}>
             <td data-label="Código" className="inventory-barcode">{item.codigoBarra || 'Sin código'}</td><td data-label="Producto"><strong>{item.nombre}</strong>{!isMobile && item.categoria && <small className="inventory-product-category">{item.categoria}</small>}</td><td data-label="Marca">{item.marca}</td>
-            <td data-label="Existencia" className="inventory-number">{item.stock.toLocaleString('es-GT')}
-              {!isMobile && (item.stock === 0 ? <small className="inventory-stock-badge is-empty">Agotado</small>
-                : item.stockMinimo != null && item.stock < item.stockMinimo ? <small className="inventory-stock-badge">Stock bajo · mín. {item.stockMinimo}</small> : null)}
-            </td>
+            <td data-label="Existencia" className="inventory-number">{item.stock.toLocaleString('es-GT')}</td>
             <td data-label="Costo unitario" className="inventory-number">{item.precioPromedioCompra === null ? '—' : (isMobile ? money : desktopUnitMoney).format(item.precioPromedioCompra)}</td>
             <td data-label="Costo total" className="inventory-number">{item.valorInventario === null ? '—' : totalMoney.format(item.valorInventario)}
               {!isMobile && item.valorInventario !== null && data.valorInventarioTotal > 0 &&

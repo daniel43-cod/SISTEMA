@@ -9,7 +9,7 @@
 .orders-empty-state small { color: var(--text-muted, var(--color-text-muted)); }
 
 
-.staff-shell-orders .staff-content { width: 100%; max-width: none; margin: 0; padding: 0 10px 16px; box-sizing: border-box; }
+.staff-shell-orders .staff-content { width: 100%; max-width: none; margin: 0; padding: 0 var(--page-gutter) 16px; box-sizing: border-box; }
 .staff-shell-orders .staff-header { min-height: 60px; padding-block: 8px; }
 .staff-shell-orders .staff-content > .sales-page > .sales-card { padding: var(--card-padding); }
 

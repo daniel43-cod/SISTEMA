@@ -2,6 +2,7 @@ import { cashAgeHours, cashDate } from '../utils/cashMovementView'
 import { useEffect, useState } from 'react'
 import type { CashSession, CashSummary } from '../api/cashApi'
 import { Button } from '../../../shared/ui/Button'
+import { movementDescription } from '../utils/movementDescription'
 
 const money = (value: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(value)
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -56,7 +57,7 @@ export function MobileCashOverview({ current, summary, error, saving, onClose, o
           const entry = incoming(movement.naturaleza)
           return <li key={movement.id_movimiento_caja} className="cash-mobile-movement">
             <span className={entry ? 'cash-mobile-arrow is-in' : 'cash-mobile-arrow is-out'} aria-label={entry ? 'Entrada' : 'Salida'}>{entry ? '↗' : '↙'}</span>
-            <div><strong>{movement.tipo_movimiento}</strong><small>{[movement.descripcion, movement.usuario, time.format(new Date(movement.fecha_movimiento))].filter(Boolean).join(' · ')}</small></div>
+            <div><strong>{movement.tipo_movimiento}</strong><small>{[movementDescription(movement.descripcion), movement.usuario, time.format(new Date(movement.fecha_movimiento))].filter(Boolean).join(' · ')}</small></div>
             <strong className={entry ? 'cash-incoming' : 'cash-outgoing'}>{entry ? '+' : '−'}{money(movement.monto)}</strong>
           </li>
         })}</ul>

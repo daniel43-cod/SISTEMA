@@ -248,3 +248,11 @@
 /* Espacio superior del módulo Cuentas. */
 .staff-shell-accounts .staff-header { min-height: 44px; padding-block: 0; }
 .staff-shell-accounts .staff-content { box-sizing: border-box; width: 100%; margin: 0 auto; padding-top: 0; }
+
+/* PC: los paneles principales son planos (sin borde, fondo ni relleno propio): el fondo ya es blanco
+   y el margen lo da la página (--page-gutter). Las líneas internas (tablas, tarjetas, campos) se mantienen. */
+@media (min-width: 801px) {
+  .staff-shell .staff-content :is(.accounts-panel, .clients-panel, .cash-panel, .expense-panel, .inventory-page, .reports-panel, .users-panel, .sales-card, .product-card, .product-list-card, .brand-card, .category-card, .presentation-card, .purchase-history-panel, .sale-catalog-page) {
+    border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0;
+  }
+}

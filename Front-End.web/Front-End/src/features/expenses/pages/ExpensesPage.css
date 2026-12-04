@@ -73,7 +73,7 @@
   .staff-shell-expenses { height: 100dvh; min-height: 0; overflow: hidden; }
   .staff-shell-expenses .staff-workspace { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .staff-shell-expenses .staff-workspace > .staff-header { flex-shrink: 0; }
-  .staff-shell-expenses .staff-content { display: flex; flex: 1; flex-direction: column; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; overflow: hidden; padding: 12px 24px; }
+  .staff-shell-expenses .staff-content { display: flex; flex: 1; flex-direction: column; min-height: 0; width: 100%; box-sizing: border-box; margin: 0; overflow: hidden; padding: 12px var(--page-gutter); }
   .expense-panel { display: flex; flex: 1; flex-direction: column; min-height: 0; box-sizing: border-box; margin-bottom: 0; padding: 0; border-radius: 0; gap: var(--space-4); overflow: hidden; }
   .expense-panel > * { flex-shrink: 0; }
   .expense-panel > .expense-open:empty { display: none; }
@@ -117,7 +117,7 @@
   .staff-shell.staff-shell-expenses { height: 100dvh; min-height: 0; overflow: hidden; }
   .staff-shell-expenses .staff-workspace { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
   .staff-shell.staff-shell-expenses .staff-header { display: none; }
-  .staff-shell.staff-shell-expenses .staff-content { display: flex; flex: 1; min-height: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: clamp(28px, 5vh, 56px) clamp(24px, 3.6vw, 58px) 16px; overflow: hidden; }
+  .staff-shell.staff-shell-expenses .staff-content { display: flex; flex: 1; min-height: 0; width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: var(--page-gutter) var(--page-gutter) 16px; overflow: hidden; }
   .staff-shell-expenses .expense-panel { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; max-width: none; box-sizing: border-box; margin: 0; padding: var(--card-padding); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: white; gap: var(--space-6); overflow: hidden; }
   .expense-panel > :not(.expense-table-scroll) { flex-shrink: 0; }
   .expense-panel > .expense-open:empty { display: none; }
@@ -141,8 +141,11 @@
   .expense-desktop-filters select { min-height: 48px; padding: 10px 14px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); background: white; color: var(--color-text); font: inherit; }
   .expense-desktop-filters > .refresh-button { min-height: 48px; }
   .expense-table-scroll { flex: 1; min-height: 0; overflow: auto; }
-  .expense-table th { position: sticky; top: 0; padding: 16px 18px; background: var(--color-primary-soft); color: var(--color-primary); z-index: 1; }
-  .expense-table td { padding: 16px 18px; border-bottom-color: var(--color-border); }
+  /* Mismo estilo que Ventas, Caja e Inventario: filas compactas y datos secundarios en gris. */
+  .expense-table th { position: sticky; top: 0; padding: 12px; background: var(--color-primary-soft); color: var(--color-primary); z-index: 1; font-size: var(--font-xs); font-weight: 650; white-space: nowrap; }
+  .expense-table td { padding: 8px 12px; border-bottom-color: var(--color-border); line-height: 1.4; vertical-align: middle; }
+  .expense-table td.expense-muted { color: var(--color-text-secondary); }
+  .expense-table td.expense-time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .expense-table td:first-child { font-weight: 650; }
   .expense-table th:nth-child(2), .expense-table td:nth-child(2) { text-align: right; }
   .expense-table td:nth-child(2) { color: var(--color-danger); font-weight: 650; }

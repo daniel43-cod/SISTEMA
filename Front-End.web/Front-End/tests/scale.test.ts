@@ -30,6 +30,16 @@ test('Escala: esquinas de controles (8) y tarjetas (12) con variables', () => {
   assert.deepEqual(offScale(/\b(border-radius):\s*(\d+(?:\.\d+)?)(px)(?=\s*[;}!])/g, n => n <= 5 || n >= 20), [])
 })
 
+test('Escala: ninguna pantalla cambia el margen lateral de la página', () => {
+  // Las pantallas pueden ajustar arriba/abajo (padding-top, padding-bottom), pero los lados son siempre --page-gutter.
+  const layout = ['app/layouts/StaffLayout.css', readFileSync(join(src, 'app/layouts/StaffLayout.css'), 'utf8')] as const
+  const found = [...css, layout].flatMap(([name, text]) => [...text.matchAll(/([^{}]*\.staff-content(?::has\([^)]*\))?\s*)\{([^}]*)\}/g)]
+    .flatMap(m => [...m[2].matchAll(/(?:^|;)\s*padding\s*:\s*([^;]+)/g)].map(p => p[1].trim().split(/\s+(?![^(]*\))/))
+      .filter(parts => { const sides = parts.length === 1 ? parts[0] : parts[1]; return sides !== 'var(--page-gutter)' })
+      .map(parts => `${name}: padding ${parts.join(' ')}`)))
+  assert.deepEqual(found, [])
+})
+
 test('Escala: margen de página y relleno de paneles definidos una sola vez', () => {
   const global = readFileSync(join(src, 'styles/global.css'), 'utf8')
   assert.match(global, /--page-gutter: 16px; --card-padding: 16px;/)

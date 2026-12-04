@@ -192,7 +192,7 @@
   .cash-mobile-header .refresh-button { margin-left: auto; }
   .cash-mobile-state { padding: 7px 10px; border-radius: 24px; font-size: var(--font-xs); color: var(--color-text-muted); background: var(--color-bg-subtle); white-space: nowrap; }
   .cash-mobile-state.is-open { color: var(--color-success); background: var(--color-success-soft); font-weight: 650; }
-  .staff-shell-cash .staff-content { flex: 1; min-height: 0; display: flex; padding: 0; margin: 0; overflow: hidden; }
+  .staff-shell-cash .staff-content { flex: 1; min-height: 0; display: flex; padding: 0 var(--page-gutter); margin: 0; overflow: hidden; }
   .staff-shell-cash .cash-panel { flex: 1; min-height: 0; overflow-y: auto; background: var(--color-bg); padding: 0; }
   .cash-panel > .cash-session-header, .cash-panel > .cash-movements { display: none; }
   .cash-mobile-view { display: block; padding-bottom: calc(90px + env(safe-area-inset-bottom)); }
@@ -267,14 +267,20 @@
   .cash-desktop-movement-toolbar select { min-height: 46px; max-width: 220px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); padding: 10px; font: inherit; color: var(--color-text); background: white; }
   .cash-desktop-table-scroll { flex: 1; min-height: 0; overflow: auto; }
   .cash-desktop-table { border-collapse: collapse; width: 100%; text-align: left; }
-  .cash-desktop-table th { position: sticky; top: 0; z-index: 1; padding: 16px 18px; background: var(--color-primary-soft); color: var(--color-primary); }
-  .cash-desktop-table td { padding: 14px 18px; border-bottom: 1px solid var(--color-border); font-size: var(--font-sm); }
+  .cash-desktop-table th { position: sticky; top: 0; z-index: 1; padding: 12px; background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--font-xs); font-weight: 650; white-space: nowrap; }
+  /* Mismo estilo que la tabla de Ventas: filas compactas y datos secundarios en gris. */
+  .cash-desktop-table td { padding: 8px 12px; border-bottom: 1px solid var(--color-border); font-size: var(--font-sm); line-height: 1.4; vertical-align: middle; }
+  .cash-desktop-table td.cash-desktop-user { color: var(--color-text-secondary); }
+  .cash-desktop-table td.cash-desktop-time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cash-desktop-table td:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .cash-desktop-table th:last-child, .cash-desktop-table td:last-child { text-align: right; }
-  .cash-desktop-table .cash-desktop-day th { position: static; background: var(--color-bg); padding-block: 10px; color: var(--color-text-muted); font-size: var(--font-xs); }
-  .cash-desktop-day td { background: var(--color-bg); font-size: var(--font-xs); padding-block: 10px; }
-  .cash-desktop-movement-label { display: flex; align-items: center; gap: var(--space-4); }
-  .cash-desktop-movement-label small { display: block; margin-top: var(--space-2); color: var(--color-text-muted); font-size: var(--font-xs); overflow-wrap: anywhere; }
-  .cash-desktop-arrow { display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; }
+  .cash-desktop-table .cash-desktop-day th { position: static; background: var(--color-bg); padding-block: 8px; color: var(--color-text-muted); font-size: var(--font-xs); }
+  .cash-desktop-day td { background: var(--color-bg); font-size: var(--font-xs); padding-block: 8px; }
+  /* Una sola línea, igual de alta que las filas de Ventas. */
+  .cash-desktop-movement-label { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+  .cash-desktop-movement-label small { display: inline; color: var(--color-text-muted); font-size: var(--font-xs); overflow-wrap: anywhere; }
+  .cash-desktop-movement-label small::before { content: ' · '; }
+  .cash-desktop-arrow { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; font-size: var(--font-sm); line-height: 1; }
   .cash-desktop-arrow.is-in { background: var(--color-success-soft); color: var(--color-success); }
   .cash-desktop-arrow.is-out { background: var(--color-danger-soft); color: var(--color-danger); }
   .cash-desktop-limit { color: var(--color-text-muted); font-size: var(--font-xs); }
@@ -297,7 +303,7 @@
     max-width: none;
     box-sizing: border-box;
     margin: 0;
-    padding: clamp(28px, 5vh, 56px) clamp(24px, 3.6vw, 58px) 16px;
+    padding: var(--page-gutter) var(--page-gutter) 16px;
     overflow: hidden;
   }
   .staff-shell.staff-shell-cash .cash-panel {
@@ -338,4 +344,32 @@
   .cash-mobile-movement > div > strong { font-size: var(--font-sm); color: var(--color-primary); }
   .cash-mobile-movement small { font-size: var(--font-xs); color: var(--color-text-muted); }
   .cash-mobile-movement > strong { flex: 0 1 auto; min-width: 0; max-width: 40%; text-align: right; overflow-wrap: anywhere; font-size: var(--font-sm); }
+}
+
+/* Caja cerrada: aviso, tarjeta para abrir caja y resumen del último cierre. */
+.cash-notice { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-success-border); border-radius: var(--radius-card); background: var(--color-success-soft); color: var(--color-success); font-weight: 600; }
+.cash-closed-layout { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 1000px) { .cash-closed-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.cash-card { display: grid; gap: var(--space-4); min-width: 0; padding: var(--card-padding); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.cash-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-3); }
+.cash-card-header h2 { margin: 0; font-size: var(--font-lg); }
+.cash-card-meta { color: var(--color-text-muted); font-size: var(--font-sm); }
+.cash-state-badge { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-xs); font-weight: 600; }
+.cash-open-form { display: grid; gap: var(--space-4); max-width: none; }
+.cash-open-form .cash-hint { margin: 0; }
+.cash-open-form fieldset { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: 0; border: 0; min-width: 0; }
+.cash-open-form fieldset > .field:last-of-type { grid-column: 1 / -1; }
+.cash-open-form fieldset > .btn { grid-column: 1 / -1; justify-self: end; width: auto; max-width: none; min-width: 160px; }
+.cash-result-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.cash-result-tiles > div { display: grid; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-card); background: var(--color-bg-subtle); }
+.cash-result-tiles dt { color: var(--color-text-secondary); font-size: var(--font-xs); font-weight: 600; }
+.cash-result-tiles dd { margin: 0; font-size: var(--font-lg); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cash-result-tiles > .is-even { background: var(--color-success-soft); color: var(--color-success); }
+.cash-result-tiles > .is-over { background: var(--color-warning-soft); color: var(--color-warning); }
+.cash-result-tiles > .is-short { background: var(--color-danger-soft); color: var(--color-danger); }
+.cash-result-tiles > :is(.is-even, .is-over, .is-short) dt { color: inherit; }
+@media (max-width: 600px) {
+  .cash-open-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .cash-open-form fieldset > .btn { justify-self: stretch; }
+  .cash-result-tiles { grid-template-columns: minmax(0, 1fr); }
 }

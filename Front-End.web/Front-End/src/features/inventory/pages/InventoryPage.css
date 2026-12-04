@@ -144,11 +144,12 @@
   .inventory-results-heading { display: none; }
   .inventory-table-scroll { order: 4; }
   .inventory-pagination { order: 5; }
-  .inventory-page th { padding-block: 18px; background: var(--color-primary-soft); }
-  .inventory-page td { padding-block: 6px; border-bottom-color: var(--color-border); }
-  .inventory-product-category { display: block; color: var(--color-text-muted); margin-top: var(--space-2); font-size: var(--font-xs); }
-  .inventory-stock-badge { display: block; width: fit-content; margin: 6px 0 0 auto; padding: 3px 10px; border-radius: 20px; background: var(--color-warning-soft); color: var(--color-warning); font-size: var(--font-xs); white-space: nowrap; }
-  .inventory-stock-badge.is-empty { background: var(--color-danger-soft); color: var(--color-danger); }
+  /* Mismo estilo que Ventas y Caja: filas de una línea y datos secundarios en gris. */
+  .inventory-page th { padding: 12px; background: var(--color-primary-soft); font-size: var(--font-xs); font-weight: 650; }
+  .inventory-page td { padding: 8px 12px; border-bottom-color: var(--color-border); line-height: 1.4; vertical-align: middle; }
+  .inventory-page td.inventory-barcode, .inventory-page td:nth-child(3) { color: var(--color-text-muted); }
+  .inventory-product-category { display: inline; color: var(--color-text-muted); font-size: var(--font-xs); }
+  .inventory-product-category::before { content: ' · '; }
   .inventory-value-bar { width: 138px; max-width: 100%; height: 6px; margin: 8px 0 0 auto; border-radius: var(--radius-control); background: var(--color-border); overflow: hidden; }
   .inventory-value-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary-border); }
 }
@@ -159,7 +160,7 @@
 .inventory-metric-amount { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
 .inventory-metric-amount .inventory-total-toggle { flex-shrink: 0; }
 @media (min-width: 801px) {
-  .staff-shell.staff-shell-inventory .staff-content { margin: 0; padding: clamp(28px, 5vh, 56px) clamp(24px, 3.6vw, 58px) 16px; }
+  .staff-shell.staff-shell-inventory .staff-content { margin: 0; padding: var(--page-gutter) var(--page-gutter) 16px; }
   .staff-shell-inventory .inventory-page { padding: var(--card-padding); }
 }
 @media (min-width: 801px) {

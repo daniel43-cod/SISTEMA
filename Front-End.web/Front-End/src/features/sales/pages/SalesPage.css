@@ -117,7 +117,7 @@
   .sales-page .sales-customer-collapsed { display: none; }
   .sales-page .sales-view-customer { display: inline-flex; align-items: center; justify-content: center; justify-self: start; }
   .staff-shell-sales { grid-template-rows: minmax(0, 1fr); }
-  .staff-shell-sales .staff-content { padding: 0 10px 10px; margin: 0; max-width: none; }
+  .staff-shell-sales .staff-content { padding: 0 var(--page-gutter) 10px; margin: 0; max-width: none; }
   .staff-shell-sales .sales-card { padding: 8px 12px 12px; }
   .staff-shell-sales .sales-fields { gap: var(--space-3); }
   .sales-customer-header { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding-bottom: 12px; }

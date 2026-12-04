@@ -57,3 +57,14 @@
   .accounts-panel .accounts-mobile-more { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; }
   .accounts-mobile-date { color: var(--color-text-muted); font-size: var(--font-xs); overflow-wrap: anywhere; }
 }
+/* PC: mismo estilo que Ventas, Caja, Inventario, Gastos y Compras. Columnas: #, nombre, fecha, total, abonado, saldo, detalle. */
+@media (min-width: 801px) {
+  .accounts-panel th { padding: 12px; font-size: var(--font-xs); font-weight: 650; white-space: nowrap; }
+  .accounts-panel td { padding: 8px 12px; line-height: 1.4; vertical-align: middle; }
+  .accounts-panel td:first-child, .accounts-panel td:nth-child(3) { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .accounts-panel :is(th, td):is(:nth-child(4), :nth-child(5), :nth-child(6)) { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .accounts-panel td:nth-child(4) { font-weight: 650; color: var(--color-text); }
+  .accounts-panel td:nth-child(5) { color: var(--color-text-secondary); }
+  .accounts-panel :is(th, td):last-child { width: 56px; text-align: center; }
+  .accounts-panel .accounts-detail-button { width: 32px; min-width: 32px; min-height: 32px; }
+}

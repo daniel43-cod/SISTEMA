@@ -34,6 +34,12 @@ services:
       Jwt__Key: ${JWT_KEY:?Configura JWT_KEY de al menos 32 bytes}
       # Solo se confía en X-Forwarded-For cuando llega desde esta red (nginx).
       Proxy__RedConfiable: 172.30.0.0/24
+      # WhatsApp Cloud API (Meta). Opcionales: sin token, el envío de comprobantes muestra un aviso.
+      WhatsApp__AccessToken: ${WHATSAPP_ACCESS_TOKEN:-}
+      WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WhatsApp__BusinessAccountId: ${WHATSAPP_BUSINESS_ACCOUNT_ID:-}
+      WhatsApp__AppSecret: ${WHATSAPP_APP_SECRET:-}
+      WhatsApp__VerifyToken: ${WHATSAPP_VERIFY_TOKEN:-}
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:

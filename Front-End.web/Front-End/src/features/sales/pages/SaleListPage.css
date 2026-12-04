@@ -325,7 +325,8 @@
 /* Columnas del historial de PC: nombres flexibles, importes y acciones acotados. */
 @media (min-width: 801px) {
   .sale-list-view .sale-list-body table.sale-history-table { table-layout: fixed; width: 100%; min-width: 800px; }
-  .sale-history-table .sale-history-seller-col { width: 24%; }
+  .sale-history-table .sale-history-time-col { width: 96px; }
+  .sale-history-table .sale-history-seller-col { width: 20%; }
   .sale-history-table .sale-history-amount-col { width: 128px; }
   .sale-history-table .sale-history-status-col { width: 112px; }
   .sale-history-table .sale-history-actions-col { width: 112px; }
@@ -336,7 +337,19 @@
   .sale-history-table .sale-history-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .sale-history-table th.sale-list-money,
   .sale-history-table td.sale-list-money { text-align: right; font-variant-numeric: tabular-nums; }
-  .sale-history-table td:nth-child(3) { font-weight: 650; color: var(--color-text); }
+  /* Tabla de ventas en PC: filas de una línea, datos secundarios en gris y acciones siempre visibles, sin recuadro. */
+  .sale-history-table td.sale-history-total { font-weight: 650; color: var(--color-text); }
+  .sale-history-table td.sale-history-time { color: var(--color-text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sale-history-table td.sale-history-seller { color: var(--color-text-secondary); }
+  .sale-history-table .sale-history-client-cell { display: table-cell; }
+  .sale-history-table .sale-history-client-cell .sale-history-client-text { display: inline; margin: 0 var(--space-2) 0 0; color: var(--color-text); font-weight: 600; }
+  .sale-history-table .sale-history-due { color: var(--color-warning); font-weight: 650; }
+  .sale-history-table .sale-history-zero { color: var(--color-text-muted); }
+  .sale-list-view .sale-list-body .sale-history-table td { padding-block: 8px; }
+  /* Íconos compactos (32 px) con mouse; en pantallas táctiles vuelven a 40 px. */
+  .sale-list-page .sale-history-table .sale-receipt-direct-actions button:where(:not(.btn)) { min-width: 32px; min-height: 32px; padding: 0; border-color: transparent; background: transparent; }
+  .sale-list-page .sale-history-table .sale-receipt-direct-actions button svg { width: 18px; height: 18px; }
+  .sale-list-page .sale-history-table .sale-receipt-direct-actions button:where(:not(.btn)):hover:not(:disabled) { background: var(--color-bg-subtle); }
   .sale-history-table th:last-child,
   .sale-history-table td:last-child { text-align: center; padding-inline: 8px; }
   .sale-history-table .sale-list-status { font-size: var(--font-xs); padding: 4px 8px; }
@@ -528,4 +541,15 @@
 }
 @media (max-width: 520px) {
   .sale-view-dialog > .sale-payment { max-height: calc(100dvh - 24px); }
+}
+
+/* Marca FEL compacta junto al cliente (tabla de PC). */
+.sale-fel-mark { display: inline-block; padding: 1px 6px; border-radius: var(--radius-control); font-size: var(--font-xs); font-weight: 600; vertical-align: 1px; white-space: nowrap; }
+.sale-fel-mark.is-certified { color: var(--color-success); background: var(--color-success-soft); }
+.sale-fel-mark.is-rejected { color: var(--color-danger); background: var(--color-danger-soft); }
+.sale-fel-mark.is-processing, .sale-fel-mark.is-unknown { color: var(--color-primary); background: var(--color-primary-soft); }
+.sale-fel-mark.is-pending { color: var(--color-warning); background: var(--color-warning-soft); }
+/* En pantallas táctiles no hay "pasar el mouse": las acciones se ven siempre. */
+@media (hover: none) {
+  .sale-list-page .sale-history-table .sale-receipt-direct-actions button:where(:not(.btn)) { min-width: 40px; min-height: 40px; }
 }

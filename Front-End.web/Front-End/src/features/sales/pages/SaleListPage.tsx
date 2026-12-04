@@ -18,11 +18,22 @@ import type { SaleHistory } from '../api/salesApi'
 import './SalesPage.css'
 import './SaleListPage.css'
 import { Button } from '../../../shared/ui/Button'
+import { titleCase } from '../../../shared/text/titleCase'
 
 function SaleFelBadge({ status, loading }: { status?: FelListStatus; loading: boolean }) {
   const view = felStatusView(status, loading)
   return <span className={'sale-fel-status is-' + view.tone} title={'Facturación FEL: ' + view.label}>{view.label}</span>
 }
+
+// Tabla de PC: la certificación solo se marca cuando aporta algo (certificada, rechazada, en proceso…).
+function SaleFelMark({ status, loading }: { status?: FelListStatus; loading: boolean }) {
+  const view = felStatusView(status, loading)
+  if (view.tone === 'not-certified' || (view.tone === 'unknown' && !loading)) return null
+  const label = view.tone === 'certified' ? (status?.ambiente === 'PRUEBAS' ? 'FEL prueba' : 'FEL') : view.label
+  return <span className={'sale-fel-mark is-' + view.tone} title={'Facturación FEL: ' + view.label}>{view.tone === 'certified' && <span aria-hidden="true">✓ </span>}{label}</span>
+}
+const timeFormat = new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: true })
+const saleTime = (value: string) => Number.isNaN(Date.parse(value)) ? '—' : timeFormat.format(new Date(value))
 
 function SaleReceiptActions({saleId,disabled,onPrint,onShare}:{saleId:number;disabled:boolean;onPrint:(id:number)=>void;onShare:(id:number)=>void}) {
   return <div className="sale-receipt-direct-actions" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
@@ -320,20 +331,21 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
             <div className="sales-table-scroll" role="region" aria-label="Listado de ventas" tabIndex={0}>
               <table className="sale-history-table"><caption className="sr-only">{isAdmin && range ? 'Ventas de la fecha seleccionada, de todas las sesiones de caja' : 'Ventas registradas en la sesión de caja abierta'}</caption>
                 <colgroup>
-                  <col className="sale-history-client-col" /><col className="sale-history-seller-col" />
+                  <col className="sale-history-time-col" /><col className="sale-history-client-col" /><col className="sale-history-seller-col" />
                   <col className="sale-history-amount-col" /><col className="sale-history-amount-col" />
                   <col className="sale-history-status-col" /><col className="sale-history-actions-col" />
                 </colgroup>
-                <thead><tr><th scope="col">Cliente</th><th scope="col">Responsable</th><th scope="col" className="sale-list-money">Total</th><th scope="col" className="sale-list-money">Saldo</th><th scope="col">Estado</th><th scope="col"><span className="sr-only">Opciones</span></th></tr></thead>
+                <thead><tr><th scope="col">Hora</th><th scope="col">Cliente</th><th scope="col">Responsable</th><th scope="col" className="sale-list-money">Total</th><th scope="col" className="sale-list-money">Saldo</th><th scope="col">Estado</th><th scope="col"><span className="sr-only">Opciones</span></th></tr></thead>
                 <tbody>{rows.map(sale => <tr key={sale.id_ventas} className={selected?.id_ventas === sale.id_ventas ? 'sale-list-row is-selected' : 'sale-list-row'}
                   tabIndex={saving ? -1 : 0} aria-label={'Ver detalle de la venta de ' + sale.cliente} aria-expanded={selected?.id_ventas === sale.id_ventas}
                   onKeyDown={event => { if (!saving && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelected(sale); setSuccess('') } }}
                   onClick={() => { if (!saving) { setSelected(sale); setSuccess('') } }}>
-                  <td className="sale-history-name sale-history-client-cell" title={sale.cliente}><span className="sale-history-client-text">{sale.cliente}</span><SaleFelBadge status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} /></td><td className="sale-history-name" title={sale.usuario}>{sale.usuario}</td><td className="sale-list-money">{money.format(sale.total)}</td>
+                  <td className="sale-history-time">{saleTime(sale.fecha_venta)}</td>
+                  <td className="sale-history-name sale-history-client-cell" title={sale.cliente}><span className="sale-history-client-text">{sale.cliente}</span><SaleFelMark status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} /></td><td className="sale-history-name sale-history-seller" title={sale.usuario}>{titleCase(sale.usuario)}</td><td className="sale-list-money sale-history-total">{money.format(sale.total)}</td>
 
-                  <td className="sale-list-money">{money.format(sale.saldo_pendiente)}</td>
+                  <td className="sale-list-money">{sale.saldo_pendiente > 0 ? <span className="sale-history-due">{money.format(sale.saldo_pendiente)}</span> : <span className="sale-history-zero" aria-label="Sin saldo">—</span>}</td>
                   <td><span className={sale.saldo_pendiente === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo_pendiente === 0 ? 'Pagada' : sale.estado}</span></td>
-                  <td><SaleReceiptActions saleId={sale.id_ventas} disabled={saving} onPrint={setPrintSaleId} onShare={setShareSaleId} /></td>
+                  <td className="sale-history-actions"><SaleReceiptActions saleId={sale.id_ventas} disabled={saving} onPrint={setPrintSaleId} onShare={setShareSaleId} /></td>
                 </tr>)}</tbody>
               </table>
             </div>
