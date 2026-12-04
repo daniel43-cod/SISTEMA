@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import { useState } from 'react'
 import type { CategoryResponse } from '../types/category'
+import { Button } from '../../../shared/ui/Button'
 
 function CategoryImage({ url }: { url?: string | null }) {
   const [failed, setFailed] = useState(false)
@@ -33,7 +34,7 @@ export function CategoryList({ createAction, items, loading, error, reload, onEd
         <RowDetails compact name={item.nombre} type="categoría" image={item.urlImagen ?? null} disabled={editing || loading || pending}
           fields={[{ label: 'Estado', value: item.estado ? 'Activo' : 'Inactivo' }]}
           onEdit={onEdit ? () => onEdit(item) : undefined} editDisabled={!item.estado}
-          actions={onStateChange && <button type="button" className={item.estado ? 'catalog-detail-deactivate' : 'catalog-detail-activate'} disabled={editing || loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar categoría' : 'Activar categoría'}</button>} />
+          actions={onStateChange && <Button variant={item.estado ? 'danger' : 'primary'} className={item.estado ? 'catalog-detail-deactivate' : 'catalog-detail-activate'} disabled={editing || loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar categoría' : 'Activar categoría'}</Button>} />
       </li>)}
     </ul>
     <div className="category-table-scroll"><table className="category-table"><thead><tr><th scope="col">Categorías</th><th scope="col">Editar</th><th scope="col">Estado</th></tr></thead><tbody>
@@ -42,10 +43,10 @@ export function CategoryList({ createAction, items, loading, error, reload, onEd
         <CategoryImage key={item.urlImagen ?? ''} url={item.urlImagen} />
         <strong>{item.nombre}</strong></div></td>
         <td className="category-table-action">
-        {onEdit && <button type="button" className="category-list-action" disabled={!item.estado || editing || loading || pending}
-          aria-label={'Editar ' + item.nombre} onClick={() => onEdit(item)}>Editar</button>}</td><td className="category-table-action">
+        {onEdit && <Button variant="secondary" size="sm" className="category-list-action" disabled={!item.estado || editing || loading || pending}
+          aria-label={'Editar ' + item.nombre} onClick={() => onEdit(item)}>Editar</Button>}</td><td className="category-table-action">
         {onStateChange && <button type="button"
-          className={`category-state-button ${item.estado ? 'category-state-active' : 'category-state-inactive'}`}
+          className={`category-state-button ${item.estado ? 'category-state-active' : 'category-state-inactive'} status-toggle`}
           disabled={editing || loading || pending} aria-pressed={item.estado}
           title={item.estado ? 'Desactivar categoría' : 'Activar categoría'}
           aria-label={`${item.estado ? 'Activo' : 'Inactivo'}: ${item.nombre}. ${item.estado ? 'Desactivar' : 'Activar'} categoría`}

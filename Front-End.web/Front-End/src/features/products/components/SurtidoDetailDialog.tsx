@@ -6,6 +6,7 @@ import type { SurtidoDetail } from '../api/surtidosApi'
 import { ApiError } from '../../../shared/api/ApiError'
 import { ProductDetailImage } from './ProductDetailImage'
 import { SurtidoForm } from './SurtidoForm'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function SurtidoDetailDialog({ id, token, onClose, startEditing = false, onUpdated }: {
@@ -43,9 +44,9 @@ export function SurtidoDetailDialog({ id, token, onClose, startEditing = false, 
     <div className="product-detail-header"><h2 id="surtido-detail-title">{editing ? 'Editar surtido' : 'Detalles del surtido'}</h2>
       <div className="product-detail-header-actions">{data && !editing && <button type="button" className="Product-update-button" onClick={() => setEditing(true)}>Editar</button>}
       {data && editing && <span className="surtido-mobile-save-target" ref={setMobileSaveTarget} />}
-      <button type="button" className="product-detail-close" aria-label="Cerrar detalles" disabled={pending} onClick={onClose}>×</button></div></div>
+      <button type="button" className="product-detail-close icon-btn" aria-label="Cerrar detalles" disabled={pending} onClick={onClose}>×</button></div></div>
     {!data && !error && <p role="status">Cargando detalles…</p>}
-    {error && <><p role="alert" className="product-error">{error}</p><button type="button" onClick={() => { setError(''); setRevision(v => v + 1) }}>Reintentar</button></>}
+    {error && <><p role="alert" className="product-error">{error}</p><Button variant="secondary" onClick={() => { setError(''); setRevision(v => v + 1) }}>Reintentar</Button></>}
     {data && editing && <SurtidoForm initial={data} mobileSaveTarget={mobileSaveTarget} onPending={setPending} onCancel={() => setEditing(false)} onSaved={() => {
       setEditing(false); setData(null); setRevision(v => v + 1); onUpdated?.()
     }} />}

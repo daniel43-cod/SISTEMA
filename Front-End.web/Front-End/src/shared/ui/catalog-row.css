@@ -1,29 +1,28 @@
 ﻿.catalog-clickable-row { position: relative; isolation: isolate; }
-.catalog-row-open { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer; }
+.catalog-row-open { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; cursor: pointer; }
 .catalog-row-open:hover:not(:disabled) { background: #0f172a05; }
 .catalog-row-open:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .catalog-row-open:disabled { cursor: default; }
 .catalog-clickable-row > .product-list-actions, .catalog-clickable-row > .brand-row-actions,
 .catalog-clickable-row > .category-row-actions, .catalog-clickable-row > .presentation-row-actions { position: relative; z-index: 2; }
-.catalog-row-dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 24px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface, white); color: inherit; overflow: auto; box-sizing: border-box; }
+.catalog-row-dialog { width: min(480px, calc(100% - 32px)); max-height: calc(100dvh - 48px); padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface, white); color: inherit; overflow: auto; box-sizing: border-box; }
 .catalog-row-dialog::backdrop { background: #0f172a80; }
-.catalog-row-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.catalog-row-dialog-heading h2 { margin: 0; font-size: 1.2rem; }
-.catalog-row-dialog button { min-height: 44px; padding: 8px 12px; cursor: pointer; }
+.catalog-row-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.catalog-row-dialog-heading h2 { margin: 0; font-size: var(--font-lg); }
+.catalog-row-dialog button:where(:not(.btn)) { min-height: 44px; padding: 8px 12px; cursor: pointer; }
 .catalog-row-dialog-image { display: block; width: 100%; height: 200px; object-fit: contain; }
-.catalog-row-dialog dl > div { display: grid; gap: 4px; margin: 16px 0; }
+.catalog-row-dialog dl > div { display: grid; gap: var(--space-1); margin: 16px 0; }
 .catalog-row-dialog dt { font-weight: 600; }
 .catalog-row-dialog dd { margin: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 800px) {
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin: 6px 8px 0 0; padding: 10px 16px; border: 1px solid var(--color-border-strong); border-radius: 12px; font: inherit; font-size: .85rem; font-weight: 600; transition: background-color .15s; }
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-detail-edit { background: var(--color-primary); border-color: var(--color-primary); color: white; }
+  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) > button:where(:not(.btn)) { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; margin: 6px 8px 0 0; padding: 10px 16px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); font: inherit; font-size: var(--font-sm); font-weight: 600; transition: background-color .15s; }
+  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) > button.btn { margin: 6px 8px 0 0; }
   .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-detail-deactivate { background: var(--color-danger-soft); border-color: var(--color-danger-border); color: var(--color-danger); }
   .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-detail-activate { background: var(--color-success-soft); border-color: var(--color-success-border); color: var(--color-success); }
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-detail-close { background: var(--color-bg-subtle); border-color: var(--color-border); color: var(--color-text-secondary); }
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-row-dialog-heading button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: 1.5rem; }
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) button:disabled { opacity: .5; cursor: default; }
+  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) .catalog-row-dialog-heading button:where(:not(.btn)) { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-xl); }
+  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) button:where(:not(.btn)):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .catalog-row-dialog:is([data-detail-type="categoría"], [data-detail-type="presentación"]) button:where(:not(.btn)):disabled { opacity: .5; cursor: default; }
 }
 @media (max-width: 800px) {
   .catalog-row-dialog:is([data-detail-type="marca"], [data-detail-type="categoría"], [data-detail-type="presentación"]) > .catalog-detail-close { display: none; }

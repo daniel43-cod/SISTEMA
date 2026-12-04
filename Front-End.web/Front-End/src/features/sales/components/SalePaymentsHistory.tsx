@@ -6,6 +6,7 @@ import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
 import { loadSalePayments } from '../api/salePaymentsApi'
 import type { SalePayment } from '../api/salePaymentsApi'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
@@ -34,7 +35,7 @@ export function SalePaymentsHistory({ saleId, onHasPaymentsChange, mobileAction,
     {mobileShareTarget ? createPortal(<button type="button" className="wa-send-button" disabled={loading || !!error || items.length === 0} onClick={() => setSharing(true)} aria-label="Compartir historial por WhatsApp" title="Compartir historial por WhatsApp"><WhatsAppIcon /></button>, mobileShareTarget) :
       <button type="button" className="wa-send-button sale-history-share-text" disabled={loading || !!error || items.length === 0} onClick={() => setSharing(true)}><WhatsAppIcon /> Compartir historial por WhatsApp</button>}
     {sharing && <WhatsAppReceiptDialog saleId={saleId} mode="pagos" onClose={() => setSharing(false)} />}
-    {loading ? <p role="status">Cargando pagos…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div> :
+    {loading ? <p role="status">Cargando pagos…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> :
       items.length === 0 ? <p role="status">Esta venta aún no tiene pagos registrados.</p> :
       <div className="sales-table-scroll" role="region" aria-label="Pagos de la venta" tabIndex={0}>
         <table><caption className="sr-only">Pago inicial y abonos de todas las sesiones de caja</caption>

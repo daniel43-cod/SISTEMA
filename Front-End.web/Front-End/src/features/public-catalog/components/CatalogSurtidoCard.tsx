@@ -46,11 +46,11 @@ export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], 
       }}>
         <legend>{compact ? 'Cantidad y composición' : mobile && !selected ? 'Elegí una presentación' : `${p.nombre} · ${money.format(p.precio)}`}</legend>
         {compact ? <div className="public-quantity" role="group" aria-label={`Cantidad de ${product.nombre}`}>
-          <button type="button" aria-label="Reducir cantidad" disabled={Number(current.cantidad) <= 0}
+          <button className="stepper-btn" type="button" aria-label="Reducir cantidad" disabled={Number(current.cantidad) <= 0}
             onClick={() => change(p.idProductoPresentacion, String(Math.max(0, (Number(current.cantidad) || 0) - 1)))}>−</button>
           <input aria-label="Cantidad" inputMode="numeric" value={current.cantidad}
             onChange={e => change(p.idProductoPresentacion, e.target.value)} />
-          <button type="button" aria-label="Aumentar cantidad" disabled={Number(current.cantidad) >= 999}
+          <button className="stepper-btn" type="button" aria-label="Aumentar cantidad" disabled={Number(current.cantidad) >= 999}
             onClick={() => change(p.idProductoPresentacion, String(Math.min(999, (Number(current.cantidad) || 0) + 1)))}>+</button>
         </div> : <label>Cantidad<input type="number" inputMode="numeric" min="0" max="999" step="1" value={current.cantidad}
           onChange={e => change(p.idProductoPresentacion, e.target.value)} /></label>}

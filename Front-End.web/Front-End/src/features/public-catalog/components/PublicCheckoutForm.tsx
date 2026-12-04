@@ -5,6 +5,7 @@ import { loadDeliveryZones, submitPublicOrder } from '../api/publicOrdersApi'
 import type { DeliveryZone, PublicOrder } from '../api/publicOrdersApi'
 import { createOperationId } from '../../sales/utils/operationId'
 import { ApiError } from '../../../shared/api/ApiError'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: {
@@ -70,7 +71,7 @@ export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: 
     <h3>Datos para la entrega</h3>
     <p>No necesitas crear una cuenta. El pedido quedará pendiente de aprobación.</p>
     {loading && <p role="status">Cargando zonas de entrega…</p>}
-    {zoneError && <div role="alert"><p>{zoneError}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar zonas</button></div>}
+    {zoneError && <div role="alert"><p>{zoneError}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar zonas</Button></div>}
     {!loading && !zoneError && zones.length === 0 && <p role="status">No hay zonas de entrega disponibles por el momento.</p>}
     <fieldset disabled={saving || uncertain}>
       <label>Nombre completo<input ref={nameRef} value={name} onChange={e => setName(e.target.value)} required maxLength={150} autoComplete="name" /></label>
@@ -89,10 +90,10 @@ export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: 
     {items.length > 100 && <p role="alert">El pedido admite hasta 100 presentaciones diferentes.</p>}
     {error && <p role="alert">{error}</p>}
     <div className="public-checkout-actions">
-      <button type="button" disabled={saving || uncertain} onClick={onBack}>Volver al carrito</button>
-      <button type="submit" className="public-checkout-confirm" disabled={saving || (!uncertain && (loading || !!zoneError || !enough || items.length > 100))}>
+      <Button variant="secondary" disabled={saving || uncertain} onClick={onBack}>Volver al carrito</Button>
+      <Button variant="primary" type="submit" className="public-checkout-confirm" disabled={saving || (!uncertain && (loading || !!zoneError || !enough || items.length > 100))}>
         {saving ? 'Enviando pedido…' : uncertain ? 'Reintentar el mismo pedido' : 'Enviar pedido'}
-      </button>
+      </Button>
     </div>
   </form>
 }

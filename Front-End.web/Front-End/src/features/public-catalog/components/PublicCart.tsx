@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { PublicCheckoutForm } from './PublicCheckoutForm'
 import type { CartItem } from '../types/product'
 import { MAX_QUANTITY } from '../utils/cart'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PublicCart({ items, total, count, storageError, setQuantity, clear, onBusy }: {
@@ -26,11 +27,11 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
           <div><strong>{item.producto}</strong><span>{item.presentacion} · {money.format(item.precio)} c/u</span></div>
           {item.idSurtido && <div><ul>{item.componentes?.map(c => <li key={c.idProducto}>{c.nombre}: {c.cantidad} unidades</li>)}</ul><small>Para cambiar las cantidades, edita el surtido desde el catálogo.</small></div>}
           <div className="public-quantity" role="group" aria-label={`Cantidad de ${item.producto}, ${item.presentacion}`}>
-            <button type="button" aria-label={`Reducir ${item.producto}, ${item.presentacion}`}
+            <button className="stepper-btn" type="button" aria-label={`Reducir ${item.producto}, ${item.presentacion}`}
               disabled={!!item.idSurtido}
               onClick={() => setQuantity(item, item.cantidad - 1)}>−</button>
             <output>{item.cantidad}</output>
-            <button type="button" aria-label={`Aumentar ${item.producto}, ${item.presentacion}`}
+            <button className="stepper-btn" type="button" aria-label={`Aumentar ${item.producto}, ${item.presentacion}`}
               disabled={!!item.idSurtido || item.cantidad >= MAX_QUANTITY} onClick={() => setQuantity(item, item.cantidad + 1)}>+</button>
           </div>
           <span>{money.format(Math.round(item.precio * 100) * item.cantidad / 100)}</span>
@@ -39,8 +40,8 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
         </li>)}
       </ul>
       <p className="public-cart-total">Total estimado <strong>{money.format(total)}</strong></p>
-      <button type="button" className="public-checkout-confirm" onClick={() => { setSuccess(''); setCheckout(true) }}>Confirmar pedido</button>
-      <button type="button" className="public-catalog-back" onClick={clear}>Vaciar carrito</button>
+      <Button variant="primary" className="public-checkout-confirm" onClick={() => { setSuccess(''); setCheckout(true) }}>Confirmar pedido</Button>
+      <Button variant="secondary" className="public-catalog-back" onClick={clear}>Vaciar carrito</Button>
       <p className="public-cart-note">El carrito no reserva inventario. Los precios y existencias se verificarán al confirmar el pedido.</p>
     </>}
   </section>

@@ -191,9 +191,9 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
           <small>{line.presentation.presentacion} · {money(line.presentation.precio)} c/u</small>
           <div className="sales-cart-item-actions">
             <div className="sales-cart-quantity">
-              <button type="button" disabled={disabled || Number(line.quantity) <= 1} aria-label={`Reducir cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) - 1)}>−</button>
+              <button className="stepper-btn" type="button" disabled={disabled || Number(line.quantity) <= 1} aria-label={`Reducir cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) - 1)}>−</button>
               <span aria-label="Cantidad">{line.quantity}</span>
-              <button type="button" disabled={disabled} aria-label={`Aumentar cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) + 1)}>+</button>
+              <button className="stepper-btn" type="button" disabled={disabled} aria-label={`Aumentar cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) + 1)}>+</button>
             </div>
             <label className="sales-cart-discount">Descuento (Q)
               <input type="text" inputMode="decimal" value={line.discount ?? '0.00'} placeholder="0.00"

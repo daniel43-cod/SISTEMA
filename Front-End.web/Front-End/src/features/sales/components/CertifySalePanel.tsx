@@ -5,6 +5,7 @@ import type { FelDocument } from '../api/felApi'
 import { lookupReceiver } from '../api/receptorLookupApi'
 import { receiverDocumentInput } from '../utils/saleReceiver'
 import type { ReceiverType } from '../utils/saleReceiver'
+import { Button } from '../../../shared/ui/Button'
 
 export function CertifySalePanel({ saleId, token, active, onBusy, onUnauthorized, onToggle, onDocumentChange, disabled = false }: {
   saleId: number; token: string; active: boolean; onToggle: () => void; disabled?: boolean; onBusy: (busy: boolean) => void; onUnauthorized: () => void; onDocumentChange?: (document: FelDocument | null) => void
@@ -119,7 +120,7 @@ export function CertifySalePanel({ saleId, token, active, onBusy, onUnauthorized
     {document?.estado === 'EN_PROCESO' && <div className="fel-recovery-notice" role="status">
       {document.puede_recuperar ? <>
         <p>El plazo de procesamiento venció. Puedes recuperar el resultado sin crear otra factura.</p>
-        <button className="fel-primary-button" type="button" disabled={sending || disabled} onClick={() => { void recover() }}>{sending ? 'Recuperando…' : 'Recuperar certificación'}</button>
+        <Button variant="primary" className="fel-primary-button" disabled={sending || disabled} onClick={() => { void recover() }}>{sending ? 'Recuperando…' : 'Recuperar certificación'}</Button>
       </> : <p>La certificación sigue en proceso. {document.procesamiento_vence && <>Puedes volver a consultar después de {new Date(document.procesamiento_vence).toLocaleTimeString('es-GT', { timeZone: 'America/Guatemala' })}.</>}</p>}
     </div>}
     {document?.errores.map((e, i) => <p key={i} className="wa-receipt-error" role="alert">{e.mensaje}</p>)}
@@ -140,7 +141,7 @@ export function CertifySalePanel({ saleId, token, active, onBusy, onUnauthorized
               pattern={type === 'CUI' ? '[0-9]{13}' : '[0-9]+[0-9K]'}
               onChange={e => { invalidate(); setIdentification(receiverDocumentInput(type, e.target.value)) }}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); void lookup() } }} /></label>
-            <button type="button" disabled={lookupPending || !identification} onClick={() => { void lookup() }}>{lookupPending ? 'Consultando…' : 'Consultar'}</button>
+            <Button variant="secondary" disabled={lookupPending || !identification} onClick={() => { void lookup() }}>{lookupPending ? 'Consultando…' : 'Consultar'}</Button>
             {verified?.key === currentKey.current && <label>Nombre registrado<input value={verified!.name} readOnly /></label>}
             <details className="fel-address"><summary>Agregar dirección fiscal (opcional)</summary><p>Si ingresas una dirección, completa todos sus campos.</p>
             <label>Dirección<input required={hasAddress} maxLength={250} value={address} onChange={e => setAddress(e.target.value)} /></label>
@@ -152,14 +153,14 @@ export function CertifySalePanel({ saleId, token, active, onBusy, onUnauthorized
           </> : null}
         </>}
         <div className="fel-card-actions">
-        <button className="fel-primary-button" type="submit" disabled={sending || (!reconciliation && (!type || (type === 'CF' ? total >= 2500 : lookupPending || verified?.key !== currentKey.current)))}>
+        <Button variant="primary" className="fel-primary-button" type="submit" disabled={sending || (!reconciliation && (!type || (type === 'CF' ? total >= 2500 : lookupPending || verified?.key !== currentKey.current)))}>
           {sending ? 'Certificando…' : reconciliation ? 'Recuperar certificación' : 'Certificar factura'}
-        </button>
-        <button className="fel-secondary-button" type="button" disabled={loading || sending || disabled} onClick={() => setRevision(v => v + 1)}>Consultar estado</button>
+        </Button>
+        <Button variant="secondary" className="fel-secondary-button" disabled={loading || sending || disabled} onClick={() => setRevision(v => v + 1)}>Consultar estado</Button>
         </div>
       </fieldset>
     </form>}
-    {(document?.estado === 'CERTIFICADA' || document?.estado === 'EN_PROCESO' || total === null) && <button className="fel-secondary-button" type="button" disabled={loading || sending || disabled} onClick={() => setRevision(v => v + 1)}>Consultar estado</button>}
+    {(document?.estado === 'CERTIFICADA' || document?.estado === 'EN_PROCESO' || total === null) && <Button variant="secondary" className="fel-secondary-button" disabled={loading || sending || disabled} onClick={() => setRevision(v => v + 1)}>Consultar estado</Button>}
     </div>
   </section>
 }

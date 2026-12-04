@@ -45,7 +45,7 @@ export function BrandsPage() {
     <p className="catalog-notice" role="status">{notice}</p>
     {stateError && <p className="brand-error" role="alert">{stateError}</p>}
     {open ? <section ref={panel} tabIndex={-1} className="brand-card catalog-editor" aria-labelledby="brand-title">
-      <button type="button" className="catalog-close" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={close}>×</button>
+      <button type="button" className="catalog-close icon-btn" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={close}>×</button>
       <h2 id="brand-title">{editing ? "Editar marca" : "Crear marca"}</h2>
       <BrandForm key={editing?.idMarca ?? "new"} brand={editing} onSaved={() => { setNotice(editing ? 'Marca actualizada correctamente.' : 'Marca creada correctamente.'); reload(); close() }} />
     </section> : <>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 ﻿import { RowDetails } from '../../../shared/ui/RowDetails'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import type { BrandResponse } from '../types/brand'
+import { Button } from '../../../shared/ui/Button'
 
 // Recibe los datos del hook: muestra el listado y los estados de carga, error y vacío.
 export function BrandList({ createAction, items, loading, error, reload, onEdit, onStateChange, pending = false }: {
@@ -26,7 +27,7 @@ export function BrandList({ createAction, items, loading, error, reload, onEdit,
         <RowDetails compact name={item.nombre} type="marca" image={item.urlImagen ?? null} disabled={loading || pending}
           fields={[{ label: 'Categoría', value: item.nombreCategoria || 'No disponible' }, { label: 'Estado', value: item.estado ? 'Activo' : 'Inactivo' }]}
           onEdit={onEdit ? () => onEdit(item) : undefined} editDisabled={!item.estado}
-          actions={onStateChange && <button type="button" className={item.estado ? 'brand-detail-deactivate' : 'brand-detail-activate'} disabled={loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar marca' : 'Activar marca'}</button>} />
+          actions={onStateChange && <Button variant={item.estado ? 'danger' : 'primary'} className={item.estado ? 'brand-detail-deactivate' : 'brand-detail-activate'} disabled={loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar marca' : 'Activar marca'}</Button>} />
       </li>)}
     </ul>
     <div className="brand-table-scroll"><table className="brand-table">
@@ -36,10 +37,10 @@ export function BrandList({ createAction, items, loading, error, reload, onEdit,
                 {/* nombre es la marca; nombreCategoria viene de su relación en la API. */}
         <strong>{item.nombre}</strong></td><td>{item.nombreCategoria || 'No disponible'}</td>
         <td className="brand-table-action">
-        {onEdit && <button type="button" className="brand-refresh" disabled={!item.estado || loading || pending}
-          aria-label={"Editar " + item.nombre} onClick={() => onEdit(item)}>Editar</button>}</td><td className="brand-table-action">
+        {onEdit && <Button variant="secondary" size="sm" className="brand-refresh" disabled={!item.estado || loading || pending}
+          aria-label={"Editar " + item.nombre} onClick={() => onEdit(item)}>Editar</Button>}</td><td className="brand-table-action">
         {onStateChange && <button type="button"
-          className={`brand-state-button ${item.estado ? 'brand-state-active' : 'brand-state-inactive'}`}
+          className={`brand-state-button ${item.estado ? 'brand-state-active' : 'brand-state-inactive'} status-toggle`}
           disabled={loading || pending} aria-pressed={item.estado}
           title={item.estado ? 'Desactivar marca' : 'Activar marca'}
           aria-label={`${item.estado ? 'Activo' : 'Inactivo'}: ${item.nombre}. ${item.estado ? 'Desactivar' : 'Activar'} marca`}

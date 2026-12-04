@@ -1,6 +1,7 @@
 import { cashAgeHours, cashDate } from '../utils/cashMovementView'
 import { useEffect, useState } from 'react'
 import type { CashSession, CashSummary } from '../api/cashApi'
+import { Button } from '../../../shared/ui/Button'
 
 const money = (value: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(value)
 const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Guatemala', year: 'numeric', month: '2-digit', day: '2-digit' })
@@ -62,8 +63,8 @@ export function MobileCashOverview({ current, summary, error, saving, onClose, o
       </section>)}
     </>}
     <div className="cash-mobile-actions">
-      <button type="button" disabled={saving} onClick={onClose}>Cerrar caja</button>
-      {onExpense && <button type="button" disabled={saving} onClick={onExpense}>+ Gasto</button>}
+      <Button variant="danger" size="lg" disabled={saving} onClick={onClose}>Cerrar caja</Button>
+      {onExpense && <Button variant="primary" size="lg" disabled={saving} onClick={onExpense}>+ Gasto</Button>}
     </div>
   </div>
 }

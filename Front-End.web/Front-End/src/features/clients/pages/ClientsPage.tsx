@@ -14,8 +14,8 @@ const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short' })
 function Pages({ page, more, loading, onChange }: { page: number; more: boolean; loading: boolean; onChange: (page: number) => void }) {
   return page > 1 || more ? <nav className="clients-pagination" aria-label="Páginas">
-    <button type="button" aria-label="Página anterior" disabled={loading || page === 1} onClick={() => onChange(page - 1)}>←</button>
-    <span>Página {page}</span><button type="button" aria-label="Página siguiente" disabled={loading || !more} onClick={() => onChange(page + 1)}>→</button>
+    <button className="icon-btn icon-btn-outline" type="button" aria-label="Página anterior" disabled={loading || page === 1} onClick={() => onChange(page - 1)}>←</button>
+    <span>Página {page}</span><button className="icon-btn icon-btn-outline" type="button" aria-label="Página siguiente" disabled={loading || !more} onClick={() => onChange(page + 1)}>→</button>
   </nav> : null
 }
 export function ClientsPage() {

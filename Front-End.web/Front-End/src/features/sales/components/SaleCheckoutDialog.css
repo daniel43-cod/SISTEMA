@@ -1,10 +1,10 @@
 .sales-checkout-dialog { position: fixed; inset: var(--checkout-top, 12px) 0 auto; margin: 0 auto; max-height: var(--checkout-height, calc(100dvh - 24px)); box-sizing: border-box; }
-.sales-checkout-dialog form { display: grid; gap: 16px; }
+.sales-checkout-dialog form { display: grid; gap: var(--space-4); }
 .sales-checkout-dialog form h2, .sales-checkout-dialog form p { margin: 0; }
-.sales-checkout-dialog label { display: grid; gap: 8px; font-size: .9rem; }
-.sales-checkout-dialog input { min-height: 44px; width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 10px; background: white; font-size: 16px; }
-.sales-checkout-dialog p { display: flex; justify-content: space-between; gap: 12px; }
-.sales-checkout-dialog .sales-checkout-dialog-total strong { font-size: 1.25rem; }
+.sales-checkout-dialog label { display: grid; gap: var(--space-2); font-size: var(--font-sm); }
+.sales-checkout-dialog input { min-height: 44px; width: 100%; min-width: 0; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: white; font-size: var(--font-md); }
+.sales-checkout-dialog p { display: flex; justify-content: space-between; gap: var(--space-3); }
+.sales-checkout-dialog .sales-checkout-dialog-total strong { font-size: var(--font-lg); }
 .sales-checkout-dialog .sales-payment-dialog-actions { position: sticky; bottom: -24px; padding-block: 12px; background: var(--surface, white); }
 
 .sales-checkout-dialog .sales-payment-dialog-actions { margin-top: 0; }

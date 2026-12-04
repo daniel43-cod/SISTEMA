@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ApiError } from '../../../shared/api/ApiError'
 import { updateClient, clientPhoneInput, validClientPhone, clientDocumentInput, validClientDocument } from '../api/clientsApi'
 import type { ClientEdit, ClientSummary } from '../api/clientsApi'
+import { Button } from '../../../shared/ui/Button'
 
 export function EditClientDialog({ summary, token, onSaved, onClose, fail }: { summary: ClientSummary; token: string; onSaved: (updated: ClientSummary) => void; onClose: () => void; fail: (e: unknown) => string }) {
   const c = summary.cliente
@@ -48,7 +49,7 @@ export function EditClientDialog({ summary, token, onSaved, onClose, fail }: { s
   ]
   return createPortal(<dialog ref={dialog} className="clients-edit-dialog" aria-labelledby="clients-edit-title" onCancel={event => { event.preventDefault(); if (!busy.current) onClose() }}>
     <form onSubmit={submit}>
-      <header><h2 id="clients-edit-title">Editar cliente</h2><div><button type="submit" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</button><button type="button" aria-label="Cerrar edición de cliente" disabled={saving} onClick={onClose}>×</button></div></header>
+      <header><h2 id="clients-edit-title">Editar cliente</h2><div><Button variant="primary" type="submit" disabled={saving}>{saving ? 'Guardando…' : 'Guardar'}</Button><button className="icon-btn" type="button" aria-label="Cerrar edición de cliente" disabled={saving} onClick={onClose}>×</button></div></header>
       <fieldset disabled={saving}>{fields.map(field => <label key={field.key}>{field.label}{field.key === 'nombre' ? ' *' : ''}
         <input ref={field.key === 'nombre' ? name : field.key === 'telefono' ? phone : field.key === 'dpi' ? dpi : field.key === 'nit' ? nit : undefined} type={field.type ?? 'text'} value={form[field.key]} required={field.key === 'nombre'} maxLength={field.max}
           inputMode={['telefono', 'dpi', 'nit'].includes(field.key) ? 'numeric' : undefined} pattern={field.key === 'telefono' ? '[0-9]{8}' : ['dpi', 'nit'].includes(field.key) ? '[0-9]+' : undefined}

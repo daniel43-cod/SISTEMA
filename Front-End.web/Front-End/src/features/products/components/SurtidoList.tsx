@@ -7,6 +7,7 @@ import { listSurtidos } from '../api/surtidosApi'
 import type { SurtidoPage } from '../api/surtidosApi'
 import './SurtidoList.css'
 import { SurtidoDetailDialog } from './SurtidoDetailDialog'
+import { Button } from '../../../shared/ui/Button'
 
 export function SurtidoList({ actions, idMarca, embedded = false }: { actions?: ReactNode; idMarca?: number; embedded?: boolean }) {
   const { session, logout } = useAuth()
@@ -52,9 +53,9 @@ export function SurtidoList({ actions, idMarca, embedded = false }: { actions?: 
           </tr>)}
         </tbody></table></div>}
       {current.data.total > 20 && <div className="surtido-pagination">
-        <button type="button" className="surtido-secondary" disabled={query.page <= 1} onClick={() => setQuery(q => ({ ...q, page: q.page - 1 }))}>Anterior</button>
+        <Button variant="secondary" className="surtido-secondary" disabled={query.page <= 1} onClick={() => setQuery(q => ({ ...q, page: q.page - 1 }))}>Anterior</Button>
         <span>Página {query.page} de {Math.ceil(current.data.total / 20)}</span>
-        <button type="button" className="surtido-secondary" disabled={query.page * 20 >= current.data.total} onClick={() => setQuery(q => ({ ...q, page: q.page + 1 }))}>Siguiente</button>
+        <Button variant="secondary" className="surtido-secondary" disabled={query.page * 20 >= current.data.total} onClick={() => setQuery(q => ({ ...q, page: q.page + 1 }))}>Siguiente</Button>
       </div>}
     </>}
     {selected !== null && <SurtidoDetailDialog key={selected} id={selected} token={token} onClose={() => setSelected(null)} />}

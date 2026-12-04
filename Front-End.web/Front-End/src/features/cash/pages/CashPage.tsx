@@ -167,7 +167,7 @@ export function CashPage({ onOpenChange, headerTarget, onAddExpense }: { onOpenC
     <div className="cash-heading">
       {current && phase === 'ready' && <h3 id="cash-movements-title">Movimientos del turno</h3>}
 
-      {current && phase === 'ready' && !closing && <Button className="cash-close-button" onClick={() => { setClosing(true); setReview(null); setError(''); setNotice('') }}>Cerrar caja</Button>}
+      {current && phase === 'ready' && !closing && <Button variant="danger" className="cash-close-button" onClick={() => { setClosing(true); setReview(null); setError(''); setNotice('') }}>Cerrar caja</Button>}
       <RefreshButton label="Actualizar estado de caja" loading={saving || phase === 'loading'} onClick={() => { setError(''); setSummary(null); setSummaryError(''); setPhase('loading'); setVersion(value => value + 1) }} />
     </div>
     {current && phase === 'ready' && (
@@ -198,7 +198,7 @@ headerTarget ? createPortal(
     </section>}
     {error && !closing && <p className="cash-error" role="alert">{error}</p>}
     {phase === 'loading' ? <p role="status">Consultando caja…</p> : phase === 'error' ?
-      <Button onClick={() => { setError(''); setSummary(null); setSummaryError(''); setPhase('loading'); setVersion(value => value + 1) }}>Volver a consultar</Button> :
+      <Button variant="secondary" onClick={() => { setError(''); setSummary(null); setSummaryError(''); setPhase('loading'); setVersion(value => value + 1) }}>Volver a consultar</Button> :
       current ? <>
 
         <MobileCashOverview current={current} summary={summary} error={summaryError} saving={saving}
@@ -208,7 +208,7 @@ headerTarget ? createPortal(
           onRefresh={() => { setSummary(null); setSummaryError(''); setVersion(v => v + 1) }} />
         {closing && createPortal(<dialog ref={closingDialog} className="cash-closing-dialog" aria-labelledby="cash-closing-title"
           onCancel={event => { event.preventDefault(); if (!busy.current) { setClosing(false); setReview(null); setError('') } }}>
-          <button type="button" className="cash-dialog-close" aria-label="Cerrar formulario" disabled={saving}
+          <button type="button" className="cash-dialog-close icon-btn" aria-label="Cerrar formulario" disabled={saving}
             onClick={() => { setClosing(false); setReview(null); setError('') }}>×</button>
           <form className="cash-form cash-closing-form" onSubmit={reviewClosing}>
             <h3 id="cash-closing-title">Cierre del turno</h3>
@@ -220,8 +220,8 @@ headerTarget ? createPortal(
               <Input label="Observación del cierre (opcional)" value={closingNote} maxLength={100}
                 onChange={event => setClosingNote(event.target.value)} />
               {!review && <div className="cash-actions">
-                <Button type="submit">Revisar cierre</Button>
-                <Button className="cash-secondary" onClick={() => { setClosing(false); setError('') }}>Cancelar</Button>
+                <Button variant="primary" type="submit">Revisar cierre</Button>
+                <Button variant="secondary" className="cash-secondary" onClick={() => { setClosing(false); setError('') }}>Cancelar</Button>
               </div>}
             </fieldset>
             {review && <div className="cash-confirmation" role="group" aria-labelledby="cash-confirm-title">
@@ -229,8 +229,8 @@ headerTarget ? createPortal(
               <p>Efectivo contado: <strong>{money(review.amount)}</strong>.</p>
               <p>Se cerrará el turno {review.id}. El servidor calculará el monto esperado y la diferencia al confirmar.</p>
               <div className="cash-actions">
-                <Button className="cash-close-button" disabled={saving} onClick={confirmClosing}>{saving ? 'Cerrando caja…' : 'Confirmar cierre'}</Button>
-                <Button className="cash-secondary" disabled={saving} onClick={() => setReview(null)}>Volver a editar</Button>
+                <Button variant="danger" className="cash-close-button" disabled={saving} onClick={confirmClosing}>{saving ? 'Cerrando caja…' : 'Confirmar cierre'}</Button>
+                <Button variant="secondary" className="cash-secondary" disabled={saving} onClick={() => setReview(null)}>Volver a editar</Button>
               </div>
             </div>}
           </form></dialog>, document.body)}
@@ -249,7 +249,7 @@ headerTarget ? createPortal(
               <Input label="Monto inicial (Q)" inputMode="decimal" value={amount} required maxLength={11}
                 placeholder="0.00" onChange={event => setAmount(event.target.value)} />
               <Input label="Observación (opcional)" value={note} maxLength={100} onChange={event => setNote(event.target.value)} />
-              <Button type="submit">{saving ? 'Abriendo caja…' : 'Abrir caja'}</Button>
+              <Button variant="primary" type="submit">{saving ? 'Abriendo caja…' : 'Abrir caja'}</Button>
             </fieldset>
           </form>}
       </>}

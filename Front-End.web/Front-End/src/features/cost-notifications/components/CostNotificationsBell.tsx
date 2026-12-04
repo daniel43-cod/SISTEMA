@@ -5,6 +5,7 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { COST_NOTIFICATIONS_EVENT, deleteCostNotification, formatCostChange, listCostNotifications } from '../api/costNotificationsApi'
 import type { CostNotification } from '../api/costNotificationsApi'
 import './CostNotificationsBell.css'
+import { Button } from '../../../shared/ui/Button'
 
 
 export function CostNotificationsBell({ onEdit }: { onEdit: (productId: number) => void }) {
@@ -68,7 +69,7 @@ export function CostNotificationsBell({ onEdit }: { onEdit: (productId: number) 
       onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
       <div className="cost-panel-body">
         <header><h2 id="cost-panel-title">Cambios de costo</h2>
-          <button type="button" className="cost-panel-close" aria-label="Cerrar avisos" onClick={() => dialog.current?.close()}>×</button></header>
+          <button type="button" className="cost-panel-close icon-btn" aria-label="Cerrar avisos" onClick={() => dialog.current?.close()}>×</button></header>
         {error && <p role="alert" className="cost-panel-error">{error}</p>}
         {!items.length && !error && <p className="cost-panel-empty">No hay cambios de costo por revisar.</p>}
         <ul>{items.map(item => {
@@ -78,10 +79,10 @@ export function CostNotificationsBell({ onEdit }: { onEdit: (productId: number) 
             <p><strong>{item.producto}</strong> <span className={up ? 'cost-up' : 'cost-down'}>{up ? '↑ subió' : '↓ bajó'}</span> de{' '}
               {before} a <strong>{after}</strong> por unidad</p>
             <div className="cost-actions">
-              <button type="button" className="cost-edit" aria-label={`Editar precios de ${item.producto}`}
-                onClick={() => { dialog.current?.close(); onEdit(item.idProducto) }}>Editar precios</button>
-              <button type="button" disabled={deleting !== null} aria-label={`Eliminar aviso de ${item.producto}`}
-                onClick={() => void remove(item)}>{deleting === item.idNotificacion ? 'Eliminando…' : 'Eliminar'}</button>
+              <Button variant="primary" size="sm" className="cost-edit" aria-label={`Editar precios de ${item.producto}`}
+                onClick={() => { dialog.current?.close(); onEdit(item.idProducto) }}>Editar precios</Button>
+              <Button variant="secondary" size="sm" disabled={deleting !== null} aria-label={`Eliminar aviso de ${item.producto}`}
+                onClick={() => void remove(item)}>{deleting === item.idNotificacion ? 'Eliminando…' : 'Eliminar'}</Button>
             </div>
           </li>
         })}</ul>

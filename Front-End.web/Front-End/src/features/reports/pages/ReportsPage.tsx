@@ -7,6 +7,7 @@ import type { SalesReport, PurchasesReport, ExpensesReport } from '../api/report
 import { requestJson } from '../../../shared/api/httpClient'
 import { parseCashSession } from '../../cash/api/cashApi'
 import './ReportsPage.css'
+import { Button } from '../../../shared/ui/Button'
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
 function SalesChart({ report, purchasesReport, expensesReport }: { report: SalesReport
@@ -299,7 +300,7 @@ const [purchasesError, setPurchasesError] = useState('')
     {sessionError && <p role="alert">{sessionError}</p>}
     {sessionLoading && <p role="status">Consultando caja activa…</p>}
     {!sessionLoading && !sessionError && !sessionId && <p>No hay una caja abierta.</p>}
-    {!sessionLoading && !sessionError && sessionId > 0 && (loading ? <p role="status">Cargando gráfica…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div> : report && <>
+    {!sessionLoading && !sessionError && sessionId > 0 && (loading ? <p role="status">Cargando gráfica…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> : report && <>
       <p className={'reports-session-status ' + (report.cierre === null ? 'is-open' : 'is-closed')}>
         <span aria-hidden="true" />{report.cierre === null ? 'Abierta' : 'Cerrada'}
       </p>
@@ -336,7 +337,7 @@ const [purchasesError, setPurchasesError] = useState('')
     ) : purchasesError ? (
       <div role="alert">
         <p>{purchasesError}</p>
-        <button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button>
+        <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
       </div>
     ) : purchasesReport && purchasesReport.idSesionCaja === sessionId ? null : (
       <p>El reporte de compras está disponible únicamente para la caja activa.</p>
@@ -346,7 +347,7 @@ const [purchasesError, setPurchasesError] = useState('')
     ) : expensesError ? (
       <div role="alert">
         <p>{expensesError}</p>
-        <button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button>
+        <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
       </div>
     ) : expensesReport?.idSesionCaja === sessionId ? null : (
       <p>El reporte de gastos está disponible únicamente para la caja activa.</p>

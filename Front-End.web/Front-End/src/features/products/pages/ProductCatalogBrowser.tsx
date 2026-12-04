@@ -8,6 +8,7 @@ import type { BrandResponse } from '../../brands/types/brand'
 import { ProductListPage } from './ProductListPage'
 import { ProductSearch } from '../components/ProductSearch'
 import './ProductsPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 function CategoryCardImage({ url }: { url?: string | null }) {
   const [failed, setFailed] = useState(false)
@@ -68,7 +69,7 @@ export function ProductCatalogBrowser({ createAction }: { createAction?: ReactNo
     {(!desktop || !brand) && <div className="product-catalog-heading"><h2 ref={title} tabIndex={-1} className={category ? 'product-navigation-title' : undefined}>{category ? (brand ? 'Productos' : 'Marcas') : 'Categorías'}</h2>{createAction}</div>}
     {!category && <>
       {categories.loading && <p role="status">Cargando categorías…</p>}
-      {categories.error && <><p role="alert" className="product-error">{categories.error}</p><button type="button" onClick={categories.reload}>Reintentar</button></>}
+      {categories.error && <><p role="alert" className="product-error">{categories.error}</p><Button variant="secondary" onClick={categories.reload}>Reintentar</Button></>}
       {!categories.loading && !categories.error && !categories.items.length && <p>No hay categorías disponibles.</p>}
       {!categories.loading && !categories.error && <ul className="product-catalog-grid">
         {categories.items.filter(item => item.estado).map(item => <li key={item.idCategoria}>
@@ -81,7 +82,7 @@ export function ProductCatalogBrowser({ createAction }: { createAction?: ReactNo
     </>}
     {category && !brand && <>
       {brands.loading && <p role="status">Cargando marcas…</p>}
-      {brands.error && <><p role="alert" className="product-error">{brands.error}</p><button type="button" onClick={brands.reload}>Reintentar</button></>}
+      {brands.error && <><p role="alert" className="product-error">{brands.error}</p><Button variant="secondary" onClick={brands.reload}>Reintentar</Button></>}
       {!brands.loading && !brands.error && !selectedBrands.length && <p>No hay marcas disponibles en esta categoría.</p>}
       {!brands.loading && !brands.error && <ul className="product-catalog-grid">
         {selectedBrands.map(item => <li key={item.idMarca}><button type="button" className="product-brand-card" onClick={() => setBrand(item)}><BrandCardImage key={item.urlImagen ?? ''} url={item.urlImagen} name={item.nombre} />

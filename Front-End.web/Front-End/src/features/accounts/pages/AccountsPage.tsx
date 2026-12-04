@@ -110,7 +110,7 @@ export function AccountsPage() {
           </div>
           <div className="accounts-mobile-options">
             <span className="accounts-mobile-user">{a.usuario}</span>
-            <button type="button" className="accounts-mobile-more" disabled={saving} aria-haspopup="dialog"
+            <button type="button" className="accounts-mobile-more icon-btn" disabled={saving} aria-haspopup="dialog"
               aria-label={`Ver más detalles de ${type === 'cobrar' ? 'la venta' : 'la compra'} de ${a.nombre}`} title="Ver más detalles" onClick={() => setSelected(a)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="12" cy="19" r="2" /></svg>
             </button>
@@ -119,10 +119,10 @@ export function AccountsPage() {
         </li>)}
       </ul>}</div>}
       <nav className="accounts-pagination" aria-label={`Páginas de cuentas, página actual ${page}`}>
-        <button type="button" aria-label="Página anterior" title="Página anterior" disabled={page === 1 || saving} onClick={() => setPage(v => v - 1)}>
+        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página anterior" title="Página anterior" disabled={page === 1 || saving} onClick={() => setPage(v => v - 1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         </button>
-        <button type="button" aria-label="Página siguiente" title="Página siguiente" disabled={!data.hayMas || saving} onClick={() => setPage(v => v + 1)}>
+        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página siguiente" title="Página siguiente" disabled={!data.hayMas || saving} onClick={() => setPage(v => v + 1)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
         </button>
       </nav>

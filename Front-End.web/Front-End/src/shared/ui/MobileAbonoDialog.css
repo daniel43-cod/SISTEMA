@@ -1,12 +1,13 @@
 @media (max-width: 800px) {
-  dialog.mobile-abono-overlay { position: fixed; inset: auto 0 auto 0; margin: 0 auto; transform: translateY(-50%); box-sizing: border-box; width: min(440px, calc(100vw - 28px)); padding: 20px; border: 1px solid var(--color-border); border-radius: 18px; background: white; color: var(--color-text); overflow-y: auto; }
+  dialog.mobile-abono-overlay { position: fixed; inset: auto 0 auto 0; margin: 0 auto; transform: translateY(-50%); box-sizing: border-box; width: min(440px, calc(100vw - 28px)); padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: white; color: var(--color-text); overflow-y: auto; }
   .mobile-abono-overlay::backdrop { background: #15223766; }
-  .mobile-abono-overlay .mobile-abono-overlay-heading { position: relative; padding-right: 48px; min-height: 44px; margin-bottom: 16px; }
-  .mobile-abono-overlay-heading h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
-  .mobile-abono-overlay .mobile-abono-overlay-heading button { position: absolute; right: 0; top: -8px; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: 1.6rem; }
+  .mobile-abono-overlay .mobile-abono-overlay-heading { position: relative; padding-right: 48px; min-height: 44px; margin-bottom: var(--space-4); }
+  .mobile-abono-overlay-heading h2 { margin: 0; font-size: var(--font-md); overflow-wrap: anywhere; }
+  .mobile-abono-overlay .mobile-abono-overlay-heading button:where(:not(.btn)) { position: absolute; right: 0; top: -8px; width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: var(--font-xl); }
+  .mobile-abono-overlay .mobile-abono-overlay-heading button.btn { position: absolute; right: 0; top: -8px; width: 44px; }
   .mobile-abono-overlay form { margin: 0; }
   .mobile-abono-overlay fieldset { min-width: 0; }
-  .mobile-abono-overlay label { display: grid; gap: 6px; margin-bottom: 12px; }
-  .mobile-abono-overlay input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: 10px; font: inherit; }
-  .mobile-abono-overlay button[type=submit] { min-height: 44px; padding: 10px 16px; border: 1px solid var(--color-primary); border-radius: 10px; color: white; background: var(--color-primary); font: inherit; }
+  .mobile-abono-overlay label { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+  .mobile-abono-overlay input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); font: inherit; }
+  .mobile-abono-overlay button:where(:not(.btn))[type=submit] { min-height: 44px; padding: 10px 16px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); color: white; background: var(--color-primary); font: inherit; }
 }

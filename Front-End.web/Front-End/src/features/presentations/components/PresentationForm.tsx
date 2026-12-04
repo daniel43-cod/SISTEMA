@@ -19,6 +19,6 @@ export function PresentationForm({ onCreated }: { onCreated: () => void }) {
     {fieldError && <p className="sr-only" role="alert">{fieldError}</p>}
     {error && <p className="presentation-error" role="alert">{error}</p>}
     <p className="presentation-success" role="status">{success}</p>
-    <Button type="submit" disabled={pending}>{pending ? 'Guardando…' : 'Guardar'}</Button>
+    <Button variant="primary" type="submit" disabled={pending}>{pending ? 'Guardando…' : 'Guardar'}</Button>
   </form>
 }

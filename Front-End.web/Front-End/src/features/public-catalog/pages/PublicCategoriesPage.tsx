@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePublicCategories } from '../hooks/usePublicCategories'
 import { usePublicCart } from '../hooks/usePublicCart'
 import './PublicCategoriesPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 export function PublicCategoriesPage() {
   const { items, loading, error, reload } = usePublicCategories()
@@ -69,7 +70,7 @@ export function PublicCategoriesPage() {
           : <>
             {loading && <p className="public-catalog-message" role="status">Cargando categorías…</p>}
             {!loading && error && <div className="public-catalog-message" role="alert">
-              <p>{error}</p><button type="button" onClick={reload}>Reintentar</button>
+              <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
             </div>}
             {!loading && !error && !items.length &&
               <p className="public-catalog-message" role="status">Por ahora no hay categorías disponibles.</p>}

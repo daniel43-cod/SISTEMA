@@ -10,6 +10,7 @@ import { TicketPosDialog } from '../../sales/components/TicketPosDialog'
 import { ApiError } from '../../../shared/api/ApiError'
 import '../../sales/pages/SalesPage.css'
 import '../../sales/pages/SaleListPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
@@ -55,14 +56,14 @@ export function ClientSaleDetails({ sale, clientName, token, fail, onClose }: { 
             <button type="button" className="sale-mobile-share-icon" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp" aria-haspopup="dialog" onClick={() => setSharing(true)}><WhatsAppIcon /></button>
             <button type="button" aria-label="Ver pagos" title="Ver pagos" aria-haspopup="dialog" onClick={() => setPaymentsOpen(true)}><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></svg></button>
           </div>}
-          <button type="button" className="sale-detail-close" aria-label="Cerrar detalle de venta" title="Cerrar" onClick={onClose}>×</button></div>
+          <button type="button" className="sale-detail-close icon-btn" aria-label="Cerrar detalle de venta" title="Cerrar" onClick={onClose}>×</button></div>
         <p className="sale-detail-metadata">{desktop && <span>Cliente: <strong>{clientName}</strong></span>}
           <span>Atendió: <strong>{sale.responsable}</strong></span><span>{date.format(new Date(sale.fecha))}</span>
           {!desktop && <span className="client-sale-status-total"><span className={sale.saldo === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo === 0 ? 'Pagada' : sale.estado}</span><strong aria-label={`Total ${money.format(sale.total)}`}>{money.format(sale.total)}</strong></span>}</p>
       </header>
       <div className="sale-detail-layout"><div className="sale-detail-main">
         <div className="sale-detail-products-heading"><h3 className="sale-detail-products-title">Productos</h3></div>
-        {error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</button></div> : details ?
+        {error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</Button></div> : details ?
           <div className="sales-table-scroll sale-detail-products"><table><caption className="sr-only">Productos de la venta</caption>
             <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Desc.</th><th>Subtotal</th></tr></thead>
             <tbody>{details.map((d, i) => <tr key={i}><td data-label="Presentación y producto">{!desktop && d.id_surtido ? <SaleDetailSurtido detail={d} /> : <>
@@ -77,7 +78,7 @@ export function ClientSaleDetails({ sale, clientName, token, fail, onClose }: { 
       </div></div>
       {desktop && <footer className="sale-detail-actions">
         <button type="button" className="wa-send-button" aria-haspopup="dialog" onClick={() => setSharing(true)}><WhatsAppIcon />Compartir</button>
-        <button type="button" className="fel-secondary-button" aria-haspopup="dialog" onClick={() => setPaymentsOpen(true)}>Ver pagos</button>
+        <Button variant="secondary" className="fel-secondary-button" aria-haspopup="dialog" onClick={() => setPaymentsOpen(true)}>Ver pagos</Button>
       </footer>}
     </section>
   </dialog>
@@ -97,7 +98,7 @@ function ClientPayments({ saleId, clientName, onClose }: { saleId: number; clien
   }, [])
   return <dialog ref={dialog} className="sales-page sale-list-page sale-payment-dialog sale-abono-dialog" aria-labelledby="client-payments-title" onCancel={onClose}>
     <section className="sales-card sale-payment">
-      <div className="sale-detail-title-row"><h2 id="client-payments-title">{clientName}</h2><button type="button" className="sale-detail-close" aria-label="Cerrar pagos" onClick={onClose}>×</button></div>
+      <div className="sale-detail-title-row"><h2 id="client-payments-title">{clientName}</h2><button type="button" className="sale-detail-close icon-btn" aria-label="Cerrar pagos" onClick={onClose}>×</button></div>
       <SalePaymentsHistory saleId={saleId} />
     </section>
   </dialog>

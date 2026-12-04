@@ -11,6 +11,7 @@ import { filterProductNames } from '../../products/api/searchProducts'
 import { listInventory } from '../api/inventoryApi'
 import type { InventoryPageData } from '../api/inventoryApi'
 import './InventoryPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 const totalMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 6 })
@@ -152,21 +153,21 @@ export function InventoryPage() {
 
     {filtersOpen && createPortal(<dialog ref={filterDialog} className="inventory-filter-dialog" aria-labelledby="inventory-filter-title" onCancel={event => { event.preventDefault(); setFiltersOpen(false) }}>
       <div className="inventory-filter-grip" aria-hidden="true" />
-      <div className="inventory-filter-title"><h2 id="inventory-filter-title">Filtros</h2><button type="button" aria-label="Cerrar filtros" onClick={() => setFiltersOpen(false)}>×</button></div>
+      <div className="inventory-filter-title"><h2 id="inventory-filter-title">Filtros</h2><button className="icon-btn" type="button" aria-label="Cerrar filtros" onClick={() => setFiltersOpen(false)}>×</button></div>
       {lookupError && <p role="alert">{lookupError}</p>}
       <label>Categoría<select value={draftCategory} disabled={lookupLoading || !!lookupError} onChange={event => {
         setDraftCategory(event.target.value)
         if (draftBrand && event.target.value && !lookups.brands.some(brand => brand.idMarca === Number(draftBrand) && brand.idCategoria === Number(event.target.value))) setDraftBrand('')
       }}><option value="">Todas</option>{lookups.categories.map(category => <option key={category.idCategoria} value={category.idCategoria}>{category.nombre}</option>)}</select></label>
       <label>Marca<select value={draftBrand} disabled={lookupLoading || !!lookupError} onChange={event => setDraftBrand(event.target.value)}><option value="">Todas</option>{lookups.brands.filter(brand => !draftCategory || brand.idCategoria === Number(draftCategory)).map(brand => <option key={brand.idMarca} value={brand.idMarca}>{brand.nombre}</option>)}</select></label>
-      <div className="inventory-filter-actions"><button type="button" onClick={() => { setDraftCategory(''); setDraftBrand('') }}>Limpiar</button><button type="button" disabled={lookupLoading || !!lookupError} onClick={() => {
+      <div className="inventory-filter-actions"><Button variant="secondary" onClick={() => { setDraftCategory(''); setDraftBrand('') }}>Limpiar</Button><Button variant="primary" disabled={lookupLoading || !!lookupError} onClick={() => {
         setCategoryId(draftCategory ? Number(draftCategory) : undefined); setBrandId(draftBrand ? Number(draftBrand) : undefined)
         setPage(1); setFiltersOpen(false)
-      }}>Aplicar</button></div>
+      }}>Aplicar</Button></div>
     </dialog>, document.body)}
     {toolbar}
     {loading ? <p role="status">Cargando inventario…</p> : error ? <div role="alert">
-      <p>{error}</p><button type="button" onClick={() => setRevision(value => value + 1)}>Reintentar</button>
+      <p>{error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Reintentar</Button>
     </div> : data && <>
       {!isMobile && <>
         <div className="inventory-metric-grid">
@@ -230,9 +231,9 @@ export function InventoryPage() {
         </table>
       </div> : <p>No hay productos{ text ? ' que coincidan con la búsqueda' : ' en esta página'}.</p>}
       {pages > 1 && <nav className="inventory-pagination" aria-label="Páginas de inventario">
-        <button type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
+        <button className="icon-btn icon-btn-outline" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
         <span>Página {page} de {pages}</span>
-        <button type="button" disabled={page >= pages || page >= 100000} onClick={() => setPage(value => value + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
+        <button className="icon-btn icon-btn-outline" type="button" disabled={page >= pages || page >= 100000} onClick={() => setPage(value => value + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
       </nav>}
     </>}
   </section>

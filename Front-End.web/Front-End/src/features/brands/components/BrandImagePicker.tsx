@@ -36,7 +36,7 @@ export function BrandImagePicker({ url, file, onChange, disabled, currentImage, 
         placeholder="https://ejemplo.com/imagen.jpg"
         onChange={event => { onChange(event.target.value); setPreview(''); setFailed(false); setError('') }} />
       <div className="brand-image-actions">
-        <Button className="brand-secondary" onClick={() => { if (fileRef.current) { fileRef.current.value = ""; fileRef.current.click() } }}>Importar imagen</Button>
+        <Button variant="secondary" className="brand-secondary" onClick={() => { if (fileRef.current) { fileRef.current.value = ""; fileRef.current.click() } }}>Importar imagen</Button>
 
       </div>
       <input ref={fileRef} type="file" hidden accept="image/jpeg,image/png,image/webp"
@@ -45,7 +45,7 @@ export function BrandImagePicker({ url, file, onChange, disabled, currentImage, 
         onChange={event => selectFile(event.target.files?.[0])} />
       
       {file && <p>{file.name}</p>}
-      {(file || url || existingImage) && <Button className="brand-secondary" onClick={clearImage}>Quitar imagen</Button>}
+      {(file || url || existingImage) && <Button variant="secondary" className="brand-secondary" onClick={clearImage}>Quitar imagen</Button>}
 
       {error && <p className="brand-error" role="alert">{error}</p>}
     </fieldset>

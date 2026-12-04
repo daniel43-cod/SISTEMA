@@ -68,7 +68,7 @@ export function PresentationsPage() {
       <span className="presentation-label">Presentaciones</span>
       <h2 id="presentation-form-title">{editing ? 'Editar presentación' : 'Crear presentación'}</h2>
       
-      <button type="button" className="catalog-close" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={closeForm}><span aria-hidden="true">×</span></button>
+      <button type="button" className="catalog-close icon-btn" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={closeForm}><span aria-hidden="true">×</span></button>
       {editing ? <EditPresentationForm key={editing.idPresentacion} presentation={editing}
         onCancel={closeForm}
         onSaved={() => { setNotice('Presentación actualizada correctamente.'); reload(); closeForm() }} />

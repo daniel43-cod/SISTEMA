@@ -49,7 +49,7 @@ export function CategoryForm({ category, onSaved, onCancel }: { category?: Categ
         placeholder="https://ejemplo.com/imagen.jpg"
         onChange={event => { setUrl(event.target.value); setFile(undefined); setPreview(''); setFailed(false) }} />
       <div className="category-image-actions">
-        <Button className="category-secondary" onClick={() => { if (fileRef.current) { fileRef.current.value = ""; fileRef.current.click() } }}>Importar imagen</Button>
+        <Button variant="secondary" className="category-secondary" onClick={() => { if (fileRef.current) { fileRef.current.value = ""; fileRef.current.click() } }}>Importar imagen</Button>
 
       </div>
       <input ref={fileRef} type="file" hidden accept="image/jpeg,image/png,image/webp"
@@ -58,7 +58,7 @@ export function CategoryForm({ category, onSaved, onCancel }: { category?: Categ
         onChange={event => selectFile(event.target.files?.[0])} />
       
       {file && <p>{file.name}</p>}
-      {(file || url || existingImage) && <Button className="category-secondary" onClick={clearImage}>Quitar imagen</Button>}
+      {(file || url || existingImage) && <Button variant="secondary" className="category-secondary" onClick={clearImage}>Quitar imagen</Button>}
     </fieldset>
       <div className="category-preview-panel">
         <span className="category-preview-label">Vista previa</span>
@@ -85,8 +85,8 @@ export function CategoryForm({ category, onSaved, onCancel }: { category?: Categ
     {fieldError && <p className="sr-only" role="alert">{fieldError}</p>}
     {error && <p className="category-error" role="alert">{error}</p>}
     <p className="category-success" role="status">{success}</p>
-    <Button type="submit" disabled={pending}>{pending ? 'Guardando…' : category ? 'Guardar cambios' : 'Guardar categoría'}</Button>
-    {onCancel && <Button className="category-secondary" disabled={pending} onClick={onCancel}>Cancelar edición</Button>}
+    <Button variant="primary" type="submit" disabled={pending}>{pending ? 'Guardando…' : category ? 'Guardar cambios' : 'Guardar categoría'}</Button>
+    {onCancel && <Button variant="secondary" className="category-secondary" disabled={pending} onClick={onCancel}>Cancelar edición</Button>}
     </div>
   </form>
 }

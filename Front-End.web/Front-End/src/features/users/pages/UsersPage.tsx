@@ -6,6 +6,7 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { createUser, updateUser, changeUserState, listUsers, listUserRoles } from '../api/usersApi'
 import type { StaffUser, UserRole } from '../api/usersApi'
 import './UsersPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 export function UsersPage() {
   const { session, logout } = useAuth()
@@ -157,7 +158,7 @@ export function UsersPage() {
     </button></div>
     </div>
     {loading ? <p role="status">Cargando usuarios…</p> : error ? <div role="alert"><p>{error}</p>
-      <button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div>
+      <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div>
       : !filteredUsers.length ? <p role="status">{items.length ? 'No hay usuarios que coincidan con los filtros.' : 'No hay usuarios registrados.'}</p>
       : <div className="users-desktop-cards" aria-label="Lista de usuarios">
         {filteredUsers.map(item => {
@@ -186,14 +187,14 @@ export function UsersPage() {
             </div>
             <footer className="users-profile-footer">
               <span className={item.estado ? 'users-active' : 'users-inactive'}>{item.estado ? 'Activo' : 'Inactivo'}</span>
-              <button type="button" disabled={saving} onClick={() => editUser(item)}>Editar</button>
+              <Button variant="secondary" size="sm" disabled={saving} onClick={() => editUser(item)}>Editar</Button>
               <details className="users-profile-menu">
                 <summary aria-label={'Más opciones de ' + item.usuario}>···</summary>
                 <div>
-                  <button type="button" disabled={saving} onClick={() => setSelectedId(item.id_usuario)}>Ver detalles</button>
-                  <button type="button" disabled={saving || item.id_usuario === session?.user.id}
+                  <Button variant="secondary" size="sm" disabled={saving} onClick={() => setSelectedId(item.id_usuario)}>Ver detalles</Button>
+                  <Button variant={item.estado ? 'danger' : 'primary'} size="sm" disabled={saving || item.id_usuario === session?.user.id}
                     title={item.id_usuario === session?.user.id ? 'No puedes desactivar tu propia cuenta' : undefined}
-                    onClick={() => { void toggleState(item) }}>{item.estado ? 'Desactivar' : 'Activar'}</button>
+                    onClick={() => { void toggleState(item) }}>{item.estado ? 'Desactivar' : 'Activar'}</Button>
                 </div>
               </details>
             </footer>
@@ -210,7 +211,7 @@ export function UsersPage() {
           <span><span className="sr-only">Teléfono: </span>{item.telefono || 'Sin teléfono'}</span>
           <span><span className="sr-only">Rol: </span>{roleLabel(roles.find(role => role.id_rol === item.id_rol)?.nombre ?? 'Rol #' + item.id_rol)}</span>
         </div>
-        <button type="button" className="users-mobile-more" disabled={saving} aria-haspopup="dialog" aria-controls="users-details-dialog"
+        <button type="button" className="users-mobile-more icon-btn" disabled={saving} aria-haspopup="dialog" aria-controls="users-details-dialog"
           aria-label={'Ver detalles y editar ' + [item.nombre, item.apellido].filter(Boolean).join(' ')}
           onClick={() => setSelectedId(item.id_usuario)}><span aria-hidden="true">⋮</span></button>
       </article>)}
@@ -218,7 +219,7 @@ export function UsersPage() {
     <dialog ref={detailsRef} id="users-details-dialog" className="users-dialog users-details-dialog" aria-labelledby="users-details-title"
       onCancel={event => { if (saving) event.preventDefault(); else setSelectedId(null) }}>
       <div className="users-heading"><h2 id="users-details-title">Datos del usuario</h2>
-        <button type="button" aria-label="Cerrar detalles" disabled={saving} onClick={() => setSelectedId(null)}>×</button>
+        <button className="icon-btn" type="button" aria-label="Cerrar detalles" disabled={saving} onClick={() => setSelectedId(null)}>×</button>
       </div>
       {selectedUser && <>
         <dl className="users-details-grid">
@@ -231,19 +232,19 @@ export function UsersPage() {
           <div><dt>Estado</dt><dd><span className={selectedUser.estado ? 'users-active' : 'users-inactive'}>{selectedUser.estado ? 'Activo' : 'Inactivo'}</span></dd></div>
         </dl>
         <div className="users-details-actions">
-          <button type="button" disabled={saving} onClick={() => {
+          <Button variant="secondary" disabled={saving} onClick={() => {
             setEditing(selectedUser); setSelectedId(null); setFormVersion(v => v + 1); setFormError(''); setUncertain(false); setOpen(true)
-          }}>Editar</button>
-          <button type="button" disabled={saving || selectedUser.id_usuario === session?.user.id}
+          }}>Editar</Button>
+          <Button variant={selectedUser.estado ? 'danger' : 'primary'} disabled={saving || selectedUser.id_usuario === session?.user.id}
             title={selectedUser.id_usuario === session?.user.id ? 'No puedes desactivar tu propia cuenta' : undefined}
-            onClick={() => { void toggleState(selectedUser) }}>{selectedUser.estado ? 'Desactivar' : 'Activar'}</button>
+            onClick={() => { void toggleState(selectedUser) }}>{selectedUser.estado ? 'Desactivar' : 'Activar'}</Button>
         </div>
       </>}
     </dialog>
     {!loading && !error && !availableRoles.length && <p role="status">No hay roles internos activos para crear usuarios.</p>}
     <dialog ref={dialogRef} id="users-create-dialog" className="users-dialog" aria-labelledby="users-create-title"
       onCancel={event => { if (saving) event.preventDefault(); else setOpen(false) }}>
-      <div className="users-heading"><h2 id="users-create-title">{editing ? 'Editar usuario' : 'Crear usuario'}</h2><button type="button" disabled={saving} aria-label="Cerrar formulario" onClick={() => setOpen(false)}>×</button></div>
+      <div className="users-heading"><h2 id="users-create-title">{editing ? 'Editar usuario' : 'Crear usuario'}</h2><button className="icon-btn" type="button" disabled={saving} aria-label="Cerrar formulario" onClick={() => setOpen(false)}>×</button></div>
       <form key={formVersion} ref={formRef} onSubmit={submit} aria-busy={saving}>
         <fieldset disabled={saving || uncertain}><legend className="sr-only">Datos del usuario</legend>
           <label>Nombre<input name="nombre" defaultValue={editing?.nombre ?? ''} autoComplete="given-name" required maxLength={100} /></label>
@@ -259,7 +260,7 @@ export function UsersPage() {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{showPassword && <path d="M3 3l18 18" />}</svg>
             </button></span></label>
           <p id="users-password-help">Mínimo 8 caracteres, con mayúscula, minúscula y número. Máximo 72 bytes.</p></>}
-          <button className="users-submit" type="submit">{saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear usuario'}</button>
+          <Button variant="primary" className="users-submit" type="submit">{saving ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear usuario'}</Button>
         </fieldset>
       </form>
       {formError && <p role="alert" className="users-error">{formError}</p>}

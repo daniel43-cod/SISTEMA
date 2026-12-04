@@ -20,6 +20,7 @@ import { getStaffNavigation } from '../navigation/navigationItems'
 import type { StaffSection } from '../navigation/navigationItems'
 import { NavigationIcon } from '../navigation/NavigationIcon'
 import './StaffLayout.css'
+import { Button } from '../../shared/ui/Button'
 
 const mobileNavigation = [
   { id: 'listado-ventas', label: 'Ventas' },
@@ -177,7 +178,7 @@ export function StaffLayout() {
             <span className="staff-empty-icon"><NavigationIcon section={item.id} /></span>
             <h2 id="staff-empty-title">{item.label} estará disponible próximamente</h2>
             <p>Por ahora, las operaciones de esta sección aún no están habilitadas.</p>
-            <button type="button" className="staff-text-link" onClick={() => selectSection('ventas')}>Ir a ventas</button>
+            <Button variant="text" className="staff-text-link" onClick={() => selectSection('ventas')}>Ir a ventas</Button>
           </section>}
             </Activity>
           ))}

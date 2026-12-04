@@ -9,6 +9,7 @@ import type { ProductSuggestion } from '../api/searchProducts'
 import { useProductNames } from '../hooks/useProductNames'
 
 import { ProductListPage } from '../pages/ProductListPage'
+import { Button } from '../../../shared/ui/Button'
 
 export function ProductSearch({ onResult, namesRevision, onNamesRefresh, onBack, backLabel, createAction }: {
   createAction?: ReactNode
@@ -93,7 +94,7 @@ export function ProductSearch({ onResult, namesRevision, onNamesRefresh, onBack,
 
     </div>
     {names.loading && <p role="status">Cargando nombres de productos…</p>}
-    {names.error && <><p role="alert" className="product-error">{names.error}</p><button type="button" onClick={onNamesRefresh}>Reintentar</button></>}
+    {names.error && <><p role="alert" className="product-error">{names.error}</p><Button variant="secondary" onClick={onNamesRefresh}>Reintentar</Button></>}
     {scanPending && <p role="status">Buscando el código…</p>}
     {scanMessage && !selected && <p role="status">{scanMessage}</p>}
     {scanResults === null && !scanPending && text.trim().length >= 3 && !names.loading && !names.error && !selected && !suggestions.length && <p role="status">No se encontraron productos.</p>}

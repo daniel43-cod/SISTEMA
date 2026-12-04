@@ -13,6 +13,7 @@ import { listSurtidos } from '../api/surtidosApi'
 import type { SurtidoSummary } from '../api/surtidosApi'
 import { SurtidoDetailDialog } from '../components/SurtidoDetailDialog'
 import './ProductsPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 
@@ -143,7 +144,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, editProductId
         <ul className="product-mobile-cards" aria-label="Productos">
           {surtidos.map(s => <li key={`surtido-${s.idSurtido}`}>
             <div className="product-mobile-card-info"><strong>{s.nombre}</strong><span>{s.marca}</span><span>{s.estado ? 'Activo' : 'Inactivo'}</span></div>
-            <button type="button" className="product-mobile-more" disabled={busy} aria-haspopup="dialog" aria-label={`Ver detalles de ${s.nombre}`}
+            <button type="button" className="product-mobile-more icon-btn" disabled={busy} aria-haspopup="dialog" aria-label={`Ver detalles de ${s.nombre}`}
               onClick={() => { setEditingSurtido(false); setSelectedSurtido(s.idSurtido) }}><span aria-hidden="true">⋮</span></button>
           </li>)}
           {data.items.map(product => <li key={product.idProducto}>
@@ -152,7 +153,7 @@ export function ProductListPage({ idMarca, idCategoria, productId, editProductId
               <span><span className="sr-only">Marca: </span>{product.marca}</span>
               <span><span className="sr-only">Categoría: </span>{product.categoria}</span>
             </div>
-            <button type="button" className="product-mobile-more" disabled={busy} aria-haspopup="dialog"
+            <button type="button" className="product-mobile-more icon-btn" disabled={busy} aria-haspopup="dialog"
               aria-label={`Ver detalles y editar ${product.nombre}`} aria-controls="product-detail" aria-expanded={selected === product.idProducto}
               onClick={event => {
                 trigger.current = event.currentTarget
@@ -207,10 +208,10 @@ export function ProductListPage({ idMarca, idCategoria, productId, editProductId
           aria-label={`Editar ${detail.nombre}`} title="Editar producto"
           onClick={() => { setNotice(''); setFocusPresentations(false); setEditing(true) }}>Editar
         </button>)}
-        <button type="button" className="product-detail-close" aria-label="Cerrar detalles" title="Cerrar detalles" disabled={saving} onClick={closeDetail}>×</button></div></div>
+        <button type="button" className="product-detail-close icon-btn" aria-label="Cerrar detalles" title="Cerrar detalles" disabled={saving} onClick={closeDetail}>×</button></div></div>
       {detailLoading && <p role="status">Cargando detalles…</p>}
       {detailError && <p role="alert" className="product-error">{detailError}</p>}
-      {detailError && <button type="button" disabled={waiting > 0} onClick={() => setRevision(value => value + 1)}>Reintentar</button>}
+      {detailError && <Button variant="secondary" disabled={waiting > 0} onClick={() => setRevision(value => value + 1)}>Reintentar</Button>}
       {notice && <p role="status">{notice}</p>}
       {detail && editing && <EditProductForm key={detail.idProducto} focusPresentations={focusPresentations} product={detail} onPending={setSaving}
         onCancel={() => { setEditing(false); detailPanel.current?.focus() }}

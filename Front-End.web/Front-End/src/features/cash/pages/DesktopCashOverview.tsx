@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import type { CashSession, CashSummary } from '../api/cashApi'
 import { cashAgeHours, cashDate, cashDay, cashIncoming, groupCashMovements } from '../utils/cashMovementView'
+import { Button } from '../../../shared/ui/Button'
 
 const money = (value: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(value)
 const dayLabel = new Intl.DateTimeFormat('es-GT', { timeZone: 'America/Guatemala', weekday: 'long', day: 'numeric', month: 'long' })
@@ -28,7 +29,7 @@ export function DesktopCashOverview({ current, summary, error, saving, onClose, 
   return <div className="cash-desktop-view">
     {aged && <div className="cash-desktop-age" role="status">
       <p><strong>Este turno lleva {days} {days === 1 ? 'día abierto' : 'días abierto'}.</strong> Considera cerrarlo y abrir uno nuevo para mantener separados los turnos.</p>
-      <button type="button" disabled={saving} onClick={onClose}>Cerrar caja ahora</button>
+      <Button variant="danger" disabled={saving} onClick={onClose}>Cerrar caja ahora</Button>
     </div>}
     <div className="cash-desktop-equation" aria-label="Resumen del turno">
       <div><span>Monto inicial</span><strong>{money(current.monto_inicial)}</strong></div><span aria-hidden="true">+</span>
@@ -37,7 +38,7 @@ export function DesktopCashOverview({ current, summary, error, saving, onClose, 
       <div className="cash-desktop-expected"><span>Monto esperado en caja</span><strong>{!error && valid ? money(valid.saldo_esperado) : '—'}</strong></div>
     </div>
     <div className="cash-desktop-opening"><span>Abierta por {current.usuario_apertura} · {fullDate.format(cashDate(current.fecha_apertura))}</span>
-      {!aged && <button type="button" disabled={saving} onClick={onClose}>Cerrar caja</button>}
+      {!aged && <Button variant="danger" disabled={saving} onClick={onClose}>Cerrar caja</Button>}
     </div>
     <div className="cash-desktop-movement-toolbar">
       <h3>Movimientos del turno ({valid?.total_movimientos ?? '—'})</h3>

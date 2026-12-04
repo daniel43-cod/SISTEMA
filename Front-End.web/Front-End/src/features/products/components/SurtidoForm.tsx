@@ -12,6 +12,7 @@ import { createSurtido, updateSurtido } from '../api/surtidosApi'
 import type { SurtidoDetail } from '../api/surtidosApi'
 import { ProductImagePicker } from './ProductImagePicker'
 import './SurtidoForm.css'
+import { Button } from '../../../shared/ui/Button'
 
 type Row = { key: number; presentation: string; units: string; price: string }
 export function SurtidoForm({ onSaved, onCancel, onPending, initial, mobileSaveTarget }: {
@@ -82,12 +83,12 @@ export function SurtidoForm({ onSaved, onCancel, onPending, initial, mobileSaveT
       else fail(failure instanceof ApiError ? failure.message : 'No se pudo confirmar el registro. Verifica si se guardó antes de reintentar.')
     } finally { submitting.current = false; setPending(false); onPending(false) }
   }
-  const saveButton = <button className="button" type="submit" form={`${id}-form`} disabled={pending || brands.loading || presentations.loading || !!brands.error || !!presentations.error}>
-    {pending ? 'Guardando…' : initial ? 'Guardar cambios' : 'Guardar surtido'}</button>
+  const saveButton = <Button variant="primary" type="submit" form={`${id}-form`} disabled={pending || brands.loading || presentations.loading || !!brands.error || !!presentations.error}>
+    {pending ? 'Guardando…' : initial ? 'Guardar cambios' : 'Guardar surtido'}</Button>
   return <form id={`${id}-form`} className={`surtido-form${initial ? ' is-editing' : ' is-creating'}`} onSubmit={save} aria-busy={pending}>
-    {catalogError && <div role="alert" className="product-error">{catalogError} <button type="button" onClick={() => {
+    {catalogError && <div role="alert" className="product-error">{catalogError} <Button variant="secondary" onClick={() => {
       brands.reload(); presentations.reload(); setRevision(v => v + 1)
-    }}>Reintentar</button></div>}
+    }}>Reintentar</Button></div>}
     <fieldset className="surtido-section surtido-identity" disabled={pending}>
       <legend>Datos del surtido</legend>
       <label className="field" htmlFor={`${id}-name`}>Nombre del surtido
@@ -135,13 +136,13 @@ export function SurtidoForm({ onSaved, onCancel, onPending, initial, mobileSaveT
         <button type="button" className="surtido-remove" disabled={rows.length === 1} aria-label={`Quitar presentación ${i + 1}`}
           onClick={() => setRows(current => current.filter(row => row.key !== r.key))}>×</button>
       </div>)}
-      <button type="button" className="surtido-secondary" onClick={() => setRows(current => [...current, { key: nextKey.current++, presentation: '', units: '', price: '' }])}>+ Agregar presentación</button>
+      <Button variant="secondary" className="surtido-secondary" onClick={() => setRows(current => [...current, { key: nextKey.current++, presentation: '', units: '', price: '' }])}>+ Agregar presentación</Button>
       <p className="surtido-help">Cada precio debe cubrir todas las unidades usando el producto de mayor costo promedio.</p>
     </fieldset>
     <ProductImagePicker url={imageUrl} file={imageFile} currentImage={!imageChanged ? initial?.imagen ?? undefined : undefined} disabled={pending}
       onChange={(url, file) => { setImageChanged(true); setImageUrl(url); setImageFile(file) }} />
     <p ref={errorRef} tabIndex={-1} role="alert" className="product-error">{error}</p>
-    <div className="surtido-actions"><button type="button" className="surtido-secondary" disabled={pending} onClick={onCancel}>Cancelar</button>
+    <div className="surtido-actions"><Button variant="secondary" className="surtido-secondary" disabled={pending} onClick={onCancel}>Cancelar</Button>
       <span className={initial && mobileSaveTarget ? 'surtido-footer-save is-in-header' : 'surtido-footer-save'}>{saveButton}</span></div>
     {initial && mobileSaveTarget && createPortal(saveButton, mobileSaveTarget)}
   </form>

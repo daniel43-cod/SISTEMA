@@ -1,30 +1,30 @@
-﻿.presentation-card { width: 100%; max-width: 560px; padding: clamp(20px, 4vw, 32px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; }
-.presentation-label { color: var(--color-primary); font-size: .75rem; font-weight: 650; }
-.presentation-card h2 { margin: 10px 0; font-size: 1.4rem; }
-.presentation-description { color: var(--color-muted); font-size: .85rem; line-height: 1.7; }
-.presentation-form { display:grid; gap: 16px; margin-top: 24px;}
-.presentation-error, .presentation-success { padding: 12px; border-radius: 8px; font-size: .875rem; line-height: 1.6; overflow-wrap: anywhere; }
+﻿.presentation-card { width: 100%; max-width: 560px; padding: var(--card-padding); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.presentation-label { color: var(--color-primary); font-size: var(--font-xs); font-weight: 650; }
+.presentation-card h2 { margin: 10px 0; font-size: var(--font-xl); }
+.presentation-description { color: var(--color-muted); font-size: var(--font-sm); line-height: 1.7; }
+.presentation-form { display:grid; gap: var(--space-4); margin-top: var(--space-6);}
+.presentation-error, .presentation-success { padding: 12px; border-radius: var(--radius-control); font-size: var(--font-sm); line-height: 1.6; overflow-wrap: anywhere; }
 .presentation-error { background: var(--color-danger-soft); color: var(--color-error); }
 .presentation-success { background: var(--color-success-soft); color: var(--color-success); }
 .presentation-success:empty { display: none; }
-.presentation-form .button { width: auto; justify-self: start; }
-@media (max-width: 480px) { .presentation-form .button { width: 100%; } }
-.presentations-page { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 24px; }
+.presentation-form .btn { justify-self: start; }
+@media (max-width: 480px) { .presentation-form .btn { width: 100%; } }
+.presentations-page { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-6); }
 .presentations-page > .presentation-card { flex: 1 1 320px; min-width: 0; }
-.presentation-list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-.presentation-list-heading h2 { margin: 0; font-size: 1.2rem; }
-.presentation-refresh { min-height: 44px; padding: 8px 12px; border:0; border-radius: 8px; background: white; color: var(--color-primary); }
-.presentation-refresh:disabled { color: var(--color-muted); }
+.presentation-list-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-4); }
+.presentation-list-heading h2 { margin: 0; font-size: var(--font-lg); }
+
+
 .presentation-list-items { list-style: none; padding: 0; margin: 16px 0 0; }
-.presentation-list-items li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--color-border); }
-.presentation-list-items strong { font-size: .9rem; overflow-wrap: anywhere; min-width: 0; }
-.presentation-active { color: var(--color-success); background: var(--color-success-soft); border-radius: 6px; padding: 4px 8px; font-size: .75rem; }
-.presentation-row-actions, .presentation-edit-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.presentation-list-items li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: 16px 0; border-bottom: 1px solid var(--color-border); }
+.presentation-list-items strong { font-size: var(--font-sm); overflow-wrap: anywhere; min-width: 0; }
+.presentation-active { color: var(--color-success); background: var(--color-success-soft); border-radius: var(--radius-control); padding: 4px 8px; font-size: var(--font-xs); }
+.presentation-row-actions, .presentation-edit-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .presentation-row-actions { flex-shrink: 0; }
-.presentation-edit-button { min-height: 44px; padding: 8px; border: 0; border-radius: 6px; background: transparent; color: var(--color-primary); font-size: .8rem; }
-.presentation-edit-button:hover:not(:disabled) { background: var(--color-primary-soft); }
-.presentation-edit-button:disabled { color: var(--color-muted); }
-.presentation-state-button { min-height: 44px; min-width: 78px; padding: 8px 12px; border: 0; background: transparent; border-radius: 6px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
+
+
+
+.presentation-state-button { min-height: 44px; min-width: 78px; padding: 8px 12px; border: 0; background: transparent; border-radius: var(--radius-control); font: inherit; font-size: var(--font-xs); font-weight: 600; cursor: pointer; }
 .presentation-state-active { color: var(--color-success); }
 .presentation-state-active:hover:not(:disabled) { color: var(--color-success); }
 .presentation-state-inactive { color: var(--color-warning); }
@@ -40,10 +40,10 @@
 
 @media (max-width: 800px) {
   .presentation-card.presentation-list { padding: 12px; border: 0; background: var(--color-bg); }
-  .presentation-list .presentation-list-items { display: grid; gap: 12px; }
-  .presentation-list .presentation-list-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px; border: 1px solid var(--color-border); border-radius: 16px; background: #fff; }
-  .presentation-list .presentation-list-items > li > strong { font-size: 1rem; min-height: 32px; display: flex; align-items: center; }
+  .presentation-list .presentation-list-items { display: grid; gap: var(--space-3); }
+  .presentation-list .presentation-list-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: #fff; }
+  .presentation-list .presentation-list-items > li > strong { font-size: var(--font-md); min-height: 32px; display: flex; align-items: center; }
   .presentation-list .presentation-row-actions { justify-content: space-between; width: 100%; }
-  .presentation-list .presentation-row-actions button { min-height: 44px; }
-  .presentation-list .catalog-row-open { border-radius: 16px; }
+  .presentation-list .presentation-row-actions button:where(:not(.btn)) { min-height: 44px; }
+  .presentation-list .catalog-row-open { border-radius: var(--radius-card); }
 }

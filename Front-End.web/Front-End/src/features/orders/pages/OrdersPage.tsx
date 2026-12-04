@@ -9,6 +9,7 @@ import type { OrderDetail, OrderPage, OrderSummary } from '../api/ordersApi'
 import '../../sales/pages/SalesPage.css'
 import '../../sales/pages/SaleListPage.css'
 import './OrdersPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
@@ -41,8 +42,8 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
   return createPortal(<dialog ref={dialog} className="sales-page sale-list-page sale-payment-dialog orders-dialog" aria-labelledby="order-title"
     onCancel={event => { event.preventDefault(); onClose() }}>
     <section className="sales-card"><div className="sales-heading"><h2 id="order-title"><span className="sale-payment-client-label">Cliente</span>{order.nombreCliente}</h2>
-      <button type="button" onClick={onClose} autoFocus>Cerrar</button></div>
-      {loading ? <p role="status">Cargando pedido…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div> : detail && <>
+      <Button variant="secondary" onClick={onClose} autoFocus>Cerrar</Button></div>
+      {loading ? <p role="status">Cargando pedido…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> : detail && <>
         <dl className="sale-payment-summary orders-contact">
           <div><dt>Fecha</dt><dd>{formatDate(detail.fechaUtc)}</dd></div><div><dt>Teléfono</dt><dd>{detail.telefono}</dd></div>
           <div><dt>Zona de entrega</dt><dd>{detail.zonaEntrega}</dd></div><div><dt>Dirección</dt><dd>{detail.direccion}</dd></div>
@@ -56,7 +57,7 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
         </table></div>
         <dl className="sale-payment-summary sale-payment-totals"><div><dt>Total</dt><dd>{money.format(detail.total)}</dd></div>
           <div><dt>Estado</dt><dd><span className="sale-list-status">{detail.estado}</span></dd></div></dl>
-        {detail.estado === 'Pendiente' && <button type="button" onClick={() => onPrepare(detail)}>Preparar venta</button>}
+        {detail.estado === 'Pendiente' && <Button variant="primary" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
       </>}
     </section>
   </dialog>, document.body)
@@ -107,7 +108,7 @@ export function OrdersPage() {
     {success && <p role="status">{success}</p>}
     <div className="sales-card"><div className="sales-heading"><div><h2>Pendientes de aprobación</h2><p className="sale-list-description">{loading ? 'Consultando pendientes…' : error ? 'No se pudieron consultar los pendientes' : data ? (data.hayMas ? 'Más de ' : '') + ((data.pagina - 1) * data.tamanoPagina + data.pedidos.length) + (data.pagina === 1 && data.pedidos.length === 1 && !data.hayMas ? ' pendiente' : ' pendientes') : '0 pendientes'}</p></div>
       <RefreshButton label="Actualizar pedidos" loading={loading} onClick={() => { setPage(1); setRevision(v => v + 1) }} /></div>
-      {loading ? <p role="status">Cargando pedidos…</p> : error ? <div role="alert"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div> : !data?.pedidos.length ?
+      {loading ? <p role="status">Cargando pedidos…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> : !data?.pedidos.length ?
         <div className="orders-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="m4 4-3 10v6h22v-6L20 4Z" /><path d="M1 14h6l2 3h6l2-3h6" />
@@ -115,7 +116,7 @@ export function OrdersPage() {
           <h3>Todo al día</h3>
           <p>No hay pedidos esperando aprobación. Los nuevos pedidos del catálogo aparecerán aquí.</p>
           {updatedAt && <small>Última actualización: <time dateTime={updatedAt.toISOString()}>{updatedAt.toLocaleTimeString('es-GT', { hour: 'numeric', minute: '2-digit' })}</time></small>}
-          <button type="button" className="orders-copy-link" onClick={() => void copyCatalogLink()}>Copiar enlace del catálogo</button>
+          <Button variant="secondary" className="orders-copy-link" onClick={() => void copyCatalogLink()}>Copiar enlace del catálogo</Button>
           {copyStatus && <p role="status">{copyStatus}</p>}
         </div> : <div className="sales-table-scroll orders-list-cards" role="region" aria-label="Listado de pedidos" tabIndex={0}>
           <table><caption>Selecciona un pedido para consultar sus productos y datos de entrega.</caption><thead><tr><th scope="col">Fecha</th><th scope="col">Cliente</th><th scope="col">Teléfono</th><th scope="col">Zona</th><th scope="col" className="sale-list-money">Total</th><th scope="col">Estado</th></tr></thead>
@@ -124,8 +125,8 @@ export function OrdersPage() {
               <td data-label="Fecha" className="sale-list-nowrap">{formatDate(order.fechaUtc)}</td><td data-label="Cliente">{order.nombreCliente}</td><td data-label="Teléfono">{order.telefono}</td><td data-label="Zona">{order.zonaEntrega}</td><td data-label="Total" className="sale-list-money">{money.format(order.total)}</td><td data-label="Estado"><span className="sale-list-status">{order.estado}</span></td>
             </tr>)}</tbody></table>
         </div>}
-      {!loading && !error && !!data?.pedidos.length && (page > 1 || data.hayMas) && <nav className="sales-history-pagination" aria-label="Páginas de pedidos"><button type="button" disabled={loading || page === 1} onClick={() => setPage(v => v - 1)}>Anterior</button>
-        <span role="status">Página {page}</span><button type="button" disabled={loading || !!error || !data?.hayMas} onClick={() => setPage(v => v + 1)}>Siguiente</button></nav>}
+      {!loading && !error && !!data?.pedidos.length && (page > 1 || data.hayMas) && <nav className="sales-history-pagination" aria-label="Páginas de pedidos"><Button variant="secondary" disabled={loading || page === 1} onClick={() => setPage(v => v - 1)}>Anterior</Button>
+        <span role="status">Página {page}</span><Button variant="secondary" disabled={loading || !!error || !data?.hayMas} onClick={() => setPage(v => v + 1)}>Siguiente</Button></nav>}
     </div>
   </section>
 }

@@ -43,7 +43,7 @@ export function MobileAbonoDialog({ active, title, busy, onClose, className = ''
   return createPortal(<dialog ref={panel} className={`mobile-abono-overlay ${className}`} aria-labelledby={headingId}
     onCancel={event => { event.preventDefault(); if (!busy) onClose() }}>
     <header className="mobile-abono-overlay-heading"><h2 id={headingId}>{title}</h2>
-      <button type="button" aria-label="Cerrar formulario de abono" disabled={busy} onClick={onClose}>×</button>
+      <button className="icon-btn" type="button" aria-label="Cerrar formulario de abono" disabled={busy} onClick={onClose}>×</button>
     </header>
     {children}
   </dialog>, document.body)

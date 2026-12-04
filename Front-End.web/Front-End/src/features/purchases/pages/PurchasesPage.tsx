@@ -19,6 +19,7 @@ import { PurchaseDetails } from '../components/PurchaseDetails'
 import type { Purchase, PurchaseLine, Supplier } from '../types/purchase'
 import './PurchasesPage.css'
 import '../../../shared/ui/catalog.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PurchasesPage() {
@@ -127,12 +128,12 @@ export function PurchasesPage() {
       : error ? 'No se pudo verificar la caja.' : cashOpen ? null : 'Abre la caja para registrar compras o abonos.'}</p>
     </div>
     {error && <div role="alert" className="purchase-error"><p>{error}</p>
-      <button type="button" disabled={loading || saving} onClick={() => setRevision(value => value + 1)}>Reintentar consulta</button>
+      <Button variant="secondary" disabled={loading || saving} onClick={() => setRevision(value => value + 1)}>Reintentar consulta</Button>
     </div>}
     {open && <section ref={editor} tabIndex={-1} className={"purchase-panel purchase-editor-panel purchase-step-" + purchaseStep} aria-labelledby="new-purchase-title">
       <div className="purchase-panel-heading">
         <h2 id="new-purchase-title">Registrar compra</h2>
-        <button type="button" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={saving}
+        <button className="icon-btn" type="button" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={saving}
           onClick={closeEditor}>×</button>
       </div>
       <form onSubmit={submit}>
@@ -153,7 +154,7 @@ export function PurchasesPage() {
             <small id="purchase-supplier-hint">{supplier ? 'Distribuidora existente seleccionada.' : supplierName.trim() ? 'Se registrará esta distribuidora al guardar la compra.' : 'Selecciona una existente o escribe el nombre de una nueva.'}</small>
             <label>Observación<input maxLength={100} value={note} onChange={e => setNote(e.target.value)} /></label>
           </div>
-          <button type="button" className="purchase-step-continue purchase-primary" onClick={() => {
+          <Button variant="primary" className="purchase-step-continue purchase-primary" onClick={() => {
             const input = document.getElementById('purchase-supplier') as HTMLInputElement | null
             if (!input?.reportValidity()) return
             try { purchaseSupplier(supplier, supplierName) }
@@ -161,8 +162,8 @@ export function PurchasesPage() {
             setFormError('')
             setPurchaseStep('products')
             requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.purchase-product-cell input')?.focus())
-          }}>Continuar con productos →</button>
-          <button type="button" className="purchase-step-back purchase-legacy-back" onClick={() => setPurchaseStep('supplier')}>← Ver proveedor</button>
+          }}>Continuar con productos →</Button>
+          <Button variant="text" className="purchase-step-back purchase-legacy-back" onClick={() => setPurchaseStep('supplier')}>← Ver proveedor</Button>
           {purchaseStep === 'products' && !desktopView && <MobilePurchaseCart products={products} lines={lines} onChange={setLines}
             onClose={closeEditor} onSupplier={() => setPurchaseStep('supplier')} total={totalCents} paid={paid} onPaid={setPaid} saving={saving} onRegister={submit} formError={formError} uncertain={uncertain} />}
           <div className="purchase-table-scroll purchase-entry-cards"><table>
@@ -183,14 +184,14 @@ export function PurchasesPage() {
           <div className="purchase-summary purchase-form-footer">
             <p>Total <strong>{money.format(totalCents / 100)}</strong></p>
             <label>Pago inicial (Q)<input inputMode="decimal" value={paid} onChange={e => setPaid(e.target.value)} required /></label>
-            <p>Saldo pendiente <strong>{money.format(Math.max(0, totalCents - paymentCents) / 100)}</strong></p> <button className="purchase-primary" type="submit" disabled={!lines.some(line => line.idProducto > 0) || !supplierName.trim()}>{saving ? 'Registrando…' : 'Registrar compra'}</button>
+            <p>Saldo pendiente <strong>{money.format(Math.max(0, totalCents - paymentCents) / 100)}</strong></p> <Button variant="primary" className="purchase-primary" type="submit" disabled={!lines.some(line => line.idProducto > 0) || !supplierName.trim()}>{saving ? 'Registrando…' : 'Registrar compra'}</Button>
           </div>
         </fieldset>
       </form>
       {formError && <p role="alert" className="purchase-error">{formError}</p>}
-      {uncertain && <button type="button" disabled={saving} onClick={() => void submit({ preventDefault() {} })}>
+      {uncertain && <Button variant="secondary" disabled={saving} onClick={() => void submit({ preventDefault() {} })}>
         Reintentar la misma compra
-      </button>}
+      </Button>}
     </section>}
     {(!open || uncertain) && <section className="purchase-panel purchase-history-panel" aria-label="Compras de la caja activa">
       {!desktopView && <>
@@ -236,7 +237,7 @@ export function PurchasesPage() {
             </button>
             <div className="purchase-mobile-options">
               <span className="purchase-mobile-seller" title={p.nombre_usuario}>{p.nombre_usuario}</span>
-              <button type="button" className="purchase-mobile-more" disabled={saving} aria-haspopup="dialog"
+              <button type="button" className="purchase-mobile-more icon-btn" disabled={saving} aria-haspopup="dialog"
                 aria-label={`Ver detalle y opciones de compra de ${p.nombre_proveedor}`} title="Detalle y opciones"
                 onClick={() => setSelected(p)}><span aria-hidden="true">⋮</span></button>
               <span className="purchase-mobile-time">{Number.isNaN(Date.parse(p.fecha_ingreso)) ? 'Hora no disponible' : new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(p.fecha_ingreso))}</span>

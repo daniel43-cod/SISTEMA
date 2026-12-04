@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { useEffect, useId, useRef, useState } from 'react'
 import { amountCents } from '../utils/purchaseValidation'
 import './PurchaseCheckoutDialog.css'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PurchaseCheckoutDialog({ total, paid, onPaid, saving, uncertain, error, onRegister, onClose }: {
@@ -35,13 +36,13 @@ export function PurchaseCheckoutDialog({ total, paid, onPaid, saving, uncertain,
       if (paymentError) { input.current?.focus(); return }
       onRegister(e)
     }}>
-      <header><h2 id={id}>Pagar compra</h2><button type="button" aria-label="Cerrar pago de compra" disabled={saving} onClick={onClose}>×</button></header>
+      <header><h2 id={id}>Pagar compra</h2><button className="icon-btn" type="button" aria-label="Cerrar pago de compra" disabled={saving} onClick={onClose}>×</button></header>
       <p className="purchase-checkout-total">Total <strong>{money.format(total / 100)}</strong></p>
       <label>Pago inicial (Q)<input ref={input} inputMode="decimal" value={paid} disabled={saving || uncertain} aria-invalid={attempted && !!paymentError} aria-describedby={attempted && paymentError ? `${id}-error` : undefined} onChange={e => onPaid(e.target.value)} maxLength={12} placeholder="0.00" />
         {attempted && paymentError && <span className="purchase-checkout-error" id={`${id}-error`} role="alert">{paymentError}</span>}</label>
       <p>Saldo pendiente <strong>{cents === null ? '—' : money.format(Math.max(0, total - cents) / 100)}</strong></p>
       {error && <p role="alert" className="purchase-checkout-error">{error}</p>}
-      <footer><button type="button" disabled={saving} onClick={onClose}>Cancelar</button><button type="submit" disabled={saving}>{saving ? 'Registrando…' : uncertain ? 'Reintentar la misma compra' : 'Registrar compra'}</button></footer>
+      <footer><Button variant="secondary" disabled={saving} onClick={onClose}>Cancelar</Button><Button variant="primary" type="submit" disabled={saving}>{saving ? 'Registrando…' : uncertain ? 'Reintentar la misma compra' : 'Registrar compra'}</Button></footer>
     </form>
   </dialog>, document.body)
 }

@@ -19,8 +19,8 @@ export function EditPresentationForm({ presentation, onSaved, onCancel }: Props)
     {fieldError && <span className="sr-only" role="alert">{fieldError}</span>}
     {error && <p className="presentation-error" role="alert">{error}</p>}
     <div className="presentation-edit-actions">
-      <Button type="submit" disabled={pending}>{pending ? 'Guardando…' : 'Guardar cambios'}</Button>
-      <button type="button" className="presentation-refresh" disabled={pending} onClick={onCancel}>Cancelar</button>
+      <Button variant="primary" type="submit" disabled={pending}>{pending ? 'Guardando…' : 'Guardar cambios'}</Button>
+      <Button variant="secondary" className="presentation-refresh" disabled={pending} onClick={onCancel}>Cancelar</Button>
     </div>
   </form>
 }

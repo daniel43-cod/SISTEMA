@@ -17,6 +17,7 @@ import { createOperationId } from '../utils/operationId'
 import { loadFel } from '../api/felApi'
 import type { FelDocument } from '../api/felApi'
 import type { SaleDetail, SaleHistory } from '../api/salesApi'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: SaleHistory; onClose: () => void; onPaid: () => void; onSaving: (value: boolean) => void }) {
@@ -184,9 +185,9 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   }
   const invoiceAction = felDocument?.estado === 'CERTIFICADA' && felDocument.pdf ?
     <a className="fel-secondary-button" href={felDocument.pdf} target="_blank" rel="noopener noreferrer">Ver factura</a> :
-    <button type="button" className="fel-secondary-button" disabled={saving || certifying || felLoading} aria-haspopup="dialog" aria-expanded={certificationOpen} onClick={() => setCertificationOpen(true)}>
+    <Button variant="secondary" className="fel-secondary-button" disabled={saving || certifying || felLoading} aria-haspopup="dialog" aria-expanded={certificationOpen} onClick={() => setCertificationOpen(true)}>
       Certificar
-    </button>
+    </Button>
   const certificationPanel = <CertifySalePanel saleId={sale.id_ventas} token={token ?? ''} active={true}
     onToggle={() => setCertificationOpen(false)} disabled={saving} onBusy={certificationBusy} onUnauthorized={certificationUnauthorized} onDocumentChange={setFelDocument} />
   return createPortal(<><dialog ref={dialog} className={`sales-page sale-list-page sale-payment-dialog sale-view-dialog${desktopView ? ' sale-detail-desktop-dialog' : ''}`} aria-labelledby="sale-payment-title"
@@ -200,22 +201,22 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
             <button type="button" className="sale-mobile-share-icon" disabled={saving || certifying} onClick={() => setSharing(true)} aria-haspopup="dialog" aria-label="Compartir por WhatsApp" title="Compartir por WhatsApp"><WhatsAppIcon /></button>
           </div>}
           {canEdit && <button type="button" className="sale-detail-edit" disabled={saving || certifying || editBusy} onClick={() => setEditing(true)} aria-haspopup="dialog" aria-label="Editar venta" title="Editar venta"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m16 3 5 5-12 12-6 1 1-6L16 3ZM14 5l5 5" /></svg></button>}
-          <button type="button" className="sale-detail-close" disabled={saving || certifying || editBusy} onClick={onClose} aria-label="Cerrar detalle de venta" title="Cerrar">×</button>
+          <button type="button" className="sale-detail-close icon-btn" disabled={saving || certifying || editBusy} onClick={onClose} aria-label="Cerrar detalle de venta" title="Cerrar">×</button>
         </div>
         <p className="sale-detail-metadata">
           {desktopView && <span>Cliente: <strong>{sale.cliente}</strong></span>}
           <span>{desktopView ? 'Atendió: ' : 'Usuario: '}<strong>{sale.usuario}</strong></span>
           <span>{Number.isNaN(Date.parse(sale.fecha_venta)) ? 'Fecha no disponible' : new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(sale.fecha_venta)) + ' · ' + new Intl.DateTimeFormat('es-GT', { hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(sale.fecha_venta))}</span>
           {!desktopView && <span className="sale-detail-payment-action"><span className={sale.saldo_pendiente === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo_pendiente === 0 ? 'Pagada' : sale.estado}</span>
-            <button ref={paymentButton} type="button" disabled={saving || certifying} onClick={() => setPaymentOpen(true)} aria-haspopup="dialog">{sale.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'}</button>
+            <Button variant="secondary" ref={paymentButton} disabled={saving || certifying} onClick={() => setPaymentOpen(true)} aria-haspopup="dialog">{sale.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'}</Button>
             {invoiceAction}
           </span>}
         </p>
       </header>
       <div className={`sale-detail-layout${desktopView && felDocument?.estado === 'CERTIFICADA' && !certifying ? ' is-certified' : ''}`}>
         <div className="sale-detail-main">
-          {desktopView && <div className="sale-detail-products-heading"><h3 className="sale-detail-products-title">Productos</h3><button ref={paymentButton} type="button" className="fel-secondary-button" disabled={saving || certifying} onClick={() => setPaymentOpen(true)} aria-haspopup="dialog">Pagos</button></div>}
-          {loading ? <p role="status">Cargando detalle…</p> : detailError ? <div role="alert"><p>{detailError}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</button></div> :
+          {desktopView && <div className="sale-detail-products-heading"><h3 className="sale-detail-products-title">Productos</h3><Button variant="secondary" ref={paymentButton} className="fel-secondary-button" disabled={saving || certifying} onClick={() => setPaymentOpen(true)} aria-haspopup="dialog">Pagos</Button></div>}
+          {loading ? <p role="status">Cargando detalle…</p> : detailError ? <div role="alert"><p>{detailError}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</Button></div> :
             <div className="sales-table-scroll sale-detail-products"><table><caption className="sr-only">Productos de la venta</caption>
               <thead><tr><th scope="col">{desktopView ? 'Producto' : 'Presentación y producto'}</th><th scope="col">{desktopView ? 'Cant.' : 'Cantidad'}</th><th scope="col">Precio</th><th scope="col">{desktopView ? 'Desc.' : 'Descuento'}</th><th scope="col">Subtotal</th></tr></thead>
               <tbody>{details.map((detail, index) => <tr key={index}>
@@ -239,7 +240,7 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
 
       </div>
       {desktopView && <footer className="sale-detail-actions">
-        <button type="button" className="fel-secondary-button" disabled={saving || certifying} onClick={() => setPrinting(true)} aria-haspopup="dialog">Imprimir</button>
+        <Button variant="secondary" className="fel-secondary-button" disabled={saving || certifying} onClick={() => setPrinting(true)} aria-haspopup="dialog">Imprimir</Button>
         <button type="button" className="wa-send-button" disabled={saving || certifying} onClick={() => setSharing(true)} aria-haspopup="dialog"><WhatsAppIcon />Compartir</button>
         {invoiceAction}
 
@@ -251,7 +252,7 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   {certificationOpen && <dialog ref={certificationDialog} className="wa-receipt-dialog sale-certification-dialog" aria-labelledby="sale-certification-title"
     onCancel={event => { event.preventDefault(); if (!certifying) setCertificationOpen(false) }}>
     <header className="sale-certification-dialog-header"><h2 id="sale-certification-title">Factura · Venta #{sale.id_ventas}</h2>
-      <button type="button" disabled={certifying} aria-label="Cerrar certificación" onClick={() => setCertificationOpen(false)}>×</button>
+      <button className="icon-btn" type="button" disabled={certifying} aria-label="Cerrar certificación" onClick={() => setCertificationOpen(false)}>×</button>
     </header>
     {certificationPanel}
   </dialog>}
@@ -262,20 +263,20 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
     <section className="sales-card sale-payment">
       <div className="sale-detail-title-row"><h2 id="sale-abono-title" ref={paymentHeading} tabIndex={-1}><span className="sale-abono-title-prefix">{sale.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'} · </span>{sale.cliente}</h2>
         {!desktopView && <span className="sale-payments-header-share" ref={setPaymentShareTarget} />}
-        <button type="button" className="sale-detail-close" disabled={saving} onClick={() => setPaymentOpen(false)} aria-label="Cerrar pagos">×</button>
+        <button type="button" className="sale-detail-close icon-btn" disabled={saving} onClick={() => setPaymentOpen(false)} aria-label="Cerrar pagos">×</button>
       </div>
       <p>Saldo pendiente: <strong>{money.format(sale.saldo_pendiente)}</strong></p>
     <SalePaymentsHistory saleId={sale.id_ventas} onHasPaymentsChange={setHasPayments} mobileShareTarget={!desktopView ? paymentShareTarget : null}
-      mobileAction={(sale.saldo_pendiente > 0 || uncertain) && <button type="button" disabled={saving || (!uncertain && (loading || !!detailError))} onClick={() => setMobilePaymentOpen(true)}>Pagar</button>} />
+      mobileAction={(sale.saldo_pendiente > 0 || uncertain) && <Button variant="primary" disabled={saving || (!uncertain && (loading || !!detailError))} onClick={() => setMobilePaymentOpen(true)}>Pagar</Button>} />
     {(sale.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={sale.cliente} busy={saving} className="sales-page sale-list-page" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form noValidate id={`sale-abono-form-${sale.id_ventas}`} className={`sale-abono-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
       <fieldset className="sales-fields" disabled={saving || uncertain || loading || !!detailError}>
         <legend className="sale-abono-form-legend">Registrar abono en efectivo</legend><div className="sale-abono-mobile-form-heading"><strong>Registrar abono</strong><span className="sale-abono-mobile-balance">Saldo: <strong>{money.format(sale.saldo_pendiente)}</strong></span></div><div className="sale-payment-fields">
           <label>Monto (Q)<input ref={paymentAmount} inputMode="decimal" value={amount} aria-invalid={!!paymentIssues.amount} aria-describedby={paymentIssues.amount ? `sale-abono-amount-error-${sale.id_ventas}` : undefined} onChange={event => setAmount(event.target.value)} required maxLength={12} placeholder="0.00" />{paymentIssues.amount && <span className="sale-payment-field-error" id={`sale-abono-amount-error-${sale.id_ventas}`} role="alert">{paymentIssues.amount}</span>}</label>
           <label>Observación<input ref={paymentNote} value={note} aria-invalid={!!paymentIssues.note} aria-describedby={paymentIssues.note ? `sale-abono-note-error-${sale.id_ventas}` : undefined} onChange={event => setNote(event.target.value)} maxLength={100} />{paymentIssues.note && <span className="sale-payment-field-error" id={`sale-abono-note-error-${sale.id_ventas}`} role="alert">{paymentIssues.note}</span>}</label>
-        </div><button className="payment-inline-submit" type="submit">{saving ? 'Registrando abono…' : 'Registrar abono'}</button>
+        </div><Button variant="primary" className="payment-inline-submit" type="submit">{saving ? 'Registrando abono…' : 'Registrar abono'}</Button>
       </fieldset>
       {error && <p role="alert">{error}</p>}
-      {uncertain && <button className="payment-inline-submit" type="submit" disabled={saving}>{saving ? "Consultando abono…" : "Reintentar el mismo abono"}</button>}
+      {uncertain && <Button variant="primary" className="payment-inline-submit" type="submit" disabled={saving}>{saving ? "Consultando abono…" : "Reintentar el mismo abono"}</Button>}
     </form></MobileAbonoDialog>}
     </section>
   </dialog>}

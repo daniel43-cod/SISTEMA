@@ -8,6 +8,7 @@ import { amountCents } from '../utils/purchaseValidation'
 import { createOperationId } from '../../sales/utils/operationId'
 import type { Purchase, PurchaseDetail } from '../types/purchase'
 import { useRef } from 'react'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PurchaseDetails({ purchase, token, canPay, onClose, onPaid, onUnauthorized }: {
@@ -97,15 +98,15 @@ export function PurchaseDetails({ purchase, token, canPay, onClose, onPaid, onUn
   return createPortal(<><dialog ref={dialogRef} className="purchases-page purchase-panel purchase-detail-dialog" aria-labelledby="purchase-detail-title" onCancel={event => { event.preventDefault(); if (!busy.current) onClose() }}>
     <div className="purchase-panel-heading purchase-detail-heading"><h2 id="purchase-detail-title">{purchase.nombre_proveedor}</h2>
       <span className="purchase-detail-reference">Compra #{purchase.id_compra}</span>
-      <button type="button" className="purchase-detail-close" aria-label="Cerrar detalle" title="Cerrar detalle" disabled={saving} onClick={onClose}>×</button></div>
+      <button type="button" className="purchase-detail-close icon-btn" aria-label="Cerrar detalle" title="Cerrar detalle" disabled={saving} onClick={onClose}>×</button></div>
 
     <div className="purchase-payment-actions">
       <span className={'purchase-payment-status ' + (purchase.saldo_pendiente > 0 ? 'is-pending' : 'is-paid')}>{purchase.saldo_pendiente > 0 ? 'Pendiente' : 'Cancelada'}</span>
-      <button type="button" ref={paymentsTrigger} onClick={() => setPaymentsOpen(true)}>{purchase.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'}</button>
+      <Button variant="secondary" ref={paymentsTrigger} onClick={() => setPaymentsOpen(true)}>{purchase.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'}</Button>
     </div>
     {loading && <p role="status">Cargando detalle…</p>}
     {error && <p role="alert" className="purchase-error">{error}</p>}
-    {!loading && !items.length && error && <button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</button>}
+    {!loading && !items.length && error && <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar detalle</Button>}
     {!loading && items.length > 0 && <div className="purchase-table-scroll purchase-detail-cards"><table>
       <thead><tr><th>Producto</th><th>Unidades</th><th>Total de línea</th></tr></thead>
       <tbody>{items.map(row => <tr key={row.id_detalle_compra}><td data-label="Producto">{row.nombre_producto}</td>
@@ -116,10 +117,10 @@ export function PurchaseDetails({ purchase, token, canPay, onClose, onPaid, onUn
   {paymentsOpen && <dialog ref={paymentsDialog} className="purchases-page purchase-panel purchase-detail-dialog purchase-payments-dialog" aria-labelledby="purchase-payments-title"
     onCancel={event => { event.preventDefault(); if (!busy.current) setPaymentsOpen(false) }}>
     <div className="purchase-panel-heading"><h2 id="purchase-payments-title"><span className="purchase-payments-title-prefix">{purchase.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'} · </span>{purchase.nombre_proveedor}</h2>
-      <button type="button" className="purchase-detail-close" aria-label="Cerrar pagos" disabled={saving} onClick={() => setPaymentsOpen(false)}>×</button></div>
+      <button type="button" className="purchase-detail-close icon-btn" aria-label="Cerrar pagos" disabled={saving} onClick={() => setPaymentsOpen(false)}>×</button></div>
     <p className="purchase-payments-external-balance">Saldo pendiente: <strong>{money.format(purchase.saldo_pendiente)}</strong></p>
     <PurchasePaymentsHistory token={token} purchaseId={purchase.id_compra} onUnauthorized={onUnauthorized} onHasPaymentsChange={setHasPayments}
-      mobileAction={(purchase.saldo_pendiente > 0 || uncertain) && <button className="purchase-primary" type="button" disabled={saving || (!canPay && !uncertain)} onClick={() => setMobilePaymentOpen(true)}>Pagar</button>} />
+      mobileAction={(purchase.saldo_pendiente > 0 || uncertain) && <Button variant="primary" className="purchase-primary" disabled={saving || (!canPay && !uncertain)} onClick={() => setMobilePaymentOpen(true)}>Pagar</Button>} />
     {error && <p role="alert" className="purchase-error">{error}</p>}
     {!canPay && purchase.saldo_pendiente > 0 && !uncertain && <p>Abre la caja para poder abonar la compra.</p>}
     {(purchase.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={purchase.nombre_proveedor} busy={saving} className="purchases-page" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form id={`purchase-abono-form-${purchase.id_compra}`} className={`purchase-payment-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
@@ -127,7 +128,7 @@ export function PurchaseDetails({ purchase, token, canPay, onClose, onPaid, onUn
         <legend className="purchase-payment-heading">Registrar abono <span className="purchase-payment-balance">Saldo: <strong>{money.format(purchase.saldo_pendiente)}</strong></span></legend>
         <label>Monto<input inputMode="decimal" readOnly={uncertain} placeholder="Ej. 250.00" value={payment} onChange={e => setPayment(e.target.value)} required /></label>
         <label>Observación<input readOnly={uncertain} maxLength={100} placeholder="Ej. Abono en efectivo (opcional)" value={note} onChange={e => setNote(e.target.value)} /></label>
-        <button className="purchase-primary payment-inline-submit" type="submit">{saving ? 'Guardando…' : uncertain ? 'Reintentar abono' : 'Registrar abono'}</button>
+        <Button variant="primary" className="purchase-primary payment-inline-submit" type="submit">{saving ? 'Guardando…' : uncertain ? 'Reintentar abono' : 'Registrar abono'}</Button>
       </fieldset>
     </form>{mobilePaymentOpen && error && <p role="alert" className="purchase-error">{error}</p>}</MobileAbonoDialog>}
   </dialog>}</>, document.body)

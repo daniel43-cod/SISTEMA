@@ -1,6 +1,6 @@
 import type { StaffRole } from '../../features/auth/types/auth.ts'
 
-export type StaffSection = 'ventas' | 'listado-ventas' | 'caja' | 'pedidos' | 'productos' | 'inventario' | 'compras' | 'gastos' | 'cuentas' | 'clientes' | 'usuarios' | 'reportes' | 'configuracion'
+export type StaffSection = 'ventas' | 'listado-ventas' | 'caja' | 'pedidos' | 'productos' | 'inventario' | 'compras' | 'gastos' | 'cuentas' | 'clientes' | 'usuarios' | 'reportes'
 export type StaffNavigationItem = {
   id: StaffSection
   label: string
@@ -25,7 +25,6 @@ export const staffNavigation: readonly StaffNavigationItem[] = [
   { id: 'clientes', label: 'Clientes', group: 'Administración', description: '', roles: admin },
   { id: 'usuarios', label: 'Usuarios', group: 'Administración', description: 'Consulta y creación de usuarios internos.', roles: admin },
   { id: 'reportes', label: 'Reportes', group: 'Administración', description: 'Consulta de ventas, caja e inventario.', roles: admin },
-  { id: 'configuracion', label: 'Configuración', group: 'Administración', description: 'Datos del negocio, usuarios, roles y permisos.', roles: admin },
 ]
 
 export function getStaffNavigation(role: StaffRole) {

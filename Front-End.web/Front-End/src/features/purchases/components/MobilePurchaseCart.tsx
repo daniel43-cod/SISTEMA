@@ -6,6 +6,7 @@ import type { PurchaseLine } from '../types/purchase'
 import { PurchaseUnitCost } from './PurchaseUnitCost'
 import { amountCents } from '../utils/purchaseValidation'
 import { PurchaseCheckoutDialog } from './PurchaseCheckoutDialog'
+import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function MobilePurchaseCart({ products, lines, onChange, onSupplier, total, paid, onPaid, saving, onClose, onRegister, formError, uncertain }: {
@@ -63,10 +64,10 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
   return <div className="purchase-mobile-cart">
     <div className="purchase-cart-header">
     <div className="purchase-cart-top">
-      <button type="button" onClick={onSupplier}>Ver proveedor</button>
+      <Button variant="text" onClick={onSupplier}>Ver proveedor</Button>
       <p>Total<strong>{money.format(total / 100)}</strong></p>
-      <button type="button" className="purchase-primary" disabled={!selected.length || saving} onClick={() => setCheckoutOpen(true)}>Pagar</button>
-      <button type="button" className="purchase-cart-close" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={saving} onClick={onClose}>×</button>
+      <Button variant="primary" className="purchase-primary" disabled={!selected.length || saving} onClick={() => setCheckoutOpen(true)}>Pagar</Button>
+      <button type="button" className="purchase-cart-close icon-btn" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={saving} onClick={onClose}>×</button>
     </div>
     <div className="purchase-cart-search">
       <input ref={search} aria-label="Buscar producto" placeholder="Buscar producto" value={query}
@@ -95,10 +96,10 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
       <div><strong>{line.nombre}</strong><strong>{money.format((amountCents(line.total) ?? 0) / 100)}</strong></div>
       <p>Costo unitario (estimado): <PurchaseUnitCost line={line} /></p>
       <div className="purchase-cart-controls">
-        <button type="button" aria-label={'Reducir unidades de ' + line.nombre} onClick={() => quantity(line, -1)}>−</button>
+        <button className="stepper-btn" type="button" aria-label={'Reducir unidades de ' + line.nombre} onClick={() => quantity(line, -1)}>−</button>
         <strong>{line.cantidad}</strong>
-        <button type="button" aria-label={'Aumentar unidades de ' + line.nombre} onClick={() => quantity(line, 1)}>+</button>
-        <button type="button" onClick={() => { setDraft({ ...line }); setError('') }}>Editar</button>
+        <button className="stepper-btn" type="button" aria-label={'Aumentar unidades de ' + line.nombre} onClick={() => quantity(line, 1)}>+</button>
+        <Button variant="secondary" size="sm" onClick={() => { setDraft({ ...line }); setError('') }}>Editar</Button>
         <button type="button" aria-label={'Quitar ' + line.nombre} onClick={() => onChange(selected.filter(p => p.idProducto !== line.idProducto))}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
         </button>
@@ -122,7 +123,7 @@ export function MobilePurchaseCart({ products, lines, onChange, onSupplier, tota
         <label>Total de línea (Q)<input inputMode="decimal" value={draft.total} onChange={e => setDraft({ ...draft, total: e.target.value })} /></label></div>
         <p>Costo unitario (estimado): <PurchaseUnitCost line={draft} /></p>
         {error && <p role="alert">{error}</p>}
-        <div className="purchase-cart-editor-actions"><button type="button" onClick={() => setDraft(null)}>Cancelar</button><button type="button" onClick={finish}>Agregar</button></div>
+        <div className="purchase-cart-editor-actions"><Button variant="secondary" onClick={() => setDraft(null)}>Cancelar</Button><Button variant="primary" onClick={finish}>Agregar</Button></div>
       </section>
     </div>, document.body)}
   </div>

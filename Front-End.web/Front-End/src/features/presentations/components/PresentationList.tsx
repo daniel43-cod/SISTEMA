@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 ﻿import { RowDetails } from '../../../shared/ui/RowDetails'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import type { PresentationResponse } from '../types/presentation'
+import { Button } from '../../../shared/ui/Button'
 
 type Props = {
   createAction?: ReactNode
@@ -34,7 +35,7 @@ export function PresentationList({ items, loading, error, onReload, onEdit, onSt
         <RowDetails compact name={item.descripcion} type="presentación"  disabled={editing || loading || pending}
           fields={[{ label: 'Estado', value: item.estado ? 'Activo' : 'Inactivo' }]}
           onEdit={onEdit ? () => onEdit(item) : undefined} editDisabled={!item.estado}
-          actions={onStateChange && <button type="button" className={item.estado ? 'catalog-detail-deactivate' : 'catalog-detail-activate'} disabled={editing || loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar presentación' : 'Activar presentación'}</button>} />
+          actions={onStateChange && <Button variant={item.estado ? 'danger' : 'primary'} className={item.estado ? 'catalog-detail-deactivate' : 'catalog-detail-activate'} disabled={editing || loading || pending} onClick={() => onStateChange(item)}>{item.estado ? 'Desactivar presentación' : 'Activar presentación'}</Button>} />
       </li>)}
     </ul>
         <ul className="presentation-list-items">
@@ -43,9 +44,9 @@ export function PresentationList({ items, loading, error, onReload, onEdit, onSt
                         <strong>{item.descripcion}</strong>
             <div className="presentation-row-actions">
 
-              {onEdit && <button type="button" className="presentation-edit-button" disabled={!item.estado || editing || pending}
-                aria-label={'Editar ' + item.descripcion} onClick={() => onEdit(item)}>Editar</button>}
-              {onStateChange && <button type="button" className={`presentation-state-button ${item.estado ? 'presentation-state-active' : 'presentation-state-inactive'}`} disabled={editing || pending || loading}
+              {onEdit && <Button variant="secondary" size="sm" className="presentation-edit-button" disabled={!item.estado || editing || pending}
+                aria-label={'Editar ' + item.descripcion} onClick={() => onEdit(item)}>Editar</Button>}
+              {onStateChange && <button type="button" className={`presentation-state-button ${item.estado ? 'presentation-state-active' : 'presentation-state-inactive'} status-toggle`} disabled={editing || pending || loading}
                 aria-pressed={item.estado} title={item.estado ? 'Desactivar presentación' : 'Activar presentación'}
                 aria-label={`${item.estado ? 'Activo' : 'Inactivo'}: ${item.descripcion}. ${item.estado ? 'Desactivar' : 'Activar'} presentación`}
                 onClick={() => onStateChange(item)}>{item.estado ? 'Activo' : 'Inactivo'}</button>}

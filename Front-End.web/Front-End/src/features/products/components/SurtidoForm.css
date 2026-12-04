@@ -1,26 +1,27 @@
-.surtido-form { display: grid; gap: 20px; min-width: 0; }
-.surtido-section { display: grid; gap: 14px; min-width: 0; padding: 18px; border: 1px solid var(--color-border); border-radius: 12px; }
+.surtido-form { display: grid; gap: var(--space-6); min-width: 0; }
+.surtido-section { display: grid; gap: var(--space-4); min-width: 0; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--radius-card); }
 .surtido-section legend { padding: 0 6px; font-weight: 650; }
 .surtido-identity { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.surtido-presentation { display: grid; grid-template-columns: minmax(160px, 2fr) repeat(2, minmax(100px, 1fr)) 44px; align-items: end; gap: 12px; }
-.surtido-form .input { border: 1px solid var(--color-border); border-radius: 10px; min-width: 0; }
-.surtido-selected, .surtido-suggestions { padding: 0; margin: 0; list-style: none; display: grid; gap: 8px; }
-.surtido-selected li, .surtido-suggestions button { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--color-border); border-radius: 10px; padding: 8px 14px; background: white; }
+.surtido-presentation { display: grid; grid-template-columns: minmax(160px, 2fr) repeat(2, minmax(100px, 1fr)) 44px; align-items: end; gap: var(--space-3); }
+.surtido-form .input { border: 1px solid var(--color-border); border-radius: var(--radius-control); min-width: 0; }
+.surtido-selected, .surtido-suggestions { padding: 0; margin: 0; list-style: none; display: grid; gap: var(--space-2); }
+.surtido-selected li, .surtido-suggestions button:where(:not(.btn)) { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-control); padding: 8px 14px; background: white; }
 .surtido-suggestions { max-height: 280px; overflow-y: auto; }
-.surtido-suggestions button { width: 100%; text-align: left; color: var(--color-primary); min-height: 44px; cursor: pointer; font: inherit; }
+.surtido-suggestions button:where(:not(.btn)) { width: 100%; text-align: left; color: var(--color-primary); min-height: 44px; cursor: pointer; font: inherit; }
+.surtido-suggestions button.btn { width: 100%; }
 .surtido-selected strong { overflow-wrap: anywhere; }
-.surtido-selected button, .surtido-remove { border: 0; background: transparent; color: var(--color-danger); min-width: 44px; min-height: 44px; font-size: 24px; cursor: pointer; }
-.surtido-help { margin: 0; color: var(--color-muted); font-size: .85rem; }
-.surtido-secondary { width: auto; justify-self: start; min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: 10px; background: white; padding: 8px 14px; color: var(--color-primary); font: inherit; cursor: pointer; }
-.surtido-actions { display: flex; justify-content: flex-end; gap: 12px; }
-.surtido-actions .button { width: auto; min-height: 44px; }
-.surtido-form button:disabled { opacity: .55; cursor: not-allowed; }
-.surtido-form button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.product-create-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.product-create-actions .surtido-create-button { position: static; display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: #fff; font: inherit; font-size: .9375rem; font-weight: 600; box-shadow: none; }
+.surtido-selected button:where(:not(.btn)), .surtido-remove { border: 0; background: transparent; color: var(--color-danger); min-width: 44px; min-height: 44px; font-size: var(--font-xl); cursor: pointer; }
+.surtido-selected button.btn { min-width: 44px; }
+.surtido-help { margin: 0; color: var(--color-muted); font-size: var(--font-sm); }
+.surtido-secondary { width: auto; justify-self: start; }
+.surtido-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
+.surtido-form button:where(:not(.btn)):disabled { opacity: .55; cursor: not-allowed; }
+.surtido-form button:where(:not(.btn)):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.product-create-actions { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.product-create-actions .surtido-create-button { position: static; display: inline-flex; align-items: center; gap: var(--space-2); width: auto; height: auto; min-height: 44px; padding: 0 18px; border: 1px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: #fff; font: inherit; font-size: var(--font-md); font-weight: 600; box-shadow: none; }
 .product-create-actions .surtido-create-button:hover:not(:disabled) { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
 .product-create-actions .surtido-create-button span { font-size: inherit; line-height: 1.2; }
-.product-create-actions .surtido-create-button span[aria-hidden] { font-size: 20px; }
+.product-create-actions .surtido-create-button span[aria-hidden] { font-size: var(--font-lg); }
 @media (max-width: 800px) {
   .surtido-identity { grid-template-columns: minmax(0, 1fr); }
   .surtido-section { padding: 14px; }
@@ -33,10 +34,11 @@
 .surtido-mobile-save-target, .surtido-remove-mobile { display: none; }
 @media (max-width: 800px) {
   .surtido-mobile-save-target { display: inline-flex; }
-  .surtido-mobile-save-target .button { width: auto; min-height: 44px; padding: 8px 12px; margin: 0; font-size: .8rem; white-space: nowrap; }
+  .surtido-mobile-save-target .btn { min-height: 36px; padding: 0 14px; font-size: var(--font-sm); white-space: nowrap; }
   .surtido-footer-save.is-in-header, .surtido-form .surtido-help, .surtido-form .surtido-label-desktop, .surtido-selected .surtido-remove-desktop { display: none; }
   .surtido-selected .surtido-remove-mobile { display: block; }
-  .surtido-selected button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .surtido-selected button:where(:not(.btn)) { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .surtido-selected button.btn { flex-shrink: 0; }
 }
 @media (max-width: 800px) {
   .surtido-form.is-creating .surtido-selection-help,

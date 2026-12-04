@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { ApiError } from '../../../shared/api/ApiError'
 import { ChatSendError, deleteChat, listChats, listMessages, sendChat } from '../api/customerChatApi'
 import type { Chat, ChatMessage } from '../api/customerChatApi'
+import { Button } from '../../../shared/ui/Button'
 
 function ChatThread({ token, conversationId, onConversation, onBusy, onUnauthorized, refreshVersion }: {
   token: string; conversationId: number | null; onConversation: (id: number, notice?: string) => void
@@ -80,7 +81,7 @@ function ChatThread({ token, conversationId, onConversation, onBusy, onUnauthori
   }
   return <div className="customer-chat-thread">
     <div className="customer-chat-messages" aria-label="Mensajes de la conversación">
-      {hasOlder && <button type="button" disabled={loading || sending} onClick={() => void older()}>Ver mensajes anteriores</button>}
+      {hasOlder && <Button variant="secondary" size="sm" disabled={loading || sending} onClick={() => void older()}>Ver mensajes anteriores</Button>}
       {loading && <p role="status">Cargando mensajes…</p>}
       {!loading && !messages.length && !error && <p>¿En qué podemos ayudarte? Escribí tu consulta sobre nuestros productos.</p>}
       {messages.map(message => <div key={message.idMensaje} className="customer-chat-turn">
@@ -98,7 +99,7 @@ function ChatThread({ token, conversationId, onConversation, onBusy, onUnauthori
       <label htmlFor="customer-chat-input">Tu mensaje</label>
       <textarea id="customer-chat-input" rows={2} maxLength={2000} value={draft}
         placeholder="Escribí tu consulta…" disabled={sending} onChange={event => setDraft(event.target.value)} />
-      <button type="submit" disabled={sending || loading || blocked || !draft.trim()}>{sending ? 'Enviando…' : 'Enviar'}</button>
+      <Button variant="primary" type="submit" disabled={sending || loading || blocked || !draft.trim()}>{sending ? 'Enviando…' : 'Enviar'}</Button>
     </form>
   </div>
 }
@@ -179,7 +180,7 @@ export function CustomerChat({ token, onUnauthorized, email }: { token: string; 
           <path d="M3 11a9 9 0 1 1 2.7 7M3 4v7h7" /><path d="M12 7v5l3 2" />
         </svg>
       </button>
-      <button type="button" disabled={sending || deleting !== null} onClick={onUnauthorized}>Salir</button>
+      <Button variant="text" disabled={sending || deleting !== null} onClick={onUnauthorized}>Salir</Button>
     </div>
     {loading && <p role="status">Cargando chats…</p>}
     {error && <p role="alert" className="customer-login-error">{error}</p>}
@@ -201,7 +202,7 @@ export function CustomerChat({ token, onUnauthorized, email }: { token: string; 
         </button>
       </div>)}
       {deleting !== null && <p role="status">Borrando conversación…</p>}
-      {hasMore && <button type="button" disabled={sending || loading || deleting !== null} onClick={() => setPage(v => v + 1)}>Más chats</button>}
+      {hasMore && <Button variant="secondary" size="sm" disabled={sending || loading || deleting !== null} onClick={() => setPage(v => v + 1)}>Más chats</Button>}
     </nav>}
     {notice && <p role="status">{notice}</p>}
     {ready && <div className="customer-chat-thread-container" inert={deleting !== null}><ChatThread key={selected ?? 'new'} token={token} conversationId={selected}

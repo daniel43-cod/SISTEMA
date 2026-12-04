@@ -13,7 +13,6 @@ const paths: Record<StaffSection, string> = {
   clientes: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M17 8h5M17 12h5',
   usuarios: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M17 11h6',
   reportes: 'M4 3v18h17M8 16v-5M13 16V7M18 16V4',
-  configuracion: 'M4 7h16M4 17h16M8 4v6M16 14v6',
 }
 export function NavigationIcon({ section }: { section: StaffSection }) {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"

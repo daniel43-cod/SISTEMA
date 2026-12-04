@@ -9,6 +9,7 @@ import { refreshCostNotifications } from '../../cost-notifications/api/costNotif
 import { usePresentations } from '../../presentations/hooks/usePresentations'
 import type { ProductDetail } from '../types/product'
 import { ProductImagePicker } from './ProductImagePicker'
+import { Button } from '../../../shared/ui/Button'
 
 export function EditProductForm({ product, onSaved, onCancel, onPending, focusPresentations = false }: {
   focusPresentations?: boolean; product: ProductDetail; onSaved: () => void; onCancel: () => void; onPending: (value: boolean) => void
@@ -96,22 +97,22 @@ export function EditProductForm({ product, onSaved, onCancel, onPending, focusPr
           <label className="field"><span>Unidades<span className="product-edit-units-desktop"> equivalentes</span></span><input required type="number" min="1" max="2147483647" step="1" value={row.units} onChange={event => changeRow(row.key, { units: event.target.value })} /></label>
           <label className="field">Precio de venta (Q)<input required type="number" min="0.01" step="0.01" value={row.price} onChange={event => changeRow(row.key, { price: event.target.value })} /></label>
           <label><input type="checkbox" checked={row.active} onChange={event => changeRow(row.key, { active: event.target.checked })} /> Activa</label>
-          {!row.id && <button type="button" onClick={() => { setPresentationsChanged(true); setRows(previous => previous.filter(item => item.key !== row.key)) }}>Quitar presentación nueva</button>}
+          {!row.id && <Button variant="secondary" size="sm" onClick={() => { setPresentationsChanged(true); setRows(previous => previous.filter(item => item.key !== row.key)) }}>Quitar presentación nueva</Button>}
         </div>)}
-        <button type="button" disabled={catalog.loading || Boolean(catalog.error) || rows.length >= 100}
-          onClick={() => { setPresentationsChanged(true); setRows(previous => [...previous, { key: `new-${nextKey.current++}`, id: 0, presentation: '', label: '', units: '1', price: '', active: true }]); }}>Agregar presentación</button>
+        <Button variant="secondary" disabled={catalog.loading || Boolean(catalog.error) || rows.length >= 100}
+          onClick={() => { setPresentationsChanged(true); setRows(previous => [...previous, { key: `new-${nextKey.current++}`, id: 0, presentation: '', label: '', units: '1', price: '', active: true }]); }}>Agregar presentación</Button>
         {catalog.loading && <p role="status">Cargando presentaciones…</p>}
-        {catalog.error && <><p role="alert" className="product-error">{catalog.error}</p><button type="button" onClick={catalog.reload}>Reintentar presentaciones</button></>}
+        {catalog.error && <><p role="alert" className="product-error">{catalog.error}</p><Button variant="secondary" onClick={catalog.reload}>Reintentar presentaciones</Button></>}
       </section>
     </fieldset>
     <ProductImagePicker url={imageUrl} file={imageFile} currentImage={!imageChanged ? product.imagen ?? undefined : undefined}
       disabled={pending} onChange={(url, file) => { setImageUrl(url); setImageFile(file); setImageChanged(true) }} />
     {brands.loading && <p role="status">Cargando marcas…</p>}
-    {brands.error && <><p role="alert" className="product-error">{brands.error}</p><button type="button" disabled={pending} onClick={brands.reload}>Reintentar marcas</button></>}
+    {brands.error && <><p role="alert" className="product-error">{brands.error}</p><Button variant="secondary" disabled={pending} onClick={brands.reload}>Reintentar marcas</Button></>}
     {error && <p role="alert" className="product-error">{error}</p>}
     <div className="product-actions">
-      <button type="submit" disabled={pending || brands.loading || Boolean(brands.error) || !brands.items.some(item => item.idMarca === Number(brand))}>{pending ? 'Guardando…' : 'Guardar cambios'}</button>
-      <button type="button" disabled={pending} onClick={onCancel}>Cancelar</button>
+      <Button variant="primary" type="submit" disabled={pending || brands.loading || Boolean(brands.error) || !brands.items.some(item => item.idMarca === Number(brand))}>{pending ? 'Guardando…' : 'Guardar cambios'}</Button>
+      <Button variant="secondary" disabled={pending} onClick={onCancel}>Cancelar</Button>
     </div>
   </form>
 }

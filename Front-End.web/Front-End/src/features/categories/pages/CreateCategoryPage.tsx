@@ -58,7 +58,7 @@ export function CreateCategoryPage() {
     {stateError && <p className="category-error" role="alert">{stateError}</p>}
     {canEdit && formOpen && <section id="catalog-editor" ref={editor} tabIndex={-1} className="category-card catalog-editor" aria-labelledby="create-category-title">
       <h2 id="create-category-title">{editing ? 'Editar categoría' : 'Crear categoría'}</h2>
-      <button type="button" className="catalog-close" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={closeEditor}><span aria-hidden="true">×</span></button>
+      <button type="button" className="catalog-close icon-btn" aria-label="Cerrar formulario" title="Cerrar formulario" onClick={closeEditor}><span aria-hidden="true">×</span></button>
       <CategoryForm key={editing?.idCategoria ?? 'new'} category={editing}
         onCancel={editing ? closeEditor : undefined}
         onSaved={() => {

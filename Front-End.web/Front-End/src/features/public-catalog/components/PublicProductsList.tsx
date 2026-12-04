@@ -3,6 +3,7 @@ import { CatalogProductCard } from './CatalogProductCard'
 import { MAX_QUANTITY } from '../utils/cart'
 import { CatalogSurtidoCard } from './CatalogSurtidoCard'
 import type { CartItem } from '../types/product'
+import { Button } from '../../../shared/ui/Button'
 
 
 export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
@@ -14,7 +15,7 @@ export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
   return <>
     {loading && <p className="public-catalog-message" role="status">Cargando productos…</p>}
     {!loading && error && <div className="public-catalog-message" role="alert">
-      <p>{error}</p><button type="button" onClick={reload}>Reintentar</button>
+      <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
     </div>}
     {!loading && !error && !items.length && !surtidos.length && <p className="public-catalog-message" role="status">
       No hay productos disponibles en esta página.
@@ -39,20 +40,20 @@ export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
           producto: product.nombre, presentacion: presentation.nombre, precio: presentation.precio }
         const label = product.nombre + ', ' + presentation.nombre
         return <div className="public-quantity" role="group" aria-label={'Cantidad en carrito de ' + label}>
-          <button type="button" aria-label={'Quitar uno: ' + label} disabled={quantity === 0}
+          <button className="stepper-btn" type="button" aria-label={'Quitar uno: ' + label} disabled={quantity === 0}
             onClick={() => setQuantity(cartItem, quantity - 1)}>−</button>
           {mobile ? <input className="public-catalog-quantity-input" aria-label={'Cantidad de ' + label} inputMode="numeric" value={quantity || ''} disabled={!presentation.disponible} maxLength={3} placeholder="0"
             onChange={event => { const raw = event.target.value; if (/^[0-9]*$/.test(raw) && Number(raw) <= MAX_QUANTITY) setQuantity(cartItem, Number(raw || '0')) }} /> : <output aria-label={'Cantidad de ' + label}>{quantity}</output>}
-          <button type="button" aria-label={'Agregar uno: ' + label}
+          <button className="stepper-btn" type="button" aria-label={'Agregar uno: ' + label}
             disabled={!presentation.disponible || quantity >= MAX_QUANTITY}
             onClick={() => setQuantity(cartItem, quantity + 1)}>+</button>
         </div>
       }} />)}
     </ul>}
     <nav className="public-pagination" aria-label="Páginas de productos">
-      <button type="button" disabled={loading || pagina === 1} onClick={() => setPagina(pagina - 1)}>Anterior</button>
+      <Button variant="secondary" disabled={loading || pagina === 1} onClick={() => setPagina(pagina - 1)}>Anterior</Button>
       <span>Página {pagina}</span>
-      <button type="button" disabled={loading || !!error || !hayMas} onClick={() => setPagina(pagina + 1)}>Siguiente</button>
+      <Button variant="secondary" disabled={loading || !!error || !hayMas} onClick={() => setPagina(pagina + 1)}>Siguiente</Button>
     </nav>
   </>
 }

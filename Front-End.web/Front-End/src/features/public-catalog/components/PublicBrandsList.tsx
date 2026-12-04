@@ -1,12 +1,13 @@
 import type { PublicBrand } from '../types/brand'
 import { usePublicBrands } from '../hooks/usePublicBrands'
 import { CatalogImage } from './CatalogImage'
+import { Button } from '../../../shared/ui/Button'
 
 export function PublicBrandsList({ idCategoria, onSelect }: { idCategoria: number; onSelect: (brand: PublicBrand) => void }) {
   const { items, loading, error, reload } = usePublicBrands(idCategoria)
   if (loading) return <p className="public-catalog-message" role="status">Cargando marcas…</p>
   if (error) return <div className="public-catalog-message" role="alert">
-    <p>{error}</p><button type="button" onClick={reload}>Reintentar</button>
+    <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
   </div>
   if (!items.length) return <p className="public-catalog-message" role="status">
     Por ahora no hay marcas disponibles en esta categoría.

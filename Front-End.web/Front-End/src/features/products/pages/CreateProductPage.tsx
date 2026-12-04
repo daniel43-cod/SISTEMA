@@ -61,7 +61,7 @@ export function CreateProductPage() {
     {editor ? <section ref={panel} tabIndex={-1} className="product-card catalog-editor product-create-editor" aria-labelledby="product-title"
       onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); close() } }}>
       <h2 id="product-title">{editor === 'surtido' ? 'Crear surtido' : 'Crear producto'}</h2>
-      <button type="button" className="catalog-close" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={surtidoPending} onClick={close}>×</button>
+      <button type="button" className="catalog-close icon-btn" aria-label="Cerrar formulario" title="Cerrar formulario" disabled={surtidoPending} onClick={close}>×</button>
       {editor === 'surtido' ? <SurtidoForm onPending={setSurtidoPending} onCancel={close} onSaved={() => {
         setNotice('Surtido creado correctamente. Puedes verlo dentro de su marca.'); setRevision(value => value + 1); setEditor(null)
         requestAnimationFrame(() => (mobileView ? add : addSurtido).current?.focus())

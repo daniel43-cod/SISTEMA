@@ -115,11 +115,11 @@ function SaleCatalogCards({ items, surtidos, pagina, hayMas, loading, error, rel
           const label = product.nombre + ', ' + presentation.nombre
           return <div className="sale-catalog-presentation-actions">
             <div className="public-quantity" role="group" aria-label={'Cantidad a agregar de ' + label}>
-              <button type="button" aria-label={'Reducir cantidad de ' + label} disabled={unavailable || alreadyAdded || quantity <= 0}
+              <button className="stepper-btn" type="button" aria-label={'Reducir cantidad de ' + label} disabled={unavailable || alreadyAdded || quantity <= 0}
                 onClick={() => setQuantities(q => ({ ...q, [id]: String(Math.max(0, quantity - 1)) }))}>−</button>
               <input aria-label={'Cantidad de ' + label} inputMode="numeric" value={raw} disabled={unavailable || alreadyAdded}
                 onChange={e => setQuantities(q => ({ ...q, [id]: e.target.value }))} />
-              <button type="button" aria-label={'Aumentar cantidad de ' + label} disabled={unavailable || alreadyAdded || quantity >= max}
+              <button className="stepper-btn" type="button" aria-label={'Aumentar cantidad de ' + label} disabled={unavailable || alreadyAdded || quantity >= max}
                 onClick={() => setQuantities(q => ({ ...q, [id]: String(quantity + 1) }))}>+</button>
             </div>
             {mobile && <output className="sale-catalog-line-total" aria-label={'Total de ' + product.nombre}>

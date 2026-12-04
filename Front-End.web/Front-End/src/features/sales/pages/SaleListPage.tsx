@@ -17,6 +17,7 @@ import type { SaleHistory } from '../api/salesApi'
 
 import './SalesPage.css'
 import './SaleListPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 function SaleFelBadge({ status, loading }: { status?: FelListStatus; loading: boolean }) {
   const view = felStatusView(status, loading)
@@ -228,9 +229,9 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
       {isAdmin && <div className="sale-list-filters sale-date-filters sale-arranged-filters">
 <div className="sale-filter-stack"><div className="sale-user-cash-row"><label>Usuario<select value={userId} disabled={saving || usersLoading} onChange={event => {
           setUserId(event.target.value); setPage(1); setSelected(null); setSuccess('')
-        }}><option value="">Todos</option>{users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label><button type="button" disabled={saving || loading} onClick={() => {
+        }}><option value="">Todos</option>{users.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label><Button variant="secondary" disabled={saving || loading} onClick={() => {
           setSelectedDate(''); setRange(undefined); setUserId(''); setPage(1); setSelected(null); setSuccess('')
-        }}>Caja activa</button></div>
+        }}>Caja activa</Button></div>
 <div className="sale-date-row"><label className="sale-filter-date">Fecha<input type="date" value={selectedDate} min={dateLimits.desde} max={dateLimits.hasta} disabled={saving} onChange={event => {
           const day = event.target.value
           if (day && (day < dateLimits.desde || day > dateLimits.hasta)) return
@@ -248,7 +249,7 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!profitVisible && <path d="m3 3 18 18" />}</svg></button>
 </div></div></div></div>
 {usersLoading && <span role="status">Cargando usuarios…</span>}
-        {usersError && <div role="alert"><p>{usersError}</p><button type="button" disabled={saving} onClick={() => setRevision(v => v + 1)}>Reintentar usuarios</button></div>}
+        {usersError && <div role="alert"><p>{usersError}</p><Button variant="secondary" disabled={saving} onClick={() => setRevision(v => v + 1)}>Reintentar usuarios</Button></div>}
       </div>}
         {!isAdmin && <RefreshButton label="Actualizar ventas" loading={loading || saving} onClick={() => { setPage(1); setRevision(v => v + 1) }} />}
       {onAccountTarget && <div className="sale-list-account-row"><div ref={onAccountTarget} /></div>}
@@ -260,7 +261,7 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
         if (event.key === 'Escape') { setMobileFiltersOpen(false); document.querySelector<HTMLButtonElement>('.sale-mobile-user-filter')?.focus() }
       }}>
         <div className="sale-mobile-filters-heading"><strong>Filtros</strong>
-          <button type="button" aria-label="Cerrar filtros" title="Cerrar filtros" onClick={() => { setMobileFiltersOpen(false); document.querySelector<HTMLButtonElement>('.sale-mobile-user-filter')?.focus() }}>×</button>
+          <button className="icon-btn" type="button" aria-label="Cerrar filtros" title="Cerrar filtros" onClick={() => { setMobileFiltersOpen(false); document.querySelector<HTMLButtonElement>('.sale-mobile-user-filter')?.focus() }}>×</button>
         </div>
         <label>Usuario<select value={userId} disabled={saving || usersLoading} onChange={event => { setUserId(event.target.value); setPage(1); setSelected(null); setSuccess('') }}>
           <option value="">Todos</option>{users.map(user => <option key={user.id} value={user.id}>{user.name}</option>)}
@@ -270,7 +271,7 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
           if (day && (day < dateLimits.desde || day > dateLimits.hasta)) return
           setSelectedDate(day); setRange(day ? { desde: day, hasta: day } : undefined); setPage(1); setSelected(null)
         }} /></label>
-        <button type="button" disabled={saving || loading} onClick={() => { setSelectedDate(''); setRange(undefined); setUserId(''); setPage(1); setSelected(null) }}>Caja activa</button>
+        <Button variant="secondary" disabled={saving || loading} onClick={() => { setSelectedDate(''); setRange(undefined); setUserId(''); setPage(1); setSelected(null) }}>Caja activa</Button>
       </div></dialog>, document.body)}
       {isAdmin && <div className="sale-mobile-summary-card">
         <div><span>Total de ventas</span><strong>{salesVisible ? (salesTotal === null ? '—' : money.format(salesTotal)) : 'Q ••••••'}</strong></div>
@@ -288,8 +289,8 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
         </div>
         <small>Ventas de la página {page}</small>
       </div>
-      {error && <div role="alert" className="sale-list-error"><p>{error}</p><button type="button" onClick={() => setRevision(v => v + 1)}>Reintentar</button></div>}
-      {felStatusesError && <p className="sale-fel-status-error" role="status">No se pudo consultar la certificación. <button type="button" onClick={() => setFelRevision(value => value + 1)}>Reintentar estados FEL</button></p>}
+      {error && <div role="alert" className="sale-list-error"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div>}
+      {felStatusesError && <p className="sale-fel-status-error" role="status">No se pudo consultar la certificación. <Button variant="secondary" size="sm" onClick={() => setFelRevision(value => value + 1)}>Reintentar estados FEL</Button></p>}
       <div className="sale-list-body" aria-busy={loading}>
         {loading ? <p role="status">Cargando ventas…</p> : !error && rows.length === 0 ?
           <p role="status">{isAdmin && range ? 'No hay ventas para los filtros de esa fecha.' : 'No hay ventas para mostrar. La caja puede estar cerrada o aún no tener ventas.'}</p> : !error && <>
@@ -309,7 +310,7 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
                 </button>
                 <div className="sale-mobile-card-options">
                   <span className="sale-mobile-card-seller" title={sale.usuario}>{sale.usuario}</span>
-                  <button type="button" className="sale-more-button" disabled={saving} aria-haspopup="dialog"
+                  <button type="button" className="sale-more-button icon-btn" disabled={saving} aria-haspopup="dialog"
                     aria-label={`Ver detalle y opciones de la venta de ${sale.cliente}`} title="Detalle y opciones"
                     onClick={() => { setSelected(sale); setSuccess('') }}><span aria-hidden="true">⋮</span></button>
                   <span className="sale-mobile-card-time">{Number.isNaN(Date.parse(sale.fecha_venta)) ? 'Hora no disponible' : new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(sale.fecha_venta))}</span>
@@ -345,9 +346,9 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
           </select>
         </label>
         {!error && (page > 1 || hasNext) && <nav className="sales-history-pagination" aria-label="Páginas de ventas">
-          <button type="button" disabled={loading || saving || page === 1} onClick={() => setPage(v => v - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
+          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || page === 1} onClick={() => setPage(v => v - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
           <span>Página {page}</span>
-          <button type="button" disabled={loading || saving || !hasNext} onClick={() => setPage(v => v + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
+          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || !hasNext} onClick={() => setPage(v => v + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
         </nav>}
       </footer>
     </div>

@@ -69,11 +69,11 @@ export function ProductForm({ onSaved }: { onSaved: () => void }) {
       </div>
     </fieldset>
     {loading && <p role="status">Cargando marcas y presentaciones…</p>}
-    {listError && <div role="alert"><p>{listError}</p><Button disabled={pending || loading}
+    {listError && <div role="alert"><p>{listError}</p><Button variant="secondary" disabled={pending || loading}
       onClick={() => { brands.reload(); presentations.reload() }}>Reintentar</Button></div>}
     {!loading && !listError && unavailable && <p role="status">Primero registra marcas y presentaciones en sus apartados.</p>}
     <div className="product-image-column">
-    <ProductImagePicker url={url} file={file} disabled={pending} onChange={(value, image) => { setUrl(value); setFile(image) }} action={<Button type="submit" disabled={pending || loading || !!listError || unavailable}>{pending ? 'Guardando…' : 'Guardar producto'}</Button>} />
+    <ProductImagePicker url={url} file={file} disabled={pending} onChange={(value, image) => { setUrl(value); setFile(image) }} action={<Button variant="primary" type="submit" disabled={pending || loading || !!listError || unavailable}>{pending ? 'Guardando…' : 'Guardar producto'}</Button>} />
 
     </div>
     <fieldset className="product-presentations" disabled={pending || loading || !!listError}>
@@ -100,7 +100,7 @@ export function ProductForm({ onSaved }: { onSaved: () => void }) {
           </svg>
         </button>
       </fieldset>)}
-      <Button disabled={rows.length >= Math.min(100, presentations.items.length)} onClick={() => {
+      <Button variant="secondary" disabled={rows.length >= Math.min(100, presentations.items.length)} onClick={() => {
         setRows(current => [...current, { key: nextKey, presentation: '', units: '', price: '' }]); setNextKey(value => value + 1)
       }}>Agregar presentación</Button>
     </fieldset>

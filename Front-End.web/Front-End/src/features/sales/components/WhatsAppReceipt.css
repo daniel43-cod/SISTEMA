@@ -16,7 +16,7 @@
 .fel-badge { background: #fff4df; color: #975400; font-size: 14px; font-weight: 700; padding: 7px 14px; border-radius: 999px; white-space: nowrap; }
 .fel-badge-success { color: #087347; background: #e1f5e9; }
 .fel-badge-error { color: #a32929; background: #fff0ee; }
-.wa-receipt-dialog button { font: inherit; cursor: pointer; }
+.wa-receipt-dialog button:where(:not(.btn)) { font: inherit; cursor: pointer; }
 .wa-receipt-dialog .fel-toggle { border: 0; background: transparent; color: #075f9f; font-weight: 700; padding: 10px; min-height: 42px; }
 .fel-card-body { margin-top: 22px; }
 .fel-card-body[hidden] { display: none; }
@@ -31,8 +31,8 @@
 .fel-info { display: flex; align-items: flex-start; gap: 14px; background: #f3f6fa; border-radius: 14px; padding: 14px 18px; color: #465366; font-size: 17px; }
 .fel-info svg { color: #0067a8; flex-shrink: 0; margin-top: 3px; }
 .fel-card-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr); gap: 12px; margin-top: 3px; }
-.fel-primary-button, .fel-secondary-button, .fel-card-body button { min-height: 54px; border: 1px solid #bfcee0; border-radius: 14px; padding: 12px 18px; background: white; color: var(--receipt-ink); font-weight: 700; }
-.fel-card-actions .fel-primary-button { background: #0b619a; color: white; border-color: #0b619a; min-height: 60px; font-size: 18px; }
+.fel-primary-button, .fel-secondary-button, .fel-card-body button:where(:not(.btn)) { min-height: 54px; border: 1px solid #bfcee0; border-radius: 14px; padding: 12px 18px; background: white; color: var(--receipt-ink); font-weight: 700; }
+
 .fel-primary-button:hover { filter: brightness(.95); }
 .fel-address { padding: 12px 0; }
 .fel-address summary { color: #0766a4; font-weight: 600; cursor: pointer; }
@@ -50,11 +50,11 @@
 .wa-receipt-dialog .wa-send-button { border: 0; border-radius: 15px; color: #fff; background: #10943b; font-size: 18px; font-weight: 700; min-height: 60px; padding: 14px 26px; }
 .wa-send-button:hover { background: #087d31; }
 .receipt-dialog-footer { text-align: center; padding-top: 23px; }
-.receipt-dialog-footer button { border: 0; background: transparent; color: #5d6b81; font-size: 18px; font-weight: 700; padding: 12px 24px; min-height: 44px; }
+.receipt-dialog-footer button:where(:not(.btn)) { border: 0; background: transparent; color: #5d6b81; font-size: 18px; font-weight: 700; padding: 12px 24px; min-height: 44px; }
 .wa-receipt-error { color: #ab2929; }
 .wa-receipt-status { color: #147243; }
 .fel-pdf-link { display: inline-flex; padding: 12px 0; color: #075f9f; font-weight: 650; }
-.wa-receipt-dialog button:disabled { opacity: .5; cursor: not-allowed; }
+.wa-receipt-dialog button:where(:not(.btn)):disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 540px) {
   .wa-receipt-dialog { padding: 22px 16px; border-radius: 21px; }
   .receipt-dialog-heading { gap: 12px; margin-bottom: 20px; }
@@ -76,7 +76,8 @@
 .sale-certification-dialog:not([open]) { display: none; }
 .sale-certification-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .sale-certification-dialog-header h2 { margin: 0; color: #1f2937; font-size: 22px; }
-.sale-certification-dialog-header > button { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: #f1f5f9; color: #526477; font-size: 26px; }
+.sale-certification-dialog-header > button:where(:not(.btn)) { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 12px; background: #f1f5f9; color: #526477; font-size: 26px; }
+.sale-certification-dialog-header > button.btn { width: 44px; }
 .sale-certification-dialog .fel-certification-panel { margin: 0; }
 
 .wa-receipt-dialog .receipt-mobile-close { display: none; }

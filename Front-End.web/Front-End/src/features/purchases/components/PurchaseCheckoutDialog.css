@@ -1,14 +1,14 @@
-.purchase-checkout-dialog { position: fixed; top: var(--purchase-checkout-top, 12px); bottom: auto; width: min(460px, calc(100vw - 24px)); max-height: var(--purchase-checkout-height, calc(100dvh - 24px)); overflow: auto; box-sizing: border-box; margin: 0 auto; border: 1px solid var(--color-border); border-radius: 18px; padding: 20px; background: #fff; color: var(--color-text); }
+.purchase-checkout-dialog { position: fixed; top: var(--purchase-checkout-top, 12px); bottom: auto; width: min(460px, calc(100vw - 24px)); max-height: var(--purchase-checkout-height, calc(100dvh - 24px)); overflow: auto; box-sizing: border-box; margin: 0 auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 20px; background: #fff; color: var(--color-text); }
 .purchase-checkout-dialog::backdrop { background: #0f172a80; }
-.purchase-checkout-dialog form { display: grid; gap: 16px; }
-.purchase-checkout-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.purchase-checkout-dialog h2 { margin: 0; font-size: 1.2rem; }
-.purchase-checkout-dialog p { display: flex; justify-content: space-between; gap: 12px; margin: 0; }
-.purchase-checkout-total strong { color: var(--color-primary); font-size: 1.4rem; }
-.purchase-checkout-dialog label { display: grid; gap: 8px; font-size: .9rem; }
-.purchase-checkout-dialog input { box-sizing: border-box; width: 100%; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: 12px; padding: 12px; font: inherit; font-size: 16px; }
-.purchase-checkout-dialog button { min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: 10px; padding: 10px 14px; font: inherit; background: #fff; color: var(--color-primary); cursor: pointer; }
-.purchase-checkout-dialog footer { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
-.purchase-checkout-dialog button[type=submit] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
-.purchase-checkout-dialog button:disabled { opacity: .5; cursor: default; }
-.purchase-checkout-dialog .purchase-checkout-error { color: var(--color-danger); font-size: .85rem; }
+.purchase-checkout-dialog form { display: grid; gap: var(--space-4); }
+.purchase-checkout-dialog header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.purchase-checkout-dialog h2 { margin: 0; font-size: var(--font-lg); }
+.purchase-checkout-dialog p { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0; }
+.purchase-checkout-total strong { color: var(--color-primary); font-size: var(--font-xl); }
+.purchase-checkout-dialog label { display: grid; gap: var(--space-2); font-size: var(--font-sm); }
+.purchase-checkout-dialog input { box-sizing: border-box; width: 100%; min-height: 48px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); padding: 12px; font: inherit; font-size: var(--font-md); }
+.purchase-checkout-dialog button:where(:not(.btn)) { min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); padding: 10px 14px; font: inherit; background: #fff; color: var(--color-primary); cursor: pointer; }
+.purchase-checkout-dialog footer { display: flex; justify-content: flex-end; gap: var(--space-3); flex-wrap: wrap; }
+.purchase-checkout-dialog button:where(:not(.btn))[type=submit] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+.purchase-checkout-dialog button:where(:not(.btn)):disabled { opacity: .5; cursor: default; }
+.purchase-checkout-dialog .purchase-checkout-error { color: var(--color-danger); font-size: var(--font-sm); }

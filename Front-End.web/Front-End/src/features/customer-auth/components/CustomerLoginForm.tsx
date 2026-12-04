@@ -5,6 +5,7 @@ import { registerCustomer } from '../api/customerRegistrationApi'
 import { validateCustomerCredentials } from '../schemas/customerSession'
 import { validateCustomerRegistration } from '../schemas/customerRegistration'
 import type { CustomerSession } from '../types/customerAuth'
+import { Button } from '../../../shared/ui/Button'
 
 export function CustomerLoginForm({ onLogin }: { onLogin: (session: CustomerSession) => void }) {
   const [registering, setRegistering] = useState(false)
@@ -77,11 +78,11 @@ export function CustomerLoginForm({ onLogin }: { onLogin: (session: CustomerSess
         <PasswordToggle visible={showConfirmation} onToggle={() => setShowConfirmation(value => !value)} controls={id + '-confirm'} confirmation />
         </div>
       </>}
-      <button type="submit">{loading ? registering ? 'Creando cuenta…' : 'Iniciando sesión…' : registering ? 'Crear cuenta' : 'Iniciar sesión'}</button>
+      <Button variant="primary" block type="submit">{loading ? registering ? 'Creando cuenta…' : 'Iniciando sesión…' : registering ? 'Crear cuenta' : 'Iniciar sesión'}</Button>
     </fieldset>
     {error && <p className="customer-login-error" role="alert">{error}</p>}
     <p className="customer-auth-switch">{registering ? '¿Ya tienes una cuenta?' : '¿No tienes una cuenta?'}{' '}
-      <button type="button" disabled={loading} onClick={() => changeMode(!registering)}>{registering ? 'Inicia sesión' : 'Crear cuenta'}</button>
+      <Button variant="text" disabled={loading} onClick={() => changeMode(!registering)}>{registering ? 'Inicia sesión' : 'Crear cuenta'}</Button>
     </p>
   </form>
 }

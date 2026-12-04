@@ -12,6 +12,7 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { checkExpenseCash, createExpense, listExpenses } from '../api/expensesApi'
 import { buildExpense } from '../utils/expenseValidation'
 import './ExpensesPage.css'
+import { Button } from '../../../shared/ui/Button'
 
 export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } = {}) {
   const { session, logout } = useAuth()
@@ -207,7 +208,7 @@ export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } =
           Registrar gasto
         </button>
       {usersLoading && <p role="status">Cargando usuarios…</p>}
-      {usersError && <div role="alert"><p>{usersError}</p><button type="button" onClick={() => setUsersRevision(v => v + 1)}>Reintentar usuarios</button></div>}
+      {usersError && <div role="alert"><p>{usersError}</p><Button variant="secondary" onClick={() => setUsersRevision(v => v + 1)}>Reintentar usuarios</Button></div>}
     </div>
     <div className="expense-total-card">
       <div><span>Total de gastos</span><div className="expense-total-amount">
@@ -264,9 +265,9 @@ export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } =
         </tr>)}</tbody>
       </table></div>}
     {!historyLoading && !historyError && history && history.total > 25 && <nav className="expense-pagination" aria-label="Páginas de gastos">
-      <button type="button" disabled={historyLoading || page === 1} aria-label="Página anterior" title="Página anterior" onClick={() => setPage(v => v - 1)}><span aria-hidden="true">←</span></button>
+      <button className="icon-btn icon-btn-outline" type="button" disabled={historyLoading || page === 1} aria-label="Página anterior" title="Página anterior" onClick={() => setPage(v => v - 1)}><span aria-hidden="true">←</span></button>
       <span>Página {page} de {Math.max(1, Math.ceil((history?.total ?? 0) / 25))}</span>
-      <button type="button" disabled={historyLoading || !!historyError || !history || page * 25 >= history.total}
+      <button className="icon-btn icon-btn-outline" type="button" disabled={historyLoading || !!historyError || !history || page * 25 >= history.total}
         aria-label="Página siguiente" title="Página siguiente" onClick={() => setPage(v => v + 1)}><span aria-hidden="true">→</span></button>
     </nav>}
     <button type="button" className="expense-create-floating" title="Registrar nuevo gasto"
@@ -279,24 +280,24 @@ export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } =
       onCancel={() => setFiltersOpen(false)}>
       <div className="expense-filter-grip" aria-hidden="true" />
       <div className="expense-filter-heading"><h2 id="expense-filter-title">Filtros</h2>
-        <button type="button" aria-label="Cerrar filtros" onClick={() => setFiltersOpen(false)}>×</button>
+        <button className="icon-btn" type="button" aria-label="Cerrar filtros" onClick={() => setFiltersOpen(false)}>×</button>
       </div>
       <label>Usuario<select value={draftUser} disabled={usersLoading || !!usersError} onChange={e => setDraftUser(e.target.value)}>
         <option value="">Todos</option>
         {users.map(user => <option key={user.id_usuario} value={user.id_usuario}>{[user.nombre, user.apellido].filter(Boolean).join(' ')}</option>)}
       </select></label>
       {usersLoading && <p role="status">Cargando usuarios…</p>}
-      {usersError && <div role="alert"><p>{usersError}</p><button type="button" onClick={() => setUsersRevision(v => v + 1)}>Reintentar</button></div>}
+      {usersError && <div role="alert"><p>{usersError}</p><Button variant="secondary" onClick={() => setUsersRevision(v => v + 1)}>Reintentar</Button></div>}
       <div className="expense-filter-actions">
-        <button type="button" onClick={() => { setUserFilter(''); setDraftUser(''); setPage(1); setFiltersOpen(false) }}>Limpiar</button>
-        <button type="button" disabled={usersLoading || !!usersError} onClick={() => { setUserFilter(draftUser); setPage(1); setFiltersOpen(false) }}>Aplicar</button>
+        <Button variant="secondary" onClick={() => { setUserFilter(''); setDraftUser(''); setPage(1); setFiltersOpen(false) }}>Limpiar</Button>
+        <Button variant="primary" disabled={usersLoading || !!usersError} onClick={() => { setUserFilter(draftUser); setPage(1); setFiltersOpen(false) }}>Aplicar</Button>
       </div>
     </dialog>
     <dialog id="expense-create-dialog" ref={dialogRef} className="expense-create-dialog"
       aria-labelledby="expense-create-title" onCancel={event => { if (saving) event.preventDefault(); else setFormOpen(false) }}
 >
       <div className="expense-heading"><h2 id="expense-create-title">Registrar gasto</h2>
-        <button type="button" disabled={saving} aria-label="Cerrar formulario de gasto" onClick={() => setFormOpen(false)}>×</button>
+        <button className="icon-btn" type="button" disabled={saving} aria-label="Cerrar formulario de gasto" onClick={() => setFormOpen(false)}>×</button>
       </div>
     <form onSubmit={submit} aria-busy={saving}>
       <fieldset disabled={loading || saving || !cashOpen || !!cashError || uncertain}>
@@ -310,13 +311,13 @@ export function ExpensesPage({ createRequest = 0 }: { createRequest?: number } =
         <label htmlFor="expense-note">Observación (opcional)</label>
         <textarea id="expense-note" value={note} maxLength={500} rows={3}
           onChange={event => setNote(event.target.value)} />
-        <button className="expense-submit" type="submit">{saving ? 'Registrando…' : 'Registrar gasto'}</button>
+        <Button variant="primary" className="expense-submit" type="submit">{saving ? 'Registrando…' : 'Registrar gasto'}</Button>
       </fieldset>
     </form>
     {error && <p role="alert" className="expense-error">{error}</p>}
-    {uncertain && <button type="button" disabled={saving} onClick={() => void submit({ preventDefault() {} })}>
+    {uncertain && <Button variant="secondary" disabled={saving} onClick={() => void submit({ preventDefault() {} })}>
       Reintentar el mismo gasto
-    </button>}
+    </Button>}
     </dialog>
   </section>
 }

@@ -44,7 +44,7 @@ export function LoginForm() {
         </button>
       </div>
       {error && <p className="login-error" role="alert">{error}</p>}
-      <Button type="submit" disabled={pending || secondsRemaining > 0}>
+      <Button variant="primary" size="lg" block type="submit" disabled={pending || secondsRemaining > 0}>
         {pending ? 'Ingresando…' : secondsRemaining > 0 ? `Reintentar en ${secondsRemaining} s` : 'Iniciar sesión'}
       </Button>
       <span className="sr-only" role="status">{pending ? 'Validando tus credenciales.' : ''}</span>

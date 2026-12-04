@@ -36,7 +36,7 @@ export function FloatingPublicAssistant({ open, onOpenChange }: {
       }}>
       <header className="public-assistant-sidebar-header">
         <h2 id={titleId}>Asistente virtual</h2>
-        <button ref={closeRef} type="button" className="public-assistant-close" aria-label="Cerrar asistente"
+        <button ref={closeRef} type="button" className="public-assistant-close icon-btn" aria-label="Cerrar asistente"
           onClick={close}>×</button>
       </header>
       <div className="public-assistant-sidebar-body">

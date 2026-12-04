@@ -34,6 +34,8 @@
   /* Escalas (fase 3: aún no aplicadas en las pantallas). */
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px; --space-12: 48px;
   --radius-control: 8px; --radius-card: 12px; --radius-pill: 999px;
+  /* Margen de página y relleno de paneles: 16 px en el teléfono, 24 px en la PC. */
+  --page-gutter: 16px; --card-padding: 16px;
   --font-xs: .75rem; --font-sm: .875rem; --font-md: 1rem; --font-lg: 1.25rem; --font-xl: 1.5rem; --font-2xl: 1.875rem;
 
   /* Nombres anteriores: apuntan a la paleta para no romper pantallas existentes. */
@@ -61,14 +63,15 @@
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
 }
+@media (min-width: 801px) { :root { --page-gutter: 24px; --card-padding: 24px; } }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
-button, input { font: inherit; }
+button:where(:not(.btn)), input { font: inherit; }
 /* iOS hace zoom automático al enfocar campos con letra menor a 16px; en pantallas táctiles se evita así. */
 @media (pointer: coarse) {
   input, select, textarea { font-size: max(16px, 1em); }
 }
-button { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
+button:where(:not(.btn)) { cursor: pointer; }
+button:where(:not(.btn)):disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
 h1, h2, p { margin: 0; }
