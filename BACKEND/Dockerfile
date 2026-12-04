@@ -20,6 +20,12 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 
 WORKDIR /app
 
+# Fuente para dibujar los comprobantes de WhatsApp (ComprobanteImagen busca Arial, DejaVu Sans o Liberation Sans).
+# La imagen base no trae ninguna fuente instalada.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/publish .
 
 ENV ASPNETCORE_URLS=http://+:8080
