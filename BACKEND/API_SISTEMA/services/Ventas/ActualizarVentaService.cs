@@ -92,6 +92,8 @@ public class ActualizarVentaService(SistemaDbContext context)
         venta.total = total; venta.ganancia_total = nuevos.Sum(d => d.ganancia); venta.monto_pagado = pagado;
         venta.impuesto = nuevos.Sum(d => d.impuesto ?? 0m);
         venta.saldo_pendiente = total - pagado; venta.id_estado_venta = total == pagado ? 1 : 2; venta.observacion = dto.observacion?.Trim();
+        // Compara contra la existencia previa a la edición: solo avisa por productos cuyo stock cambió.
+        await API_SISTEMA.Services.Notificaciones.GenerarNotificacionesStock.Preparar(context, RelojNegocio.Ahora(), ct);
         await context.SaveChangesAsync(ct); await tx.CommitAsync(ct);
     }
 }

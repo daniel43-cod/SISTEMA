@@ -1218,6 +1218,53 @@ namespace API_SISTEMA.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("API_SISTEMA.Models.NotificacionStock", b =>
+                {
+                    b.Property<int>("IdNotificacion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_notificacion");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdNotificacion"));
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_producto");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<int>("Stock")
+                        .HasColumnType("integer")
+                        .HasColumnName("stock");
+
+                    b.Property<int>("StockMinimo")
+                        .HasColumnType("integer")
+                        .HasColumnName("stock_minimo");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("IdNotificacion");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdUsuario", "IdProducto")
+                        .IsUnique()
+                        .HasDatabaseName("UX_notificacion_stock_usuario_producto");
+
+                    b.ToTable("notificacion_stock", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_notificacion_stock_valores", "stock >= 0 AND stock_minimo >= 0 AND stock <= stock_minimo AND version > 0");
+                        });
+                });
+
             modelBuilder.Entity("API_SISTEMA.Models.Pagos", b =>
                 {
                     b.Property<int>("id_pago")
@@ -2720,6 +2767,25 @@ namespace API_SISTEMA.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Compra");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("API_SISTEMA.Models.NotificacionStock", b =>
+                {
+                    b.HasOne("API_SISTEMA.Models.Productos", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("API_SISTEMA.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Producto");
 

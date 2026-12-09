@@ -221,6 +221,7 @@ builder.Services.AddScoped<BuscarCodigoBarraService>();
 builder.Services.AddScoped<CrearCompraService>();
 builder.Services.AddScoped<ReporteComprasService>();
 builder.Services.AddScoped<API_SISTEMA.Services.Notificaciones.NotificacionCostoService>();
+builder.Services.AddScoped<API_SISTEMA.Services.Notificaciones.NotificacionStockService>();
 //ventas
 builder.Services.AddScoped<BuscarVentaService>();
 builder.Services.AddScoped<ActualizarVentaService>();

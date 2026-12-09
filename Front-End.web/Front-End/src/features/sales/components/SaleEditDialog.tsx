@@ -15,6 +15,7 @@ import type { SaleProduct } from '../utils/saleValidation'
 import { SaleSurtidoEditor } from './SaleSurtidoEditor'
 import './SaleEditDialog.css'
 import { Button } from '../../../shared/ui/Button'
+import { refreshCostNotifications } from '../../cost-notifications/api/costNotificationsApi'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function SaleEditDialog({ saleId, onClose, onSaved, onBusy }: { saleId: number; onClose: () => void; onSaved: () => void; onBusy: (v: boolean) => void }) {
@@ -98,6 +99,8 @@ export function SaleEditDialog({ saleId, onClose, onSaved, onBusy }: { saleId: n
       const body = editSaleBody(original, client, note, rows)
       busy.current = true; setSaving(true); onBusy(true); setError('')
       await updateSale(saleId, body, token)
+      // La edición pudo dejar productos en el mínimo o en 0: la campana vuelve a consultar.
+      refreshCostNotifications()
       if (alive.current) onSaved()
     } catch (e) {
       if (!alive.current) return

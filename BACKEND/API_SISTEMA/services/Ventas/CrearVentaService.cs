@@ -88,6 +88,8 @@ public class CrearVentaService(SistemaDbContext context, MovimientoCajaService m
             registroPago = new Pagos { id_usuario = idUsuario, id_sesion_caja = caja.id_sesion_caja, monto = pagado,
                 metodo_pago = "EFECTIVO", observacion = dto.pago?.observacion?.Trim(), fecha_pago = ahora };
         }
+        // Los avisos de stock se guardan o revierten junto con la venta.
+        await API_SISTEMA.Services.Notificaciones.GenerarNotificacionesStock.Preparar(context, ahora, ct);
         await context.SaveChangesAsync(ct);
         if (registroPago is not null)
         {

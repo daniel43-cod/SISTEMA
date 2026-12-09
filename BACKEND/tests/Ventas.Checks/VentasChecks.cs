@@ -660,6 +660,7 @@ await using (var db = new CheckDb(options))
 }
 await AccesoVentasChecks.Ejecutar(options, Check);
 await EdicionVentasChecks.Ejecutar(Check);
+await NotificacionStockChecks.Ejecutar(Check);
 Console.WriteLine($"{passed} comprobaciones aprobadas; base SQLite temporal, sin conexión a la base del negocio.");
 
 }
@@ -671,7 +672,7 @@ sealed class CheckDb(DbContextOptions<SistemaDbContext> options) : SistemaDbCont
         base.OnModelCreating(b);
         var keep = new HashSet<Type> { typeof(DetallePedidoSurtido), typeof(Surtido), typeof(SurtidoProducto), typeof(DetalleVentaSurtido), typeof(ZonaEntrega), typeof(PedidoCatalogo), typeof(DetallePedidoCatalogo), typeof(Usuario), typeof(Rol), typeof(RolPermiso), typeof(TablaPermiso), typeof(UsuarioPermiso),
             typeof(Productos), typeof(Marca), typeof(Categoria), typeof(ProductoPresentacion), typeof(Presentacion), typeof(Cliente),
-            typeof(API_SISTEMA.Models.Ventas), typeof(DetalleVenta), typeof(EstadoVenta), typeof(Pagos), typeof(SesionCaja), typeof(Caja), typeof(MovimientoCaja), typeof(TipoMovimientoCaja), typeof(VentaOperacion), typeof(AuditoriaEvento), typeof(AuditoriaEventoDetalle), typeof(DocumentoFel) };
+            typeof(API_SISTEMA.Models.Ventas), typeof(DetalleVenta), typeof(EstadoVenta), typeof(Pagos), typeof(SesionCaja), typeof(Caja), typeof(MovimientoCaja), typeof(TipoMovimientoCaja), typeof(VentaOperacion), typeof(AuditoriaEvento), typeof(AuditoriaEventoDetalle), typeof(DocumentoFel), typeof(NotificacionStock) };
         foreach (var e in b.Model.GetEntityTypes().ToArray()) if (!keep.Contains(e.ClrType)) b.Ignore(e.ClrType);
         // SQLite no genera rowversion; esta adaptación solo permite preparar los fixtures.
         // La concurrencia de PostgreSQL se comprueba por separado.

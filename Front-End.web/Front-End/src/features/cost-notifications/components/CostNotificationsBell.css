@@ -19,6 +19,12 @@
 .cost-panel li p { line-height: 1.5; overflow-wrap: anywhere; }
 .cost-up { color: var(--danger); font-weight: 600; }
 .cost-down { color: var(--success); font-weight: 600; }
+.cost-panel-section { display: flex; align-items: center; gap: var(--space-2); margin: 0; padding: 14px 18px 4px; color: var(--text-muted); font-size: var(--font-sm); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.cost-panel-section span { min-width: 19px; padding: 0 5px; border-radius: var(--radius-control); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--font-xs); line-height: 19px; text-align: center; }
+.cost-panel section + section { border-top: 1px solid var(--border); }
+.cost-panel section .cost-panel-empty { padding: 4px 18px 16px; color: var(--text-muted); }
+.stock-low { color: var(--color-warning); font-weight: 600; }
+.stock-out { color: var(--danger); font-weight: 600; }
 .cost-panel-error, .cost-panel-empty { padding: 18px; }
 .cost-actions { display: flex; gap: var(--space-3); }
 .cost-actions button:where(:not(.btn)) { min-height: 44px; padding: 0 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font-weight: 600; }

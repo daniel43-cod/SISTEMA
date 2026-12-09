@@ -17,7 +17,10 @@ const totalMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency:
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 6 })
 const desktopUnitMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 4 })
 
-export function InventoryPage() {
+// Pedido externo (aviso de stock) para abrir Inventario buscando un producto; key distingue clics repetidos.
+export type InventorySearchRequest = { text: string; key: number }
+
+export function InventoryPage({ searchRequest }: { searchRequest?: InventorySearchRequest | null }) {
   const { session, logout } = useAuth()
   const [totalVisible, setTotalVisible] = useState(false)
   const [stockFilter, setStockFilter] = useState<'' | 'bajo' | 'agotado'>('')
@@ -88,6 +91,14 @@ export function InventoryPage() {
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [token, allowed, page, text, categoryId, brandId, revision, logout, stockFilter, isMobile])
+
+  // Cada pedido se aplica una sola vez. Se quitan los demás filtros para que el producto buscado no quede oculto.
+  const [appliedSearch, setAppliedSearch] = useState<number>()
+  if (searchRequest && searchRequest.key !== appliedSearch) {
+    setAppliedSearch(searchRequest.key)
+    setQuery(searchRequest.text); setText(searchRequest.text); setPage(1); setSuggestionsOpen(false)
+    setCategoryId(undefined); setBrandId(undefined); setStockFilter('')
+  }
 
   function activateSearch(_mode: 'product' | 'category' | 'brand') { setPage(1) }
   if (!allowed) return null

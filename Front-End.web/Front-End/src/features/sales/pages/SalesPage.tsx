@@ -26,6 +26,7 @@ import { confirmOrderSale } from '../../orders/api/ordersApi'
 import { createOperationId } from '../utils/operationId'
 import { WhatsAppReceiptDialog } from '../components/WhatsAppReceipt'
 import { Button } from '../../../shared/ui/Button'
+import { refreshCostNotifications } from '../../cost-notifications/api/costNotificationsApi'
 
 const money = (cents: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(cents / 100)
 export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
@@ -409,6 +410,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     } finally { busy.current = false; setPending(false) }
   }
   function finishSale(id: number) {
+    // La venta pudo dejar productos en el mínimo o en 0: la campana vuelve a consultar.
+    refreshCostNotifications()
     if (userId !== undefined) clearSaleDraft(userId)
     setDraftNotice('')
     saleOperation.complete(); setUncertain(false)
