@@ -51,7 +51,8 @@ export default defineConfig(({ mode, command }) => {
         scope: '/',
         display: 'standalone',
         background_color: '#ffffff',
-        theme_color: '#ffffff',
+        // Color de la barra de título cuando la app está instalada: el azul del menú lateral.
+        theme_color: '#1d3f8f',
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
