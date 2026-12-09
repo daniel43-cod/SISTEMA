@@ -108,8 +108,8 @@
 .sales-page .sale-line-row button.sale-remove-line { display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 4px; }
 
 @media (max-width: 800px) {
-  /* Primera vista móvil: datos del cliente y botón Agregar producto. */
-  .staff-shell-sales .sales-entry > .sales-table-scroll { display: none; }
+  /* Primera vista móvil: datos del cliente y botón Agregar producto (también al preparar un pedido). */
+  .sales-page .sales-entry > .sales-table-scroll { display: none; }
   .sales-page .sale-line-row input, .sales-page .sale-line-row button.sale-remove-line { min-height: 36px; }
 
 

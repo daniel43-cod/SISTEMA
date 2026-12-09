@@ -51,7 +51,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
   const customerFieldsId = useId()
   const [customerCollapsed, setCustomerCollapsed] = useState(false)
   const [mobileProductKey, setMobileProductKey] = useState<number | null>(null)
-  const [mobileCartVisible, setMobileCartVisible] = useState(false)
+  // Un pedido ya trae sus productos: en el teléfono abre directo en el carrito (tarjetas).
+  const [mobileCartVisible, setMobileCartVisible] = useState(!!order)
   const [catalogOpen, setCatalogOpen] = useState(false)
   const entryRef = useRef<HTMLDivElement>(null)
   const productTableRef = useRef<HTMLDivElement>(null)
