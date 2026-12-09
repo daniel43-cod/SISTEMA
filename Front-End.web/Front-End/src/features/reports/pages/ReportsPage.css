@@ -1,18 +1,27 @@
 .reports-panel { min-width: 0; padding: var(--card-padding); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: #fff; }
 .reports-stack { min-width: 0; display: grid; gap: var(--space-4); }
 .reports-stack-cash { gap: var(--space-2); }
-.reports-navigation { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.sales-period-report details { margin-top: var(--space-4); }
-.sales-period-report summary { cursor: pointer; }
+.reports-navigation { display: inline-flex; justify-self: start; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-subtle); }
+.reports-tab { min-height: 40px; padding: 0 var(--space-6); border: 0; border-radius: calc(var(--radius-control) - var(--space-1)); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--font-sm); font-weight: 600; cursor: pointer; }
+.reports-tab:hover { color: var(--color-text); }
+.reports-tab[aria-current="page"] { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.reports-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .sales-period-chart text { font-size: var(--font-sm); }
-.daily-sales-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(136px, 27%, 240px); align-items: start; gap: var(--space-2); }
+.sales-period-bar path { fill: var(--color-primary); }
+.sales-period-bar:hover path { fill: var(--color-primary-hover); }
+.sales-period-bar:hover rect { fill: var(--color-primary-soft); fill-opacity: .6; }
+.daily-sales-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 280px); align-items: start; gap: var(--space-6); }
 .daily-sales-totals { min-width: 0; }
 .daily-sales-totals h3 { margin: 0; font-size: var(--font-sm); }
 .daily-sales-totals .report-data-scroll { max-height: 275px; margin-top: var(--space-2); }
-.daily-sales-totals .report-data-scroll :is(th, td) { padding: 6px; }
-.daily-sales-totals :is(th, td):last-child { text-align: right; }
+.daily-sales-totals .report-data-scroll :is(th, td) { padding: 6px 10px; }
+.daily-sales-totals :is(th, td):last-child { text-align: right; padding-inline-end: var(--space-6); }
 .reports-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
 .reports-heading h2 { margin: 0; font-size: var(--font-lg); }
+.reports-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--space-2) var(--space-3); min-width: 0; }
+.reports-title .reports-session-status { align-self: center; }
+.reports-period { color: var(--color-text-secondary); font-size: var(--font-sm); }
+.sales-period-report .reports-heading { margin-bottom: var(--space-4); }
 .reports-actions { margin-bottom: var(--space-2); }
 .reports-actions > :last-child { margin-inline-start: auto; }
 .reports-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-4); margin: 20px 0; }
@@ -36,9 +45,9 @@
 .report-data-scroll th, .report-data-scroll td { padding: 10px; border-bottom: 1px solid var(--color-border); font-size: var(--font-sm); white-space: nowrap; }
 .report-data-scroll th { position: sticky; top: 0; background: var(--color-bg); }
 
-.report-legend { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--space-4); margin: 16px 0; font-size: var(--font-sm); }
+.report-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); }
 .report-legend > span { display: inline-flex; align-items: center; gap: var(--space-2); }
-.report-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.report-legend-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 .report-legend-dot--purchases { background-color: var(--color-warning); }
 .report-legend-dot--profit { background-color: var(--color-success); }
 .report-legend-dot--sales { background-color: var(--color-primary); }
@@ -73,4 +82,16 @@
   .reports-filters { gap: var(--space-3); margin-block: 16px; }
   .reports-filters label { flex-basis: 100%; }
   .reports-filters select { font-size: var(--font-sm); padding-right: 28px; }
+}
+/* En la PC las cuatro tarjetas de resumen van en una sola fila. */
+@media (min-width: 801px) {
+  .reports-summary-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .reports-navigation { display: flex; justify-self: stretch; }
+  .reports-tab { flex: 1; padding: 0 var(--space-2); }
+}
+/* En el teléfono la tabla diaria va debajo de la gráfica, a todo el ancho. */
+@media (max-width: 800px) {
+  .daily-sales-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }

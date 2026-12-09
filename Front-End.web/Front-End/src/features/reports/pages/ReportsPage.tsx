@@ -124,29 +124,35 @@ const hoveredValue = hoveredExpense ? hoveredExpense.montoGasto : hoveredPurchas
     ? hovered?.series === 'ganancia' ? hoveredSale.gananciaVenta : hoveredSale.montoVenta
     : 0
 const hoveredX = hoveredPoint ? xTime(Date.parse(hoveredPoint.fecha)) : 0
-const hoveredColor = hovered?.series === 'gasto' ? '#dc2626' : hovered?.series === 'compra'
-  ? '#ea580c'
-  : hovered?.series === 'ganancia' ? '#15803d' : '#07558e'
+const hoveredColor = hovered?.series === 'gasto' ? 'var(--color-danger)' : hovered?.series === 'compra'
+  ? 'var(--color-warning)'
+  : hovered?.series === 'ganancia' ? 'var(--color-success)' : 'var(--color-primary)'
 const hoveredLabel = hovered?.series === 'compra' || hovered?.series === 'gasto'
   ? ''
   : hovered?.series === 'ganancia' ? 'Ganancia' : 'Total de venta'
   return <div className="report-chart">
+    <div className="report-legend" aria-hidden="true">
+      <span><i className="report-legend-dot report-legend-dot--sales" />Ventas</span>
+      <span><i className="report-legend-dot report-legend-dot--profit" />Ganancia</span>
+      <span><i className="report-legend-dot report-legend-dot--purchases" />Compras</span>
+      <span><i className="report-legend-dot report-legend-dot--expenses" />Gastos</span>
+    </div>
     <svg viewBox="0 0 960 250" role="img" aria-label="Ventas, ganancias, compras y gastos individuales de la sesión">
       {/* Escala vertical compartida por los importes y las ganancias de las ventas. */}
-      {[0, 1, 2, 3, 4].map(i => <g key={i}><line x1="100" x2="920" y1={y(min + (max - min) * i / 4)} y2={y(min + (max - min) * i / 4)} stroke="#dce5ee" /><text x="90" y={y(min + (max - min) * i / 4) + 4} textAnchor="end">{money.format(min + (max - min) * i / 4)}</text></g>)}
-      <path d={path} fill="none" stroke="#0876bc" strokeWidth="3" strokeLinejoin="round" />
+      {[0, 1, 2, 3, 4].map(i => <g key={i}><line x1="100" x2="920" y1={y(min + (max - min) * i / 4)} y2={y(min + (max - min) * i / 4)} stroke="var(--color-border)" /><text x="90" y={y(min + (max - min) * i / 4) + 4} textAnchor="end">{money.format(min + (max - min) * i / 4)}</text></g>)}
+      <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth="3" strokeLinejoin="round" />
       {/* Línea verde: ganancia individual de cada venta, sin acumular. */}
-      <path d={profitPath} fill="none" stroke="#16a34a" strokeWidth="3" strokeLinejoin="round" />
+      <path d={profitPath} fill="none" stroke="var(--color-success)" strokeWidth="3" strokeLinejoin="round" />
       {points.length <= 60 && points.map((p, i) => (
-        <circle key={`profit-${p.idVenta}`} cx={x(i)} cy={y(p.gananciaVenta)} r="3" fill="#16a34a" />
+        <circle key={`profit-${p.idVenta}`} cx={x(i)} cy={y(p.gananciaVenta)} r="3" fill="var(--color-success)" />
       ))}
-      {points.length <= 60 && points.map((p, i) => <circle key={p.idVenta ?? 'opening'} cx={x(i)} cy={y(p.montoVenta)} r="3" fill="#0876bc" />)}
+      {points.length <= 60 && points.map((p, i) => <circle key={p.idVenta ?? 'opening'} cx={x(i)} cy={y(p.montoVenta)} r="3" fill="var(--color-primary)" />)}
       {[0, 1, 2, 3, 4].map(i => <text key={i} x={100 + i * 205} y="226" textAnchor="middle">{date.format(new Date(beginning + (ending - beginning) * i / 4))}</text>)}
       {/* Compras individuales de la misma sesión de caja. */}
 <path
   d={purchasePath}
   fill="none"
-  stroke="#ea580c"
+  stroke="var(--color-warning)"
   strokeWidth="3"
   strokeLinejoin="round"
 />
@@ -158,12 +164,12 @@ const hoveredLabel = hovered?.series === 'compra' || hovered?.series === 'gasto'
       cx={purchaseX(i)}
       cy={y(p.montoCompra)}
       r="3"
-      fill="#ea580c"
+      fill="var(--color-warning)"
     />
   ))}
-      <path d={expensePath} fill="none" stroke="#dc2626" strokeWidth="3" strokeLinejoin="round" />
+      <path d={expensePath} fill="none" stroke="var(--color-danger)" strokeWidth="3" strokeLinejoin="round" />
       {expensePoints.length <= 60 && expensePoints.map((p, i) => (
-        <circle key={`expense-${p.idGasto}`} cx={expenseX(i)} cy={y(p.montoGasto)} r="3" fill="#dc2626" />
+        <circle key={`expense-${p.idGasto}`} cx={expenseX(i)} cy={y(p.montoGasto)} r="3" fill="var(--color-danger)" />
       ))}
       <rect x="86" y="26" width="848" height="183" fill="transparent"
         onPointerMove={event => hoverPoint(event.clientX, event.clientY, event.currentTarget.ownerSVGElement!)}
@@ -222,10 +228,10 @@ export function ReportsPage() {
 
   return <div className={view === 'cash' ? 'reports-stack reports-stack-cash' : 'reports-stack'}>
     <nav className="reports-navigation" aria-label="Reportes">
-      {reportViews.map(item => <Button key={item.id} variant={item.id === view ? 'primary' : 'secondary'}
+      {reportViews.map(item => <button key={item.id} type="button" className="reports-tab"
         aria-current={item.id === view ? 'page' : undefined} onClick={() => setView(item.id)}>
         {item.label}
-      </Button>)}
+      </button>)}
     </nav>
     {view === 'cash' ? <CashSalesReport /> : <SalesPeriodReport key={view} token={session.token} monthly={view === 'monthly'} onUnauthorized={logout} />}
   </div>
@@ -319,12 +325,15 @@ const [purchasesError, setPurchasesError] = useState('')
     return () => controller.abort()
   }, [token, admin, sessionId, revision, logout])
   if (!admin) return null
-  return <section className="reports-panel" aria-label="Caja activa">
+  return <section className="reports-panel" aria-labelledby="cash-report-title">
     <div className="reports-heading reports-actions">
-      {!sessionLoading && !sessionError && sessionId > 0 && !loading && !error && report &&
-        <p className={'reports-session-status ' + (report.cierre === null ? 'is-open' : 'is-closed')}>
-          <span aria-hidden="true" />{report.cierre === null ? 'Abierta' : 'Cerrada'}
-        </p>}
+      <div className="reports-title">
+        <h2 id="cash-report-title">Caja activa</h2>
+        {!sessionLoading && !sessionError && sessionId > 0 && !loading && !error && report &&
+          <p className={'reports-session-status ' + (report.cierre === null ? 'is-open' : 'is-closed')}>
+            <span aria-hidden="true" />{report.cierre === null ? 'Abierta' : 'Cerrada'}
+          </p>}
+      </div>
       <RefreshButton label="Actualizar reporte" loading={loading || sessionLoading || purchasesLoading || expensesLoading} onClick={() => { setRevision(v => v + 1) }} />
     </div>
     {sessionError && <p role="alert">{sessionError}</p>}
@@ -359,25 +368,14 @@ const [purchasesError, setPurchasesError] = useState('')
       {report.cantidadVentas === 0 && <p>No hay ventas registradas en esta sesión.</p>}
       <SalesChart key={sessionId} report={report} purchasesReport={purchasesReport} expensesReport={expensesReport} />
     </>)}
-    {sessionId > 0 && (purchasesLoading ? (
-      <p role="status">Cargando compras…</p>
-    ) : purchasesError ? (
-      <div role="alert">
-        <p>{purchasesError}</p>
-        <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
-      </div>
-    ) : purchasesReport && purchasesReport.idSesionCaja === sessionId ? null : (
-      <p>El reporte de compras está disponible únicamente para la caja activa.</p>
-    ))}
-    {sessionId > 0 && (expensesLoading ? (
-      <p role="status">Cargando gastos…</p>
-    ) : expensesError ? (
-      <div role="alert">
-        <p>{expensesError}</p>
-        <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
-      </div>
-    ) : expensesReport?.idSesionCaja === sessionId ? null : (
-      <p>El reporte de gastos está disponible únicamente para la caja activa.</p>
-    ))}
+    {/* La carga y el "no disponible" ya se ven en las tarjetas; aquí solo los errores con reintento. */}
+    {sessionId > 0 && !purchasesLoading && purchasesError && <div role="alert">
+      <p>{purchasesError}</p>
+      <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
+    </div>}
+    {sessionId > 0 && !expensesLoading && expensesError && <div role="alert">
+      <p>{expensesError}</p>
+      <Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button>
+    </div>}
   </section>
 }
