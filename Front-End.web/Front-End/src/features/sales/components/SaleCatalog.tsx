@@ -30,7 +30,7 @@ type Props = {
   onClose: () => void
 }
 function SaleCatalogProducts({ brandId, ...props }: Omit<Props, 'onClose'> & { brandId: number }) {
-  const page = usePublicProducts(brandId)
+  const page = usePublicProducts({ idMarca: brandId })
   return <SaleCatalogCards {...props} {...page} />
 }
 function SaleCatalogSearchResults({ results, status, ...props }: Omit<Props, 'onClose'> & { results: SaleProduct[]; status?: string }) {

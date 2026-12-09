@@ -1,4 +1,3 @@
-
 import type { PublicCategory } from '../types/category'
 import type { PublicBrand } from '../types/brand'
 import { CatalogCategoriesList } from '../components/CatalogCategoriesList'
@@ -11,10 +10,18 @@ import { usePublicCart } from '../hooks/usePublicCart'
 import './PublicCategoriesPage.css'
 import { Button } from '../../../shared/ui/Button'
 
+// Texto de búsqueda válido (2 a 100 caracteres, espacios normalizados) o vacío si todavía no alcanza.
+function searchText(value: string) {
+  const clean = value.trim().replace(/\s+/g, ' ')
+  return clean.length >= 2 ? clean.slice(0, 100) : ''
+}
+
 export function PublicCategoriesPage() {
   const { items, loading, error, reload } = usePublicCategories()
   const [selectedCategory, setSelectedCategory] = useState<PublicCategory | null>(null)
   const [selectedBrand, setSelectedBrand] = useState<PublicBrand | null>(null)
+  const [query, setQuery] = useState('')
+  const [search, setSearch] = useState('')
   const cart = usePublicCart()
 
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -28,6 +35,19 @@ export function PublicCategoriesPage() {
     document.title = 'Catálogo | Dist. San Antonio'
     return () => { document.title = previous }
   }, [])
+  // Busca cuando el cliente deja de escribir; Enter busca de inmediato.
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSearch(searchText(query)), 400)
+    return () => window.clearTimeout(timer)
+  }, [query])
+  function clearSearch() { setQuery(''); setSearch('') }
+  function goToCategories() { clearSearch(); setSelectedBrand(null); setSelectedCategory(null) }
+
+  const title = search ? `Resultados para “${search}”`
+    : selectedBrand ? `Productos de ${selectedBrand.nombre}`
+      : selectedCategory ? `Marcas de ${selectedCategory.nombre}` : 'Categorías disponibles'
+  const sticky = !!selectedCategory || !!search
+
   return <div className="public-catalog">
     <a className="public-catalog-skip" href="#public-categories">Ir al catálogo</a>
     <header className="public-catalog-header">
@@ -35,17 +55,38 @@ export function PublicCategoriesPage() {
         <img src={`${import.meta.env.BASE_URL}icono_principal.jpeg`} alt="" width="44" height="44" />
         <span>Distribuidora San Antonio<small>CATÁLOGO</small></span>
       </a>
-
+      <form className="public-catalog-search" role="search" onSubmit={event => { event.preventDefault(); setSearch(searchText(query)) }}>
+        <label htmlFor="public-catalog-search-input" className="public-catalog-sr-only">Buscar productos</label>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+        <input id="public-catalog-search-input" type="search" value={query} maxLength={100} autoComplete="off"
+          placeholder="Buscar productos o marcas…" onChange={event => setQuery(event.target.value)}
+          onKeyDown={event => { if (event.key === 'Escape' && query) { event.preventDefault(); clearSearch() } }} />
+      </form>
     </header>
     <main id="public-categories" className="public-catalog-main">
-      <div className={selectedCategory ? 'public-catalog-heading public-catalog-heading-sticky' : 'public-catalog-heading'}>
+      <div className={sticky ? 'public-catalog-heading public-catalog-heading-sticky' : 'public-catalog-heading'}>
         <p className="public-catalog-eyebrow">EXPLORA NUESTROS PRODUCTOS</p>
+        <nav className="public-catalog-breadcrumb" aria-label="Ruta del catálogo">
+          <ol>
+            {search || selectedCategory
+              ? <li><button type="button" onClick={goToCategories}>Categorías</button></li>
+              : <li aria-current="page">Categorías</li>}
+            {search
+              ? <li aria-current="page">Búsqueda</li>
+              : selectedCategory && (selectedBrand
+                ? <><li><button type="button" onClick={() => setSelectedBrand(null)}>{selectedCategory.nombre}</button></li>
+                  <li aria-current="page">{selectedBrand.nombre}</li></>
+                : <li aria-current="page">{selectedCategory.nombre}</li>)}
+          </ol>
+        </nav>
         <div className="public-catalog-title-row">
-          {selectedCategory && <button type="button" className="public-catalog-back-icon"
-            aria-label={selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
-            title={selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
+          {(selectedCategory || search) && <button type="button" className="public-catalog-back-icon"
+            aria-label={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
+            title={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
             onClick={() => {
-              if (selectedBrand) setSelectedBrand(null)
+              if (search) clearSearch()
+              else if (selectedBrand) setSelectedBrand(null)
               else setSelectedCategory(null)
             }}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -53,16 +94,16 @@ export function PublicCategoriesPage() {
               <path d="m12 19-7-7 7-7M5 12h14" />
             </svg>
           </button>}
-          <h1 ref={headingRef} tabIndex={-1}>{selectedBrand ? `Productos de ${selectedBrand.nombre}`
-            : selectedCategory ? `Marcas de ${selectedCategory.nombre}` : 'Categorías disponibles'}</h1>
+          <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
         </div>
       </div>
-      {!selectedBrand && <p className="public-catalog-description">{selectedCategory
-        ? 'Conoce las marcas disponibles en esta categoría.'
-        : 'Conoce nuestras categorías sin crear una cuenta.'}</p>}
+      {!selectedCategory && !search && <p className="public-catalog-description">Conoce nuestras categorías.</p>}
 
-      {selectedBrand
-        ? <PublicProductsList key={selectedBrand.idMarca} idMarca={selectedBrand.idMarca}
+      {search
+        ? <PublicProductsList key={'buscar:' + search} source={{ texto: search }}
+            cartItems={cart.items} setQuantity={cart.setQuantity} />
+        : selectedBrand
+        ? <PublicProductsList key={selectedBrand.idMarca} source={{ idMarca: selectedBrand.idMarca }}
             cartItems={cart.items} setQuantity={cart.setQuantity} />
         : selectedCategory
           ? <PublicBrandsList key={selectedCategory.idCategoria} idCategoria={selectedCategory.idCategoria}

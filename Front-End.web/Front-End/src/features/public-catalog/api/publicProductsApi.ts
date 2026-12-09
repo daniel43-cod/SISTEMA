@@ -31,6 +31,19 @@ export async function listPublicProducts(idMarca: number, pagina: number, signal
       throw new ApiError('La marca ya no está disponible. Vuelve a las marcas.', 404)
     throw failure
   }
+  return parseProductsPage(response, pagina)
+}
+
+// Búsqueda por nombre de producto o de marca; el texto debe tener entre 2 y 100 caracteres.
+export async function searchPublicProducts(texto: string, pagina: number, signal?: AbortSignal): Promise<PublicProductsPage> {
+  const clean = texto.trim().replace(/\s+/g, ' ')
+  if (clean.length < 2 || clean.length > 100 || !Number.isSafeInteger(pagina) || pagina < 1)
+    throw new ApiError('Escribe al menos 2 letras para buscar.', 400)
+  const params = new URLSearchParams({ texto: clean, pagina: String(pagina), tamanoPagina: '24' })
+  return parseProductsPage(await requestJson(`/CatalogoPublico/productos/buscar?${params}`, { signal }), pagina)
+}
+
+function parseProductsPage(response: unknown, pagina: number): PublicProductsPage {
   const invalid = () => new ApiError('El listado de productos recibido no es válido.')
   if (!response || typeof response !== 'object') throw invalid()
   const page = response as Record<string, unknown>

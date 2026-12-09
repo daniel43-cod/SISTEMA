@@ -1,4 +1,5 @@
 import { usePublicProducts } from '../hooks/usePublicProducts'
+import type { PublicProductsSource } from '../hooks/usePublicProducts'
 import { CatalogProductCard } from './CatalogProductCard'
 import { MAX_QUANTITY } from '../utils/cart'
 import { CatalogSurtidoCard } from './CatalogSurtidoCard'
@@ -6,19 +7,19 @@ import type { CartItem } from '../types/product'
 import { Button } from '../../../shared/ui/Button'
 
 
-export function PublicProductsList({ idMarca, cartItems, setQuantity }: {
-  idMarca: number
+export function PublicProductsList({ source, cartItems, setQuantity }: {
+  source: PublicProductsSource
   cartItems: CartItem[]
   setQuantity: (item: Omit<CartItem, 'cantidad'>, cantidad: number) => void
 }) {
-  const { items, surtidos, pagina, hayMas, loading, error, reload, setPagina } = usePublicProducts(idMarca)
+  const { items, surtidos, pagina, hayMas, loading, error, reload, setPagina } = usePublicProducts(source)
   return <>
     {loading && <p className="public-catalog-message" role="status">Cargando productos…</p>}
     {!loading && error && <div className="public-catalog-message" role="alert">
       <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
     </div>}
     {!loading && !error && !items.length && !surtidos.length && <p className="public-catalog-message" role="status">
-      No hay productos disponibles en esta página.
+      {'texto' in source && pagina === 1 ? 'No encontramos productos con ese nombre. Prueba con otra palabra.' : 'No hay productos disponibles en esta página.'}
     </p>}
     {!loading && !error && (items.length > 0 || surtidos.length > 0) && <ul className="public-products-grid">
       {surtidos.map(product => <CatalogSurtidoCard key={`surtido-${product.idSurtido}`} product={product} actionLabel="Agregar al carrito"

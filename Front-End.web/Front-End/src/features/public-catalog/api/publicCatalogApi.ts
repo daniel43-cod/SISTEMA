@@ -1,7 +1,7 @@
-import type { PublicBrand } from '../types/brand'
-import { requestJson } from '../../../shared/api/httpClient'
-import { ApiError } from '../../../shared/api/ApiError'
-import type { PublicCategory } from '../types/category'
+import type { PublicBrand } from '../types/brand.ts'
+import { requestJson } from '../../../shared/api/httpClient.ts'
+import { ApiError } from '../../../shared/api/ApiError.ts'
+import type { PublicCategory } from '../types/category.ts'
 
 export async function listPublicCategories(signal?: AbortSignal): Promise<PublicCategory[]> {
   const response = await requestJson('/CatalogoPublico/categorias', { signal })
@@ -13,7 +13,9 @@ export async function listPublicCategories(signal?: AbortSignal): Promise<Public
         typeof item.nombre !== 'string' || !item.nombre.trim() ||
         (item.urlImagen !== null && typeof item.urlImagen !== 'string'))
       throw new ApiError('La categoría recibida no es válida.')
-    return { idCategoria: item.idCategoria, nombre: item.nombre, urlImagen: item.urlImagen }
+    if (item.marcas !== undefined && (!Array.isArray(item.marcas) || !item.marcas.every(marca => typeof marca === 'string')))
+      throw new ApiError('La categoría recibida no es válida.')
+    return { idCategoria: item.idCategoria, nombre: item.nombre, urlImagen: item.urlImagen, marcas: (item.marcas as string[] | undefined) ?? [] }
   })
   if (new Set(items.map(item => item.idCategoria)).size !== items.length)
     throw new ApiError('El listado de categorías recibido no es válido.')

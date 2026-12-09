@@ -49,6 +49,26 @@ Check(second is { HayMas: false } && second.Productos.Single().Nombre == "Jugo" 
 Check((await service.ListarProductosPorMarca(3))!.Productos.Count == 0, "Marca activa sin productos devuelve lista vacía");
 Check(await service.ListarProductosPorMarca(2) is null && await service.ListarProductosPorMarca(999) is null,
     "Marcas inactivas o inexistentes no disponibles");
+Check((await service.ListarCategorias()).Single().Marcas.SequenceEqual(["Marca activa", "Marca vacía"]),
+    "Categorías incluyen solo los nombres de sus marcas activas, en orden");
+Check((await service.BuscarProductos("  AGU ")).Productos.Select(p => p.Nombre).SequenceEqual(["Agua"]),
+    "Búsqueda por parte del nombre sin distinguir mayúsculas");
+Check((await service.BuscarProductos("activa jugo")).Productos.Single().Nombre == "Jugo",
+    "Búsqueda exige todas las palabras y considera el nombre de la marca");
+var buscada = await service.BuscarProductos("marca", 1, 1);
+Check(buscada.HayMas && buscada.Productos.Single().Nombre == "Agua" &&
+    (await service.BuscarProductos("marca", 2, 1)) is { HayMas: false } segunda && segunda.Productos.Single().Nombre == "Jugo",
+    "Búsqueda paginada y ordenada por nombre");
+Check((await service.BuscarProductos("presentaciones")).Productos.Count == 0,
+    "Búsqueda excluye productos sin presentaciones públicas");
+Check((await service.BuscarProductos("agua")).Productos.Single().Presentaciones.Count == 2,
+    "Búsqueda devuelve solo las presentaciones públicas");
+foreach (var invalido in new[] { "", " a ", new string('x', 101), "a b c d e f g" })
+{
+    try { await service.BuscarProductos(invalido); throw new Exception("Aceptó búsqueda inválida: " + invalido); }
+    catch (ArgumentException ex) when (ex is not ArgumentOutOfRangeException) { }
+}
+Check(true, "Búsqueda rechaza textos vacíos, muy cortos, muy largos o con demasiadas palabras");
 var catalogoIA = new API_SISTEMA.Services.IA.CatalogoIAService(db);
 using (var datos = System.Text.Json.JsonDocument.Parse(await catalogoIA.BuscarProductosPorCategoria("Bebidas", default)))
 {
@@ -86,6 +106,7 @@ using (var datos = System.Text.Json.JsonDocument.Parse(await catalogoIA.BuscarPr
     Check(datos.RootElement.GetProperty("productos").GetArrayLength() == 0,
         "Productos por categoría excluye categorías inactivas");
 Check(await service.ListarProductosPorMarca(1) is null, "Categoría inactiva bloquea productos de sus marcas");
+Check((await service.BuscarProductos("agua")).Productos.Count == 0, "Búsqueda excluye productos de categorías inactivas");
 try { await service.ListarProductosPorMarca(1, 0); throw new Exception("Aceptó página inválida"); }
 catch (ArgumentOutOfRangeException) { Check(true, "Página inválida rechazada"); }
 Console.WriteLine($"{passed} comprobaciones aprobadas, con base temporal.");

@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../../../shared/api/ApiError'
-import { listPublicProducts, listPublicSurtidos } from '../api/publicProductsApi'
+import { listPublicProducts, listPublicSurtidos, searchPublicProducts } from '../api/publicProductsApi'
 import type { PublicProduct, PublicSurtido } from '../types/product'
 
-export function usePublicProducts(idMarca: number) {
+// Origen de los productos: una marca (con sus surtidos) o un texto de búsqueda (solo productos).
+export type PublicProductsSource = { idMarca: number } | { texto: string }
+
+export function usePublicProducts(source: PublicProductsSource) {
+  const idMarca = 'idMarca' in source ? source.idMarca : null
+  const texto = 'texto' in source ? source.texto : ''
   const [items, setItems] = useState<PublicProduct[]>([])
   const [surtidos, setSurtidos] = useState<PublicSurtido[]>([])
   const [pagina, setPagina] = useState(1)
@@ -17,7 +22,9 @@ export function usePublicProducts(idMarca: number) {
     async function load() {
       setLoading(true); setError(''); setItems([]); setSurtidos([]); setHayMas(false)
       try {
-        const [result, mixed] = await Promise.all([listPublicProducts(idMarca, pagina, controller.signal), listPublicSurtidos(idMarca, pagina, controller.signal)])
+        const [result, mixed] = idMarca !== null
+          ? await Promise.all([listPublicProducts(idMarca, pagina, controller.signal), listPublicSurtidos(idMarca, pagina, controller.signal)])
+          : [await searchPublicProducts(texto, pagina, controller.signal), { surtidos: [], hayMas: false }]
         if (!controller.signal.aborted) { setItems(result.productos); setSurtidos(mixed.surtidos); setHayMas(result.hayMas || mixed.hayMas) }
       } catch (failure) {
         if (!controller.signal.aborted)
@@ -26,6 +33,6 @@ export function usePublicProducts(idMarca: number) {
     }
     void load()
     return () => controller.abort()
-  }, [idMarca, pagina, revision])
+  }, [idMarca, texto, pagina, revision])
   return { items, surtidos, pagina, hayMas, loading, error, reload, setPagina }
 }

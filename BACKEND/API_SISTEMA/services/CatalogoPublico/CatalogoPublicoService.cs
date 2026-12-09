@@ -29,10 +29,35 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
         if (!await context.Marcas.AnyAsync(m => m.IdMarca == idMarca && m.Estado && m.Categoria.Estado,
             cancellationToken)) return null;
 
-        var productos = await context.productos.AsNoTracking()
-            .Where(p => p.IdMarca == idMarca && p.Marca.Estado && p.Marca.Categoria.Estado &&
-                p.ProductoPresentaciones.Any(pp => pp.estado && pp.Presentacion.Estado == true &&
-                    pp.unidades_equivalentes > 0 && pp.precio >= 0))
+        return await Paginar(ProductosVisibles().Where(p => p.IdMarca == idMarca), pagina, tamanoPagina, cancellationToken);
+    }
+
+    // Busca en el nombre del producto y de su marca; cada palabra debe aparecer (sin distinguir mayúsculas).
+    public Task<ProductosPublicosPaginaDto> BuscarProductos(string texto, int pagina = 1, int tamanoPagina = 24, CancellationToken cancellationToken = default)
+    {
+        if (pagina < 1 || pagina > 100000) throw new ArgumentOutOfRangeException(nameof(pagina));
+        if (tamanoPagina < 1 || tamanoPagina > 60) throw new ArgumentOutOfRangeException(nameof(tamanoPagina));
+        var palabras = (texto ?? string.Empty).Trim().ToLowerInvariant()
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        var longitud = string.Join(' ', palabras).Length;
+        if (longitud < 2 || longitud > 100 || palabras.Length > 6)
+            throw new ArgumentException("Escribe entre 2 y 100 caracteres (máximo 6 palabras).", nameof(texto));
+
+        var consulta = ProductosVisibles();
+        foreach (var palabra in palabras)
+            consulta = consulta.Where(p => (p.Nombre + " " + p.Marca.Nombre).ToLower().Contains(palabra));
+        return Paginar(consulta, pagina, tamanoPagina, cancellationToken);
+    }
+
+    // Productos de marcas y categorías activas con al menos una presentación pública.
+    private IQueryable<Models.Productos> ProductosVisibles() => context.productos.AsNoTracking()
+        .Where(p => p.Marca.Estado && p.Marca.Categoria.Estado &&
+            p.ProductoPresentaciones.Any(pp => pp.estado && pp.Presentacion.Estado == true &&
+                pp.unidades_equivalentes > 0 && pp.precio >= 0));
+
+    private static async Task<ProductosPublicosPaginaDto> Paginar(IQueryable<Models.Productos> consulta, int pagina, int tamanoPagina, CancellationToken cancellationToken)
+    {
+        var productos = await consulta
             .OrderBy(p => p.Nombre).ThenBy(p => p.IdProducto)
             .Skip((pagina - 1) * tamanoPagina).Take(tamanoPagina + 1)
             .Select(p => new ProductoPublicoDto
@@ -90,7 +115,9 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
             {
                 IdCategoria = c.IdCategoria,
                 Nombre = c.nombreCategoria,
-                UrlImagen = c.UrlImagen
+                UrlImagen = c.UrlImagen,
+                Marcas = context.Marcas.Where(m => m.IdCategoria == c.IdCategoria && m.Estado)
+                    .OrderBy(m => m.Nombre).ThenBy(m => m.IdMarca).Select(m => m.Nombre).ToList()
             })
             .ToListAsync(cancellationToken);
 }

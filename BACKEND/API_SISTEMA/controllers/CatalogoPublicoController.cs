@@ -2,6 +2,7 @@ using API_SISTEMA.Dtos.CatalogoPublico;
 using API_SISTEMA.Services.CatalogoPublico;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.ComponentModel.DataAnnotations;
 
 namespace API_SISTEMA.Controllers;
@@ -53,6 +54,37 @@ public sealed class CatalogoPublicoController(CatalogoPublicoService service,ILo
                 idMarca, traceId);
             return Problem(statusCode: StatusCodes.Status500InternalServerError,
                 title: "No se pudieron listar los productos.",
+                extensions: new Dictionary<string, object?> { ["traceId"] = traceId });
+        }
+    }
+
+    [AllowAnonymous]
+    [EnableRateLimiting("consulta-productos")]
+    [HttpGet("productos/buscar")]
+    [ProducesResponseType(typeof(ProductosPublicosPaginaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+    public async Task<ActionResult<ProductosPublicosPaginaDto>> BuscarProductos(
+        [FromQuery, Required, StringLength(100, MinimumLength = 2)] string texto,
+        [FromQuery, Range(1, 100000)] int pagina = 1,
+        [FromQuery, Range(1, 60)] int tamanoPagina = 24,
+        CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return Ok(await service.BuscarProductos(texto, pagina, tamanoPagina, cancellationToken));
+        }
+        catch (ArgumentException ex) when (ex is not ArgumentOutOfRangeException)
+        {
+            ModelState.AddModelError(nameof(texto), "Escribe entre 2 y 100 caracteres (máximo 6 palabras).");
+            return ValidationProblem(ModelState);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            var traceId = HttpContext.TraceIdentifier;
+            logger.LogError(ex, "Error al buscar productos públicos. Referencia: {TraceId}", traceId);
+            return Problem(statusCode: StatusCodes.Status500InternalServerError,
+                title: "No se pudieron buscar los productos.",
                 extensions: new Dictionary<string, object?> { ["traceId"] = traceId });
         }
     }
