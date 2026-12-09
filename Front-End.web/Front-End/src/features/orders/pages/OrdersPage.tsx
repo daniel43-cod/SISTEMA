@@ -50,6 +50,11 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
           {detail.referencias && <div><dt>Referencias</dt><dd>{detail.referencias}</dd></div>}
           {detail.observacion && <div><dt>Observación</dt><dd>{detail.observacion}</dd></div>}
         </dl>
+        {/* Solo en el teléfono: título fijo arriba con el botón Preparar venta a la par. */}
+        <div className="orders-products-heading">
+          <h3>Productos solicitados</h3>
+          {detail.estado === 'Pendiente' && <Button variant="primary" size="sm" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
+        </div>
         <div className="sales-table-scroll orders-detail-cards" role="region" aria-label="Productos del pedido" tabIndex={0}><table>
           <caption>Productos solicitados</caption><thead><tr><th scope="col">Presentación y producto</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr></thead>
           <tbody>{detail.detalles.map(line => <tr key={line.idProductoPresentacion}><td data-label="Presentación y producto">{[line.nombrePresentacion, line.nombreProducto].filter(Boolean).join(' · ')}{line.componentes?.map(c => <small key={c.idProducto} style={{ display: 'block' }}>{c.nombre}: {c.cantidad} unidades</small>)}</td><td data-label="Cantidad">{line.cantidad}</td>
@@ -57,7 +62,7 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
         </table></div>
         <dl className="sale-payment-summary sale-payment-totals"><div><dt>Total</dt><dd>{money.format(detail.total)}</dd></div>
           <div><dt>Estado</dt><dd><span className="sale-list-status">{detail.estado}</span></dd></div></dl>
-        {detail.estado === 'Pendiente' && <Button variant="primary" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
+        {detail.estado === 'Pendiente' && <Button variant="primary" className="orders-prepare-bottom" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
       </>}
     </section>
   </dialog>, document.body)

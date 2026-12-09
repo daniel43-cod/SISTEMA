@@ -489,7 +489,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
             </div>
           </fieldset>
   )
-  return <div className={catalogOpen ? "sales-page sales-catalog-open" : "sales-page"}>
+  return <div className={`sales-page${catalogOpen ? ' sales-catalog-open' : ''}${order ? ' sales-order-prepare' : ''}`}>
     {catalogOpen && <SaleCatalog options={options} isPresentationVisible={isPresentationVisible} lines={lines} disabled={blocked} onAdd={addFromCatalog} onAddSurtidos={addSurtidosFromCatalog}
       onClose={() => { setCatalogOpen(false); if (lines.length) { setMobileCartVisible(true); setMobileProductKey(null) } requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(window.matchMedia("(max-width: 800px)").matches ? ".sales-cart-catalog-button" : ".sales-catalog-access button")?.focus()) }} />}
     {receiptSaleId !== null && <WhatsAppReceiptDialog saleId={receiptSaleId} mode="registro" onClose={() => {
@@ -520,7 +520,6 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
             Catálogo
           </Button></div><RefreshButton label="Actualizar catálogo y clientes" loading={loading || pending} onClick={() => setRevision(v => v + 1)} /></div></div>
-      {order && <p>Revisa cantidades y precios actuales; puedes aplicar descuentos. El pedido original se conserva hasta confirmar la venta.</p>}
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
       {draftNotice && <p role="status">{draftNotice}</p>}

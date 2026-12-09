@@ -371,3 +371,14 @@
 .sales-cart-search { display: flex; align-items: center; gap: var(--space-2); }
 .sales-page .sales-cart-search > input { flex: 1; min-width: 0; }
 .sales-page .sales-cart-search > .sales-cart-scan { width: 50px; height: 50px; border-color: var(--color-border); border-radius: var(--radius-card); }
+
+/* Preparar la venta de un pedido (dentro de Pedidos) en la PC: igual que Nueva venta, ocupa todo el alto y el cobro queda abajo. */
+@media (min-width: 801px) {
+  .staff-shell-orders:has(.sales-order-prepare) { height: 100dvh; min-height: 0; overflow: hidden; }
+  .staff-shell-orders:has(.sales-order-prepare) .staff-workspace { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .staff-shell-orders:has(.sales-order-prepare) .staff-content { display: flex; flex: 1; width: 100%; box-sizing: border-box; min-height: 0; overflow: hidden; padding-bottom: 8px; }
+  .staff-content > .sales-order-prepare { flex: 1; min-width: 0; min-height: 0; display: flex; }
+  .sales-order-prepare .sales-card { display: flex; flex: 1; flex-direction: column; min-height: 0; padding-bottom: 8px; }
+  .sales-order-prepare .sales-card > form { display: flex; flex: 1; min-width: 0; min-height: 0; }
+  .sales-order-prepare .sales-fields { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+}

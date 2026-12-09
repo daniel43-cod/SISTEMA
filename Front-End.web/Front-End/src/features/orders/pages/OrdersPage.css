@@ -41,3 +41,10 @@
 }
 
 .orders-zones-button { margin-left: auto; }
+/* Detalle del pedido: en la PC el botón va al final; en el teléfono, fijo arriba a la par de "Productos solicitados". */
+.orders-products-heading { display: none; }
+@media (max-width: 800px) {
+  .orders-dialog .orders-products-heading { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin: var(--space-2) 0 var(--space-3); padding: var(--space-2) 0; background: var(--color-surface); }
+  .orders-products-heading h3 { margin: 0; font-size: var(--font-sm); color: var(--color-text-muted); }
+  .orders-dialog .orders-detail-cards caption, .orders-dialog .orders-prepare-bottom { display: none; }
+}
