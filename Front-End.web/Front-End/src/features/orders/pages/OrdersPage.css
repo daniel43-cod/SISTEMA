@@ -15,7 +15,6 @@
 
 @media (max-width: 800px) {
   .orders-page .sales-heading, .orders-dialog .sales-heading { padding-right: 0; min-height: 44px; }
-  .orders-page .sales-heading > .refresh-button { display: grid; }
   .orders-dialog .sales-heading > h2 { position: static; width: auto; height: auto; padding: 0; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
   .orders-page > .sales-card { padding: 0; border: 0; background: var(--color-bg); }
   .orders-list-cards, .orders-detail-cards { display: block; overflow: visible; }
@@ -40,3 +39,5 @@
   .orders-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
   .orders-contact dd { overflow-wrap: anywhere; }
 }
+
+.orders-zones-button { margin-left: auto; }

@@ -1,0 +1,37 @@
+.zones-dialog { width: min(640px, calc(100vw - 32px)); }
+.zones-form { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-3); align-items: end; margin-bottom: var(--space-6); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.zones-form h3 { grid-column: 1 / -1; margin: 0; font-size: var(--font-md); }
+.zones-form label { display: grid; gap: var(--space-1); min-width: 0; font-size: var(--font-sm); font-weight: 600; }
+.zones-form input { min-height: 44px; width: 100%; box-sizing: border-box; }
+.zones-form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.zones-form [role="alert"], .zones-form [role="status"] { grid-column: 1 / -1; margin: 0; }
+.zones-error { color: var(--danger); font-size: var(--font-sm); }
+.zones-form input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.zones-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
+.zones-status { margin: 0 0 var(--space-4); }
+.zones-table { width: 100%; }
+.zones-table td { overflow-wrap: anywhere; }
+.zones-actions { width: 1%; text-align: right; white-space: nowrap; }
+.zones-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .zones-form { grid-template-columns: 1fr; padding: var(--space-3); }
+}
+
+.zones-label-short { display: none; }
+
+/* Teléfono: cada zona es una tarjeta, igual que los pedidos. */
+@media (max-width: 800px) {
+  .zones-label-long { display: none; }
+  .zones-label-short { display: inline; }
+  .zones-cards { display: block; overflow: visible; }
+  .zones-cards table { display: block; width: 100%; min-width: 0; }
+  .zones-cards thead { display: none; }
+  .zones-cards tbody { display: grid; gap: var(--space-3); }
+  .zones-cards tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2) var(--space-3); padding: 16px; border: 1px solid var(--color-border); border-left: 4px solid var(--color-accent); border-radius: var(--radius-card); background: var(--surface); }
+  .zones-cards td { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .zones-cards td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 650; font-size: var(--font-md); }
+  .zones-cards td:nth-child(2) { grid-column: 1; grid-row: 2; display: grid; gap: var(--space-1); color: var(--color-primary); font-weight: 650; }
+  .zones-cards td:nth-child(2)::before { content: attr(data-label); font-size: var(--font-xs); font-weight: 400; color: var(--color-text-muted); }
+  .zones-cards td.zones-actions { grid-column: 2; grid-row: 1 / span 2; width: auto; align-self: center; }
+}

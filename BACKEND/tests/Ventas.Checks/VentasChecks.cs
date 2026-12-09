@@ -661,6 +661,7 @@ await using (var db = new CheckDb(options))
 await AccesoVentasChecks.Ejecutar(options, Check);
 await EdicionVentasChecks.Ejecutar(Check);
 await NotificacionStockChecks.Ejecutar(Check);
+await ZonaEntregaChecks.Ejecutar(Check);
 Console.WriteLine($"{passed} comprobaciones aprobadas; base SQLite temporal, sin conexión a la base del negocio.");
 
 }

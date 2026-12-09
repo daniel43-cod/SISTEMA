@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { DeliveryZonesDialog } from '../components/DeliveryZonesDialog'
 import { SalesPage } from '../../sales/pages/SalesPage'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
-import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import { listPendingOrders, getOrderDetail } from '../api/ordersApi'
 import type { OrderDetail, OrderPage, OrderSummary } from '../api/ordersApi'
 import '../../sales/pages/SalesPage.css'
@@ -85,6 +85,9 @@ export function OrdersPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [selected, setSelected] = useState<OrderSummary | null>(null)
+  const [zonesOpen, setZonesOpen] = useState(false)
+  // Función estable: la ventana de zonas la usa como dependencia de su consulta.
+  const expireSession = useCallback(() => logout('La sesión ya no es válida.'), [logout])
   useEffect(() => {
     if (!token || !allowed) return
     const controller = new AbortController()
@@ -104,10 +107,11 @@ export function OrdersPage() {
   if (prepared) return <SalesPage key={prepared.idPedido} order={prepared}
     onCancelOrder={() => setPrepared(null)} onOrderConfirmed={() => { setPrepared(null); setSuccess('Venta registrada correctamente.'); setRevision(v => v + 1) }} />
   return <section className="sales-page sale-list-page orders-page" aria-label="Pedidos pendientes del catálogo">
+    {zonesOpen && <DeliveryZonesDialog token={token} onClose={() => setZonesOpen(false)} onExpired={expireSession} />}
     {selected && <OrderDialog key={selected.idPedido} order={selected} token={token} onClose={() => setSelected(null)} onExpired={logout} onPrepare={detail => { setSelected(null); setSuccess(''); setPrepared(detail) }} />}
     {success && <p role="status">{success}</p>}
     <div className="sales-card"><div className="sales-heading"><div><h2>Pendientes de aprobación</h2><p className="sale-list-description">{loading ? 'Consultando pendientes…' : error ? 'No se pudieron consultar los pendientes' : data ? (data.hayMas ? 'Más de ' : '') + ((data.pagina - 1) * data.tamanoPagina + data.pedidos.length) + (data.pagina === 1 && data.pedidos.length === 1 && !data.hayMas ? ' pendiente' : ' pendientes') : '0 pendientes'}</p></div>
-      <RefreshButton label="Actualizar pedidos" loading={loading} onClick={() => { setPage(1); setRevision(v => v + 1) }} /></div>
+      <Button variant="primary" className="orders-zones-button" aria-haspopup="dialog" onClick={() => setZonesOpen(true)}>Zonas de entrega</Button></div>
       {loading ? <p role="status">Cargando pedidos…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> : !data?.pedidos.length ?
         <div className="orders-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
