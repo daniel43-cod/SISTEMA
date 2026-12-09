@@ -40,6 +40,11 @@ services:
       WhatsApp__BusinessAccountId: ${WHATSAPP_BUSINESS_ACCOUNT_ID:-}
       WhatsApp__AppSecret: ${WHATSAPP_APP_SECRET:-}
       WhatsApp__VerifyToken: ${WHATSAPP_VERIFY_TOKEN:-}
+      # Plantilla aprobada en Meta. Para cambiarla basta editar .env y reiniciar el backend.
+      WhatsApp__TemplateName: ${WHATSAPP_TEMPLATE_NAME:-envio_de_comprobante}
+      WhatsApp__TemplateLanguage: ${WHATSAPP_TEMPLATE_LANGUAGE:-es_PA}
+      # true si el cuerpo tiene {{1}} (nombre del cliente); false si no tiene variables.
+      WhatsApp__TemplateIncluyeNombre: ${WHATSAPP_TEMPLATE_INCLUYE_NOMBRE:-true}
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:

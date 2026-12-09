@@ -93,7 +93,7 @@ public sealed class WhatsAppHistorialService(SistemaDbContext db, WhatsAppClient
                 pagina.etapa = intento.etapa = "envio";
                 pagina.actualizado_utc = DateTime.UtcNow;
                 await db.SaveChangesAsync(ct);
-                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, ct);
+                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, venta.cliente?.nombre, ct);
                 pagina.estado = intento.estado = "aceptado";
                 pagina.message_id = intento.message_id = messageId;
                 pagina.etapa = intento.etapa = null;

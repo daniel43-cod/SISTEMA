@@ -49,7 +49,7 @@ public sealed class EnviarComprobanteWhatsAppService(WhatsAppClient cliente)
             try
             {
                 var mediaId = await cliente.SubirImagen(png, ct);
-                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, ct);
+                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, venta.cliente?.nombre, ct);
                 resultados.Add(new(i, "aceptado", messageId));
             }
             catch (WhatsAppApiException ex)

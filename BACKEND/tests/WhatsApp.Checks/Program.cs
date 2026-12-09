@@ -52,8 +52,10 @@ var correcto = new Handler(async (r, n) => {
     Verificar(template.GetProperty("name").GetString() == "envio_de_comprobante", "Nombre incorrecto.");
     Verificar(template.GetProperty("language").GetProperty("code").GetString() == "es_PA", "Idioma incorrecto.");
     var components = template.GetProperty("components");
-    Verificar(components.GetArrayLength() == 1 && components[0].GetProperty("type").GetString() == "header", "Envía componentes no solicitados.");
+    Verificar(components.GetArrayLength() == 2 && components[0].GetProperty("type").GetString() == "header", "Envía componentes no solicitados.");
     Verificar(components[0].GetProperty("parameters")[0].GetProperty("image").GetProperty("id").GetString() == $"media-{n - 1}", "Desorden de imágenes.");
+    Verificar(components[1].GetProperty("type").GetString() == "body" &&
+        components[1].GetProperty("parameters")[0].GetProperty("text").GetString() == "Cliente Prueba", "No envió el nombre del cliente.");
     return Json($"{{\"messages\":[{{\"id\":\"wamid.{n}\"}}]}}");
 });
 var servicio = new EnviarComprobanteWhatsAppService(Crear(correcto));
@@ -65,6 +67,20 @@ Verificar(muchas.TotalPaginas > 1 && muchas.Estado == "aceptado", "Falló multip
 Verificar(muchas.Paginas.Select(p => p.Pagina).SequenceEqual(Enumerable.Range(1, muchas.TotalPaginas)), "Páginas desordenadas.");
 Verificar(correcto.Llamadas == muchas.TotalPaginas * 2, "Solicitudes adicionales.");
 Console.WriteLine($"OK: carga PNG, plantilla y envío secuencial de {muchas.TotalPaginas} páginas.");
+
+foreach (var (entrada, esperado) in new (string?, string)[] { ("JUAN  PÉREZ", "Juan Pérez"), ("  maría\tlópez \n", "María López"),
+    ("CF", "cliente"), ("C/F", "cliente"), ("Consumidor Final", "cliente"), ("", "cliente"), (null, "cliente") })
+    Verificar(WhatsAppClient.NombreSaludo(entrada) == esperado, $"Saludo incorrecto para '{entrada}'.");
+Verificar(WhatsAppClient.NombreSaludo(new string('a', 90)).Length == 60, "No recortó nombres largos.");
+var sinNombre = new Handler(async (r, n) => {
+    if (n % 2 == 1) return Json("{\"id\":\"media\"}");
+    using var doc = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+    Verificar(doc.RootElement.GetProperty("template").GetProperty("components").GetArrayLength() == 1, "Envió cuerpo con la opción desactivada.");
+    return Json("{\"messages\":[{\"id\":\"wamid.x\"}]}");
+});
+var configSinNombre = Config(); configSinNombre.TemplateIncluyeNombre = false;
+Verificar((await new EnviarComprobanteWhatsAppService(Crear(sinNombre, configSinNombre)).Enviar(Venta(), empresa, default)).Estado == "aceptado", "Falló sin nombre.");
+Console.WriteLine("OK: nombre del cliente en la plantilla, consumidor final y plantilla sin variable.");
 
 var fallo = new Handler((r, n) => Task.FromResult(n switch {
     1 => Json("{\"id\":\"media-1\"}"), 2 => Json("{\"messages\":[{\"id\":\"wamid.primero\"}]}"),

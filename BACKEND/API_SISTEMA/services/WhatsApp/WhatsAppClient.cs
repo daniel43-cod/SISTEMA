@@ -30,17 +30,35 @@ public sealed class WhatsAppClient(HttpClient http, IOptions<WhatsAppOptions> op
         return await Solicitar("media", contenido, "subida", ct);
     }
 
-    public Task<string> EnviarPlantilla(string telefono, string mediaId, CancellationToken ct)
+    public Task<string> EnviarPlantilla(string telefono, string mediaId, string? nombreCliente, CancellationToken ct)
     {
         var config = options.Value;
+        var componentes = new List<object> { new { type = "header", parameters = new[] {
+            new { type = "image", image = new { id = mediaId } } } } };
+        // La plantilla aprobada dice "Hola, {{1}}": la variable es el nombre del cliente.
+        if (config.TemplateIncluyeNombre)
+            componentes.Add(new { type = "body", parameters = new[] {
+                new { type = "text", text = NombreSaludo(nombreCliente) } } });
         var contenido = JsonContent.Create(new {
             messaging_product = "whatsapp", recipient_type = "individual", to = telefono, type = "template",
             template = new { name = config.TemplateName, language = new { code = config.TemplateLanguage },
-                components = new[] { new { type = "header", parameters = new[] {
-                    new { type = "image", image = new { id = mediaId } }
-                } } } }
+                components = componentes }
         });
         return Solicitar("messages", contenido, "envio", ct);
+    }
+
+    // "JUAN  PÉREZ" → "Juan Pérez". Meta rechaza variables vacías o con saltos de línea, así que
+    // un cliente sin nombre o "consumidor final" se saluda como "cliente".
+    public static string NombreSaludo(string? nombre)
+    {
+        var limpio = System.Text.RegularExpressions.Regex.Replace(nombre ?? "", @"\s+", " ").Trim();
+        if (limpio.Length == 0 || System.Text.RegularExpressions.Regex.IsMatch(limpio,
+                @"^(c\.?\s*/?\s*f\.?|consumidor\s+final|cliente(\s+general)?|sin\s+nombre)$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+            return "cliente";
+        var cultura = System.Globalization.CultureInfo.GetCultureInfo("es-GT");
+        var titulo = cultura.TextInfo.ToTitleCase(limpio.ToLower(cultura));
+        return titulo.Length <= 60 ? titulo : titulo[..60].TrimEnd();
     }
 
     private async Task<string> Solicitar(string recurso, HttpContent contenido, string etapa, CancellationToken ct)

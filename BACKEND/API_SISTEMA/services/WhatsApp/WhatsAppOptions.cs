@@ -13,6 +13,8 @@ public sealed class WhatsAppOptions
     public string ApiVersion { get; set; } = "v27.0";
     public string TemplateName { get; set; } = "envio_de_comprobante";
     public string TemplateLanguage { get; set; } = "es_PA";
+    // true: la plantilla tiene {{1}} en el cuerpo y se envía el nombre del cliente.
+    public bool TemplateIncluyeNombre { get; set; } = true;
 
     public void Validar()
     {
