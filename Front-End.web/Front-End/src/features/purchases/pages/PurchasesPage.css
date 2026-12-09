@@ -417,3 +417,16 @@
 /* Estado de la compra: insignia igual a la de Ventas. */
 .purchase-status { display: inline-block; padding: 4px 8px; border-radius: var(--radius-control); background: var(--color-warning-soft); color: var(--color-warning); font-size: var(--font-xs); font-weight: 600; white-space: nowrap; }
 .purchase-status.is-paid { background: var(--color-success-soft); color: var(--color-success); }
+
+/* Filas de productos con el mismo aspecto que Nueva venta (solo PC; el teléfono usa tarjetas). */
+@media (min-width: 801px) {
+  .purchases-page .purchase-editor-panel .purchase-entry-cards table { border-collapse: separate; border-spacing: 0; }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards th { background: var(--surface-tint); color: var(--primary); white-space: nowrap; border-bottom: 0; box-shadow: 0 1px 0 var(--border); }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards td { padding: 3px 8px; border-top: 0; border-bottom: 1px solid var(--border); background: var(--surface); }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards td input { min-height: 32px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface); }
+  .purchases-page .purchase-editor-panel .purchase-line-ready:not(:focus-within) input { border-color: transparent; background: transparent; }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards tr:focus-within td { background: var(--surface-tint); border-bottom-color: var(--color-primary-border); }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards tr:focus-within td:first-child { box-shadow: inset 3px 0 var(--primary); }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards tr:focus-within input:not(:disabled) { background: var(--surface); }
+  .purchases-page .purchase-editor-panel .purchase-entry-cards td input:disabled { background: var(--color-bg-subtle); }
+}

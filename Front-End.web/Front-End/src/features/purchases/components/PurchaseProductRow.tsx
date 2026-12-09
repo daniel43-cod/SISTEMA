@@ -54,7 +54,8 @@ export function PurchaseProductRow({ line, products, usedIds, onChange, onNext, 
     if ((amountCents(line.total) ?? 0) <= 0) { total.current?.focus(); return }
     if (line.idProducto > 0) onNext()
   }
-  return <tr>
+  // Igual que en Ventas: una fila completa oculta los bordes de sus campos mientras no tiene el foco.
+  return <tr className={line.idProducto > 0 && line.cantidad.trim() && line.total.trim() ? 'purchase-line-ready' : undefined}>
     <td data-label="Producto" className="purchase-product-cell">
       <input ref={searchInput} aria-label="Producto" role="combobox" aria-autocomplete="list" aria-expanded={open && suggestions.length > 0}
         aria-activedescendant={open && suggestions.length ? `${optionsId}-${Math.min(active, suggestions.length - 1)}` : undefined}
