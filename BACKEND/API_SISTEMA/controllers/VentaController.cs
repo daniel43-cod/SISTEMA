@@ -39,6 +39,14 @@ public class VentaController(VentaService consulta, AbonarSaldoVentaService abon
         [FromServices] HistorialVentasFechaService historial, CancellationToken ct = default)
         => Ok(await historial.Listar(Usuario(), filtro, ct));
 
+    // Reportes diario y mensual: totales ya agrupados, en una sola consulta.
+    [HttpGet("totales-periodo")]
+    [Authorize(Roles = Roles.Administrador)]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public async Task<IActionResult> TotalesPeriodo([FromQuery] TotalesVentasPeriodoFiltroDto filtro,
+        [FromServices] TotalesVentasPeriodoService totales, CancellationToken ct = default)
+        => Ok(await totales.Consultar(Usuario(), filtro, ct));
+
     [HttpGet("resumen")]
     [Authorize(Roles = Roles.Administrador)]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]

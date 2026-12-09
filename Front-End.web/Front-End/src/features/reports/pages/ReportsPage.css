@@ -1,6 +1,20 @@
 .reports-panel { min-width: 0; padding: var(--card-padding); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: #fff; }
+.reports-stack { min-width: 0; display: grid; gap: var(--space-4); }
+.reports-stack-cash { gap: var(--space-2); }
+.reports-navigation { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sales-period-report details { margin-top: var(--space-4); }
+.sales-period-report summary { cursor: pointer; }
+.sales-period-chart text { font-size: var(--font-sm); }
+.daily-sales-layout { display: grid; grid-template-columns: minmax(0, 1fr) clamp(136px, 27%, 240px); align-items: start; gap: var(--space-2); }
+.daily-sales-totals { min-width: 0; }
+.daily-sales-totals h3 { margin: 0; font-size: var(--font-sm); }
+.daily-sales-totals .report-data-scroll { max-height: 275px; margin-top: var(--space-2); }
+.daily-sales-totals .report-data-scroll :is(th, td) { padding: 6px; }
+.daily-sales-totals :is(th, td):last-child { text-align: right; }
 .reports-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); }
 .reports-heading h2 { margin: 0; font-size: var(--font-lg); }
+.reports-actions { margin-bottom: var(--space-2); }
+.reports-actions > :last-child { margin-inline-start: auto; }
 .reports-filters { display: flex; align-items: flex-end; flex-wrap: wrap; gap: var(--space-4); margin: 20px 0; }
 .reports-filters label { display: grid; gap: var(--space-2); font-size: var(--font-sm); max-width: 100%; }
 .reports-filters select, .reports-filters button:where(:not(.btn)) { min-height: 42px; padding: 8px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: #fff; color: inherit; font: inherit; max-width: 100%; }
@@ -31,12 +45,12 @@
 
 .report-legend-dot--expenses { background-color: var(--color-danger); }
 
-.reports-session-status { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 16px; font-size: var(--font-sm); font-weight: 600; }
+.reports-session-status { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--font-sm); font-weight: 600; }
 .reports-session-status.is-open { color: var(--color-success); }
 .reports-session-status.is-closed { color: var(--color-text-muted); }
 .reports-session-status > span { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
 .reports-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
-.reports-summary-card { --summary-color: var(--color-primary); display: grid; align-content: start; gap: var(--space-2); min-width: 0; padding: 18px; border: 1px solid var(--color-border); border-left: 5px solid var(--summary-color); border-radius: var(--radius-card); background: #fff; }
+.reports-summary-card { --summary-color: var(--color-primary); display: grid; align-content: start; gap: calc(var(--space-2) * .75); min-width: 0; padding: 13.5px; border: 1px solid var(--color-border); border-left: 5px solid var(--summary-color); border-radius: var(--radius-card); background: #fff; }
 .reports-summary-profit { --summary-color: var(--color-success); }
 .reports-summary-purchases { --summary-color: var(--color-warning); }
 .reports-summary-expenses { --summary-color: var(--color-danger); }
@@ -47,7 +61,7 @@
 @media (max-width: 800px) {
   .reports-panel { background: var(--color-bg); }
   .reports-summary-grid { gap: var(--space-3); }
-  .reports-summary-card { padding: 16px 12px; }
+  .reports-summary-card { padding: 12px 9px; }
 }
 /* El selector respeta el ancho del panel incluso con nombres largos. */
 .reports-panel { box-sizing: border-box; width: 100%; max-width: 100%; }

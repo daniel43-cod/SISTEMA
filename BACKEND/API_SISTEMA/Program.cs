@@ -170,6 +170,7 @@ builder.Services.AddScoped<VentaService>();
 builder.Services.AddScoped<FiltrarVentasUsuarioService>();
 builder.Services.AddScoped<HistorialVentasFechaService>();
 builder.Services.AddScoped<ResumenVentasService>();
+builder.Services.AddScoped<TotalesVentasPeriodoService>();
 builder.Services.AddScoped<ReporteVentasIntervaloService>();
 
 builder.Services.AddScoped<DetalleVentaService>();
