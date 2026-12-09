@@ -256,3 +256,18 @@
     border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0;
   }
 }
+
+/* Cuenta del usuario en el pie del menú lateral, a la par de "Sesión de trabajo". */
+.staff-sidebar-footer { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.staff-sidebar-session { display: grid; gap: var(--space-1); min-width: 0; }
+.staff-sidebar-footer .staff-account { position: static; margin-left: 0; }
+.staff-sidebar-footer .staff-account-toggle { color: #ffffff; }
+.staff-sidebar-footer .staff-account-toggle:hover, .staff-sidebar-footer .staff-account-toggle[aria-expanded="true"] { background: #ffffff1f; color: #ffffff; }
+.staff-sidebar-footer .staff-account-toggle:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+/* El panel se ancla al pie (no al ícono) para no salirse del menú. */
+.staff-sidebar-footer .staff-account-panel { top: auto; bottom: calc(100% + 8px); left: 0; right: 0; width: auto; max-width: none; color: var(--color-text); font-size: var(--font-sm); }
+/* En la PC estos módulos no tienen nada en el encabezado superior (la cuenta está en el menú lateral). */
+@media (min-width: 801px) {
+  .staff-shell:is(.staff-shell-sales, .staff-shell-orders, .staff-shell-reports, .staff-shell-users, .staff-shell-accounts, .staff-shell-clients) .staff-header { display: none; }
+  .staff-shell:is(.staff-shell-sales, .staff-shell-orders, .staff-shell-reports, .staff-shell-users, .staff-shell-accounts, .staff-shell-clients) .staff-content { padding-top: var(--page-gutter); }
+}

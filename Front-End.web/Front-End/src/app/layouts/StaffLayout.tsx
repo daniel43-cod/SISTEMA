@@ -1,7 +1,6 @@
 import { ClientsPage } from '../../features/clients/pages/ClientsPage'
 import { AccountsPage } from '../../features/accounts/pages/AccountsPage'
 import { ReportsPage } from '../../features/reports/pages/ReportsPage'
-import { createPortal } from 'react-dom'
 import { OrdersPage } from '../../features/orders/pages/OrdersPage'
 import { SaleListPage } from '../../features/sales/pages/SaleListPage'
 import { SalesPage } from '../../features/sales/pages/SalesPage'
@@ -51,7 +50,6 @@ export function StaffLayout() {
   const accountButtonRef = useRef<HTMLButtonElement>(null)
   const accountPanelId = useId()
   const [cashHeaderTarget, setCashHeaderTarget] = useState<HTMLDivElement | null>(null)
-  const [saleAccountTarget, setSaleAccountTarget] = useState<HTMLDivElement | null>(null)
   const [saleToolbarTarget, setSaleToolbarTarget] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
@@ -105,7 +103,7 @@ export function StaffLayout() {
             <button type="button" className="staff-account-toggle" ref={accountButtonRef}
               aria-label="Opciones de usuario" title="Opciones de usuario"
               aria-expanded={accountOpen} aria-controls={accountPanelId}
-              onClick={() => { setAccountOpen(open => !open); setMenuOpen(false) }}>
+              onClick={() => setAccountOpen(open => !open)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                 strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="4" />
@@ -143,7 +141,7 @@ export function StaffLayout() {
             }
           }}>
           <StaffNavigation items={items} selected={current.id} onSelect={selectSection} />
-          <div className="staff-sidebar-footer"><span>Sesión de trabajo</span><strong>{roleLabel}</strong></div>
+          <div className="staff-sidebar-footer"><div className="staff-sidebar-session"><span>Sesión de trabajo</span><strong>{roleLabel}</strong></div>{accountControls}</div>
         </div>
       </aside>
 
@@ -173,13 +171,12 @@ export function StaffLayout() {
           <div id="staff-inventory-search" hidden={current.id !== 'inventario' || menuOpen} />
           <div id="staff-product-search" hidden={current.id !== 'productos' || menuOpen} />
           {!desktop && costBell}
-          {current.id !== 'clientes' && (current.id === 'listado-ventas' && saleAccountTarget ? createPortal(accountControls, saleAccountTarget) : accountControls)}
         </header>
         <main id="staff-content" className="staff-content" ref={contentRef} tabIndex={-1}>
 
           {items.filter(item => visited.includes(item.id) || item.id === current.id).map(item => (
             <Activity key={session.user.id + ':' + session.user.role + ':' + item.id} mode={item.id === current.id ? 'visible' : 'hidden'}>
-              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} onAccountTarget={setSaleAccountTarget} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
+              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
             <span className="staff-empty-icon"><NavigationIcon section={item.id} /></span>
             <h2 id="staff-empty-title">{item.label} estará disponible próximamente</h2>
             <p>Por ahora, las operaciones de esta sección aún no están habilitadas.</p>

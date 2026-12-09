@@ -44,7 +44,7 @@ function SaleReceiptActions({saleId,disabled,onPrint,onShare}:{saleId:number;dis
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 
-export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarget?: (node: HTMLDivElement | null) => void; toolbarTarget?: HTMLDivElement | null } = {}) {
+export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement | null } = {}) {
   const { session, logout } = useAuth()
   const token = session?.token
   const isAdmin = session?.user.role === 'ADMINISTRADOR'
@@ -263,7 +263,6 @@ export function SaleListPage({ onAccountTarget, toolbarTarget }: { onAccountTarg
         {usersError && <div role="alert"><p>{usersError}</p><Button variant="secondary" disabled={saving} onClick={() => setRevision(v => v + 1)}>Reintentar usuarios</Button></div>}
       </div>}
         {!isAdmin && <RefreshButton label="Actualizar ventas" loading={loading || saving} onClick={() => { setPage(1); setRevision(v => v + 1) }} />}
-      {onAccountTarget && <div className="sale-list-account-row"><div ref={onAccountTarget} /></div>}
       </div>
 
       {toolbarTarget ? createPortal(mobileToolbar, toolbarTarget) : mobileToolbar}
