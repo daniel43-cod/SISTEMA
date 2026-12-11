@@ -45,6 +45,9 @@ services:
       WhatsApp__TemplateLanguage: ${WHATSAPP_TEMPLATE_LANGUAGE:-es_PA}
       # true si el cuerpo tiene {{1}} (nombre del cliente); false si no tiene variables.
       WhatsApp__TemplateIncluyeNombre: ${WHATSAPP_TEMPLATE_INCLUYE_NOMBRE:-true}
+      # Plantilla del estado de cuenta (pagos). Vacía: usa la misma de ventas.
+      WhatsApp__TemplatePagosName: ${WHATSAPP_TEMPLATE_PAGOS_NAME:-}
+      WhatsApp__TemplatePagosIncluyeNombre: ${WHATSAPP_TEMPLATE_PAGOS_INCLUYE_NOMBRE:-true}
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:

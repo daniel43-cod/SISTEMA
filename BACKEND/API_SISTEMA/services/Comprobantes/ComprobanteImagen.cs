@@ -127,10 +127,15 @@ public static class ComprobanteImagen
             if (numero == paginas.Count)
             {
                 y += 20;
-                (string Etiqueta, decimal Valor, Color Color)[] totales = [ ("Subtotal", venta.subtotal, Color.Black),
-                    ("Total", venta.total, Color.Black), ("Monto pagado", venta.monto_pagado, Color.FromPixel(new Rgb24(22, 130, 70))),
-                    ("Saldo pendiente", venta.saldo_pendiente, Color.FromPixel(new Rgb24(210, 106, 0))) ];
-                foreach (var total in totales.Where(t => !historialPagos || (t.Etiqueta == "Saldo pendiente" && t.Valor > 0)))
+                var verde = Color.FromPixel(new Rgb24(22, 130, 70));
+                var naranja = Color.FromPixel(new Rgb24(210, 106, 0));
+                // El estado de cuenta muestra siempre total, lo pagado y lo que falta (aunque ya esté saldada).
+                (string Etiqueta, decimal Valor, Color Color)[] totales = historialPagos
+                    ? [ ("Total de compra", venta.total, Color.Black), ("Total pagado", venta.monto_pagado, verde),
+                        ("Saldo pendiente", venta.saldo_pendiente, venta.saldo_pendiente > 0 ? naranja : verde) ]
+                    : [ ("Subtotal", venta.subtotal, Color.Black), ("Total", venta.total, Color.Black),
+                        ("Monto pagado", venta.monto_pagado, verde), ("Saldo pendiente", venta.saldo_pendiente, naranja) ];
+                foreach (var total in totales)
                 {
                     Texto(total.Etiqueta, 510, y, 400, 28, true, color: total.Color);
                     Texto(Moneda(total.Valor), 950, y, 210, 28, true, color: total.Color);

@@ -68,7 +68,7 @@ public sealed class WhatsAppHistorialService(SistemaDbContext db, WhatsAppClient
         var config = options.Value;
         var envio = new WhatsAppEnvio { id_envio = Guid.NewGuid(), id_venta = venta.id_ventas,
             id_empresa = empresa.id_empresa, id_usuario = usuario, telefono = telefono,
-            plantilla = config.TemplateName, idioma = config.TemplateLanguage, remitente = config.PhoneNumberId,
+            plantilla = config.Plantilla(historialPagos).Nombre, idioma = config.TemplateLanguage, remitente = config.PhoneNumberId,
             creado_utc = DateTime.UtcNow,
             paginas = Enumerable.Range(1, paginas.Count).Select(p => new WhatsAppEnvioPagina { pagina = p }).ToList() };
         db.WhatsAppEnvios.Add(envio);
@@ -93,7 +93,7 @@ public sealed class WhatsAppHistorialService(SistemaDbContext db, WhatsAppClient
                 pagina.etapa = intento.etapa = "envio";
                 pagina.actualizado_utc = DateTime.UtcNow;
                 await db.SaveChangesAsync(ct);
-                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, venta.cliente?.nombre, ct);
+                var messageId = await cliente.EnviarPlantilla(telefono, mediaId, venta.cliente?.nombre, ct, historialPagos);
                 pagina.estado = intento.estado = "aceptado";
                 pagina.message_id = intento.message_id = messageId;
                 pagina.etapa = intento.etapa = null;

@@ -15,13 +15,22 @@ public sealed class WhatsAppOptions
     public string TemplateLanguage { get; set; } = "es_PA";
     // true: la plantilla tiene {{1}} en el cuerpo y se envía el nombre del cliente.
     public bool TemplateIncluyeNombre { get; set; } = true;
+    // Plantilla para compartir el estado de cuenta (historial de pagos). Vacío: usa la de ventas.
+    public string TemplatePagosName { get; set; } = "";
+    public bool TemplatePagosIncluyeNombre { get; set; } = true;
+
+    public (string Nombre, bool IncluyeNombre) Plantilla(bool pagos) =>
+        pagos && !string.IsNullOrWhiteSpace(TemplatePagosName)
+            ? (TemplatePagosName.Trim(), TemplatePagosIncluyeNombre)
+            : (TemplateName, TemplateIncluyeNombre);
 
     public void Validar()
     {
         if (string.IsNullOrWhiteSpace(AccessToken) || !Regex.IsMatch(PhoneNumberId, @"^[0-9]+$"))
             throw new ValidationException("Configura WhatsApp:AccessToken y WhatsApp:PhoneNumberId en los secretos del backend.");
         if (!Regex.IsMatch(ApiVersion, @"^v[0-9]+\.0$") ||
-            !Regex.IsMatch(TemplateName, @"^[a-z0-9_]+$") || !Regex.IsMatch(TemplateLanguage, @"^[a-z]{2}(_[A-Z]{2})?$"))
-            throw new ValidationException("Revisa WhatsApp:ApiVersion, TemplateName y TemplateLanguage.");
+            !Regex.IsMatch(TemplateName, @"^[a-z0-9_]+$") || !Regex.IsMatch(TemplateLanguage, @"^[a-z]{2}(_[A-Z]{2})?$") ||
+            (!string.IsNullOrWhiteSpace(TemplatePagosName) && !Regex.IsMatch(TemplatePagosName.Trim(), @"^[a-z0-9_]+$")))
+            throw new ValidationException("Revisa WhatsApp:ApiVersion, TemplateName, TemplatePagosName y TemplateLanguage.");
     }
 }

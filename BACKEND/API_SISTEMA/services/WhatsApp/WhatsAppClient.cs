@@ -30,18 +30,20 @@ public sealed class WhatsAppClient(HttpClient http, IOptions<WhatsAppOptions> op
         return await Solicitar("media", contenido, "subida", ct);
     }
 
-    public Task<string> EnviarPlantilla(string telefono, string mediaId, string? nombreCliente, CancellationToken ct)
+    // pagos = true: estado de cuenta (historial de pagos), que puede usar su propia plantilla de utilidad.
+    public Task<string> EnviarPlantilla(string telefono, string mediaId, string? nombreCliente, CancellationToken ct, bool pagos = false)
     {
         var config = options.Value;
+        var plantilla = config.Plantilla(pagos);
         var componentes = new List<object> { new { type = "header", parameters = new[] {
             new { type = "image", image = new { id = mediaId } } } } };
         // La plantilla aprobada dice "Hola, {{1}}": la variable es el nombre del cliente.
-        if (config.TemplateIncluyeNombre)
+        if (plantilla.IncluyeNombre)
             componentes.Add(new { type = "body", parameters = new[] {
                 new { type = "text", text = NombreSaludo(nombreCliente) } } });
         var contenido = JsonContent.Create(new {
             messaging_product = "whatsapp", recipient_type = "individual", to = telefono, type = "template",
-            template = new { name = config.TemplateName, language = new { code = config.TemplateLanguage },
+            template = new { name = plantilla.Nombre, language = new { code = config.TemplateLanguage },
                 components = componentes }
         });
         return Solicitar("messages", contenido, "envio", ct);

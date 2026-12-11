@@ -82,6 +82,24 @@ var configSinNombre = Config(); configSinNombre.TemplateIncluyeNombre = false;
 Verificar((await new EnviarComprobanteWhatsAppService(Crear(sinNombre, configSinNombre)).Enviar(Venta(), empresa, default)).Estado == "aceptado", "Falló sin nombre.");
 Console.WriteLine("OK: nombre del cliente en la plantilla, consumidor final y plantilla sin variable.");
 
+var configPagos = Config();
+Verificar(configPagos.Plantilla(true) == ("envio_de_comprobante", true), "Sin plantilla de pagos debe usar la de ventas.");
+configPagos.TemplatePagosName = "estado_de_cuenta"; configPagos.TemplatePagosIncluyeNombre = false;
+Verificar(configPagos.Plantilla(true) == ("estado_de_cuenta", false) && configPagos.Plantilla(false) == ("envio_de_comprobante", true), "Plantilla de pagos incorrecta.");
+string? plantillaUsada = null;
+var pagosHandler = new Handler(async (r, n) => {
+    if (n == 1) return Json("{\"id\":\"media\"}");
+    using var doc = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+    plantillaUsada = doc.RootElement.GetProperty("template").GetProperty("name").GetString();
+    return Json("{\"messages\":[{\"id\":\"wamid.p\"}]}");
+});
+var clientePagos = Crear(pagosHandler, configPagos);
+await clientePagos.EnviarPlantilla("50255551234", await clientePagos.SubirImagen([137, 80, 78, 71], default), "Ana", default, pagos: true);
+Verificar(plantillaUsada == "estado_de_cuenta", "El estado de cuenta no usó su plantilla.");
+configPagos.TemplatePagosName = "Estado De Cuenta";
+try { configPagos.Validar(); throw new Exception("Aceptó un nombre de plantilla de pagos inválido."); } catch (ValidationException) { }
+Console.WriteLine("OK: plantilla propia para el estado de cuenta, con respaldo a la de ventas.");
+
 var fallo = new Handler((r, n) => Task.FromResult(n switch {
     1 => Json("{\"id\":\"media-1\"}"), 2 => Json("{\"messages\":[{\"id\":\"wamid.primero\"}]}"),
     3 => Json("{\"id\":\"media-2\"}"),
