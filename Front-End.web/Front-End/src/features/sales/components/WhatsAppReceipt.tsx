@@ -74,6 +74,7 @@ export function WhatsAppReceiptDialog({ saleId, mode, onClose, showCertification
   async function send() {
     if (busy.current || !options) return
     if (!options.telefono?.trim() && !phone.trim()) { setError('Ingresa el número de teléfono primero.'); phoneInput.current?.focus(); return }
+    if (!options.telefono?.trim() && !/^[0-9]{4} [0-9]{4}$/.test(phone)) { setError('Ingresa exactamente 8 d\u00edgitos: 1234 5678.'); phoneInput.current?.focus(); return }
     setError(''); setResponse(null)
     busy.current = true; setSending(true)
     const controller = new AbortController(); sendController.current = controller
@@ -119,8 +120,8 @@ export function WhatsAppReceiptDialog({ saleId, mode, onClose, showCertification
         </select></label>}
         {!options.empresas.length && <p role="alert">No hay una empresa configurada para el comprobante.</p>}
         {!options.telefono?.trim() && <label>Número de teléfono
-          <input ref={phoneInput} type="tel" inputMode="tel" autoComplete="off" maxLength={30} value={phone} disabled={sending || certifying}
-            placeholder="Ej. 5555 1234" onChange={e => setPhone(e.target.value)} />
+          <input ref={phoneInput} type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={9} pattern="[0-9]{4} [0-9]{4}" value={phone} disabled={sending || certifying}
+            placeholder="Ej. 5555 1234" onChange={e => { const digits = e.target.value.replace(/\D/g, '').slice(0, 8); setPhone(digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits) }} />
           <small>{mode === 'registro' ? 'Se guardará en los datos del cliente.' : 'Solo para este envío. No se guardará en la venta ni en el cliente.'}</small>
         </label>}
       </>}

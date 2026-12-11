@@ -29,6 +29,11 @@ import { Button } from '../../../shared/ui/Button'
 import { refreshCostNotifications } from '../../cost-notifications/api/costNotificationsApi'
 
 const money = (cents: number) => new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(cents / 100)
+function formatSalePhone(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 8)
+  return digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits
+}
+
 export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
   order?: OrderDetail; onCancelOrder?: () => void; onOrderConfirmed?: () => void
 } = {}) {
@@ -193,7 +198,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     setCustomerSelectionFailed(false)
     setCustomerId(customer ? String(customer.id_cliente) : '')
     setName(customer?.nombre ?? ''); setSurname(customer?.apellido ?? '')
-    setAddress(customer?.direccion ?? ''); setPhone(customer?.telefono ?? ''); setEmail(customer?.correo_electronico ?? '')
+    setAddress(customer?.direccion ?? ''); setPhone(customer?.telefono ? (/^(?:\+?502)?[0-9]{8}$/.test(customer.telefono.replace(/\s/g, '')) ? formatSalePhone(customer.telefono.replace(/\s/g, '').replace(/^\+?502(?=\d{8}$)/, '')) : customer.telefono) : ''); setEmail(customer?.correo_electronico ?? '')
   }
   function changeCustomerName(value: string) {
     changeCustomerField(setName, value)
@@ -372,6 +377,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     try {
       if (rows.some(row => (row.text.trim() || row.barcode?.trim()) && !row.selection)) throw new Error('Selecciona un producto y presentación en cada fila que hayas escrito.')
       total = saleTotals(lines)
+      if (!order && newCustomer && phone.trim() && !/^[0-9]{4} [0-9]{4}$/.test(phone)) throw new Error('El tel\u00e9fono debe tener exactamente 8 d\u00edgitos: 1234 5678.')
       if (receivedCents === null) throw new Error('Ingresa un pago inicial válido, con hasta dos decimales.')
       if (!order && (newCustomer ? !name.trim() : !customers.some(c => String(c.id_cliente) === customerId))) throw new Error('Selecciona un cliente o ingresa su nombre.')
     } catch (failure) { setError((failure as Error).message); return }
@@ -465,7 +471,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
             /></label>
             </div>
             <div className="sales-customer-group sales-customer-contact"><h3>Contacto</h3>
-            <label>Teléfono<span className="sales-customer-optional">opcional</span><input ref={telRef} form={saleFormId} value={phone} disabled={customerPending} maxLength={30} onChange={e => changeCustomerField(setPhone, e.target.value)} placeholder="Teléfono (opcional)"
+            <label>Teléfono<span className="sales-customer-optional">opcional</span><input ref={telRef} form={saleFormId} value={phone} disabled={customerPending} type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={9} pattern="[0-9]{4} [0-9]{4}" title="Ingresa exactamente 8 dígitos: 1234 5678" onChange={e => changeCustomerField(setPhone, formatSalePhone(e.target.value))} placeholder="Teléfono (opcional)"
               onKeyDown={event => {
                 if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                   event.preventDefault()
