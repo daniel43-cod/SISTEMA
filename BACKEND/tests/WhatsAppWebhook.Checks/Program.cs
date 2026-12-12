@@ -78,7 +78,56 @@ await servicio.Guardar(Payload("wamid.fallo", "failed", "1700000005"), default);
 var nuevo = await historial.Consultar(recuperado.IdEnvio, default);
 Check(nuevo.Resultado.Paginas[0].EstadoEntrega == null && nuevo.Resultado.Estado == "aceptado", "evento del intento viejo no altera el nuevo");
 Check(await db.WhatsAppEnvioIntentos.CountAsync() == 2, "historial conserva ambos envíos explícitos");
+byte[] Entrante(string de, string tipo, string id = "wamid.in1", string cuenta = "67890", string remitente = "12345") => Encoding.UTF8.GetBytes(JsonSerializer.Serialize(new {
+    @object = "whatsapp_business_account", entry = new[] { new { id = cuenta, changes = new[] { new { field = "messages", value = new {
+        metadata = new { phone_number_id = remitente }, messages = new[] { new { from = de, id, timestamp = "1700000000", type = tipo, text = new { body = "hola" } } }
+    } } } } }
+}));
+List<WhatsAppMensajeEntrante> Leer(byte[] cuerpo, WhatsAppOptions? opciones = null)
+{
+    using var doc = JsonDocument.Parse(cuerpo);
+    return WhatsAppWebhookService.MensajesEntrantes(doc.RootElement, opciones ?? config.Value);
+}
+var leidos = Leer(Entrante("50255551234", "text"));
+Check(leidos.Count == 1 && leidos[0] == new WhatsAppMensajeEntrante("50255551234", "wamid.in1", 1700000000), "mensaje entrante: solo número, ID y hora");
+Check(Leer(Entrante("50255551234", "reaction")).Count == 0 && Leer(Entrante("50255551234", "system")).Count == 0, "reacciones y avisos del sistema no reciben saludo");
+Check(Leer(Entrante("50255551234", "text", cuenta: "otra")).Count == 0 && Leer(Entrante("50255551234", "text", remitente: "otro")).Count == 0, "ignora otra cuenta u otro número");
+Check(Leer(Entrante("abc", "text")).Count == 0 && Leer(Entrante("0123", "text")).Count == 0, "ignora remitentes inválidos");
+Check(Leer(Payload("wamid.9", "read")).Count == 0, "un estado de entrega no es un mensaje entrante");
+Check(WhatsAppRespuestaAutomaticaService.Texto("Juan Pérez") == "Hola, Juan Pérez, es un gusto atenderte. Puedes hacer tu pedido desde nuestro catálogo.", "texto del saludo");
+Check(!new WhatsAppOptions().RespuestaAutomaticaActiva && !new WhatsAppOptions { CatalogoUrl = "off" }.RespuestaAutomaticaActiva &&
+    !new WhatsAppOptions { CatalogoUrl = "http://inseguro/catalogo" }.RespuestaAutomaticaActiva &&
+    new WhatsAppOptions { CatalogoUrl = "https://pos.ejemplo.com/catalogo" }.RespuestaAutomaticaActiva, "respuesta automática solo con catálogo https");
+
+var configRespuesta = Options.Create(new WhatsAppOptions { AccessToken = "ficticio", PhoneNumberId = "12345", BusinessAccountId = "67890",
+    AppSecret = "secreto-solo-pruebas", CatalogoUrl = "https://pos.ejemplo.com/catalogo" });
+var cola = new WhatsAppRespuestaCola();
+await new WhatsAppWebhookService(db, configRespuesta, cola).Guardar(Entrante("50255551234", "text", "wamid.cola"), default);
+var encolados = new List<WhatsAppMensajeEntrante>();
+using (var corte = new CancellationTokenSource(200))
+    try { await foreach (var m in cola.Leer(corte.Token)) encolados.Add(m); } catch (OperationCanceledException) { }
+Check(encolados.Count == 1 && encolados[0].MessageId == "wamid.cola", "el webhook encola el mensaje sin esperar la respuesta");
+await new WhatsAppWebhookService(db, config, cola).Guardar(Entrante("50255551234", "text", "wamid.sin"), default);
+using (var corte = new CancellationTokenSource(200))
+    try { await foreach (var m in cola.Leer(corte.Token)) encolados.Add(m); } catch (OperationCanceledException) { }
+Check(encolados.Count == 1, "sin URL de catálogo no se encola nada");
+
+var envioCatalogo = new CapturaHandler(async (r, n) => {
+    using var doc = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+    var inter = doc.RootElement.GetProperty("interactive");
+    Check(doc.RootElement.GetProperty("type").GetString() == "interactive" && inter.GetProperty("type").GetString() == "cta_url" &&
+        inter.GetProperty("action").GetProperty("parameters").GetProperty("url").GetString() == "https://pos.ejemplo.com/catalogo" &&
+        inter.GetProperty("action").GetProperty("parameters").GetProperty("display_text").GetString() == "Iniciar pedido", "mensaje con botón Iniciar pedido al catálogo");
+    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"messages\":[{\"id\":\"wamid.r\"}]}", Encoding.UTF8, "application/json") };
+});
+await new WhatsAppClient(new HttpClient(envioCatalogo), configRespuesta).EnviarCatalogo("50255551234", "Hola", default);
 Console.WriteLine("Webhook verificado con SQLite temporal y Meta simulado; sin mensajes reales.");
+
+sealed class CapturaHandler(Func<HttpRequestMessage, int, Task<HttpResponseMessage>> responder) : HttpMessageHandler
+{
+    private int llamadas;
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) => responder(request, ++llamadas);
+}
 
 sealed class Handler : HttpMessageHandler
 {

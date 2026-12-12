@@ -44,6 +44,7 @@ namespace API_SISTEMA.Data
         public DbSet<WhatsAppEnvioPagina> WhatsAppEnvioPaginas { get; set; }
         public DbSet<WhatsAppEnvioIntento> WhatsAppEnvioIntentos { get; set; }
         public DbSet<WhatsAppWebhookEvento> WhatsAppWebhookEventos { get; set; }
+        public DbSet<WhatsAppRespuestaAutomatica> WhatsAppRespuestasAutomaticas { get; set; }
         public DbSet<Ventas> ventas { get; set; }
         public DbSet<ZonaEntrega> ZonasEntrega { get; set; }
         public DbSet<PedidoCatalogo> PedidosCatalogo { get; set; }

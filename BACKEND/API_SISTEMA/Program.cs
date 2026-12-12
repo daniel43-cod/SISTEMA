@@ -42,6 +42,9 @@ builder.Services.AddHttpClient<API_SISTEMA.Services.WhatsApp.WhatsAppClient>(cli
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.EnviarComprobanteWhatsAppService>();
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppHistorialService>();
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppWebhookService>();
+builder.Services.AddSingleton<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaCola>();
+builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaService>();
+builder.Services.AddHostedService<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaWorker>();
 builder.Services.AddSingleton<API_SISTEMA.Services.Fel.FacturaXsdValidator>(services =>
     new API_SISTEMA.Services.Fel.FacturaXsdValidator(services.GetRequiredService<IWebHostEnvironment>()));
 builder.Services.AddScoped<API_SISTEMA.Services.Fel.CertificarVentaService>();

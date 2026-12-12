@@ -49,6 +49,21 @@ public sealed class WhatsAppClient(HttpClient http, IOptions<WhatsAppOptions> op
         return Solicitar("messages", contenido, "envio", ct);
     }
 
+    // Mensaje libre (no plantilla): solo se permite dentro de las 24 h después de que el cliente escribió.
+    public Task<string> EnviarCatalogo(string telefono, string texto, CancellationToken ct)
+    {
+        var config = options.Value;
+        var contenido = JsonContent.Create(new {
+            messaging_product = "whatsapp", recipient_type = "individual", to = telefono, type = "interactive",
+            interactive = new {
+                type = "cta_url",
+                body = new { text = texto },
+                action = new { name = "cta_url", parameters = new { display_text = "Iniciar pedido", url = config.CatalogoUrl } }
+            }
+        });
+        return Solicitar("messages", contenido, "respuesta", ct);
+    }
+
     // "JUAN  PÉREZ" → "Juan Pérez". Meta rechaza variables vacías o con saltos de línea, así que
     // un cliente sin nombre o "consumidor final" se saluda como "cliente".
     public static string NombreSaludo(string? nombre)

@@ -17,6 +17,12 @@ public static class WhatsAppEnvioConfiguration
             e.Property(x => x.estado).HasMaxLength(15).IsUnicode(false);
             e.HasIndex(x => x.message_id).HasDatabaseName("IX_whatsapp_webhook_message_id");
         });
+        model.Entity<WhatsAppRespuestaAutomatica>(e => {
+            e.ToTable("whatsapp_respuesta_automatica", "public");
+            e.HasKey(x => x.telefono);
+            e.Property(x => x.telefono).HasMaxLength(20).IsUnicode(false);
+            e.Property(x => x.ultimo_mensaje_id).HasMaxLength(512).IsUnicode(false);
+        });
         model.Entity<WhatsAppEnvio>(e => {
             e.ToTable("whatsapp_envio", "public");
             e.HasKey(x => x.id_envio);

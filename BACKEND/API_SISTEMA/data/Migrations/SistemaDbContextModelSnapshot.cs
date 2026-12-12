@@ -2350,6 +2350,27 @@ namespace API_SISTEMA.Data.Migrations
                     b.ToTable("whatsapp_envio_pagina", "public");
                 });
 
+            modelBuilder.Entity("API_SISTEMA.Models.WhatsAppRespuestaAutomatica", b =>
+                {
+                    b.Property<string>("telefono")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("ultima_respuesta_utc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ultimo_mensaje_id")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(512)");
+
+                    b.HasKey("telefono");
+
+                    b.ToTable("whatsapp_respuesta_automatica", "public");
+                });
+
             modelBuilder.Entity("API_SISTEMA.Models.WhatsAppWebhookEvento", b =>
                 {
                     b.Property<string>("huella")

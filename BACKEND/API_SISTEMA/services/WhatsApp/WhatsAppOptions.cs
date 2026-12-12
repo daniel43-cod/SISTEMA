@@ -19,6 +19,14 @@ public sealed class WhatsAppOptions
     public string TemplatePagosName { get; set; } = "";
     public bool TemplatePagosIncluyeNombre { get; set; } = true;
 
+    // Respuesta automática a quien escribe al número: saludo + botón al catálogo.
+    // Vacío: no se responde (por ejemplo, en desarrollo).
+    public string CatalogoUrl { get; set; } = "";
+    public int RespuestaAutomaticaHoras { get; set; } = 12;
+
+    public bool RespuestaAutomaticaActiva =>
+        Uri.TryCreate(CatalogoUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;
+
     public (string Nombre, bool IncluyeNombre) Plantilla(bool pagos) =>
         pagos && !string.IsNullOrWhiteSpace(TemplatePagosName)
             ? (TemplatePagosName.Trim(), TemplatePagosIncluyeNombre)

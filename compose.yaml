@@ -48,6 +48,10 @@ services:
       # Plantilla del estado de cuenta (pagos). Vacía: usa la misma de ventas.
       WhatsApp__TemplatePagosName: ${WHATSAPP_TEMPLATE_PAGOS_NAME:-}
       WhatsApp__TemplatePagosIncluyeNombre: ${WHATSAPP_TEMPLATE_PAGOS_INCLUYE_NOMBRE:-true}
+      # Respuesta automática a quien escribe al número: saludo + botón "Iniciar pedido".
+      # Para desactivarla: WHATSAPP_CATALOGO_URL=off en .env.
+      WhatsApp__CatalogoUrl: ${WHATSAPP_CATALOGO_URL:-https://${DOMINIO:-localhost}/catalogo}
+      WhatsApp__RespuestaAutomaticaHoras: ${WHATSAPP_RESPUESTA_AUTOMATICA_HORAS:-12}
     volumes:
       - uploads:/app/wwwroot/uploads
     depends_on:

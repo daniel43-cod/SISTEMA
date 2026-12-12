@@ -9,8 +9,38 @@ using Microsoft.Extensions.Options;
 
 namespace API_SISTEMA.Services.WhatsApp;
 
-public sealed class WhatsAppWebhookService(SistemaDbContext db, IOptions<WhatsAppOptions> options)
+public sealed class WhatsAppWebhookService(SistemaDbContext db, IOptions<WhatsAppOptions> options, WhatsAppRespuestaCola? cola = null)
 {
+    // Tipos que el cliente envía a propósito; reacciones y avisos del sistema no reciben saludo.
+    private static readonly HashSet<string> TiposConRespuesta = ["text", "image", "audio", "video", "document", "sticker",
+        "location", "contacts", "interactive", "button", "order", "request_welcome", "unsupported"];
+
+    // Lee los mensajes que los clientes escribieron al número (no su contenido: solo número, ID y hora).
+    public static List<WhatsAppMensajeEntrante> MensajesEntrantes(JsonElement root, WhatsAppOptions config)
+    {
+        var mensajes = new List<WhatsAppMensajeEntrante>();
+        if (Texto(root, "object") != "whatsapp_business_account") return mensajes;
+        foreach (var entry in Lista(root, "entry"))
+        {
+            if (Texto(entry, "id") != config.BusinessAccountId) continue;
+            foreach (var change in Lista(entry, "changes"))
+            {
+                if (Texto(change, "field") != "messages" || !change.TryGetProperty("value", out var value) ||
+                    value.ValueKind != JsonValueKind.Object || !value.TryGetProperty("metadata", out var metadata) ||
+                    Texto(metadata, "phone_number_id") != config.PhoneNumberId) continue;
+                foreach (var mensaje in Lista(value, "messages"))
+                {
+                    var de = Texto(mensaje, "from"); var id = Texto(mensaje, "id"); var tipo = Texto(mensaje, "type");
+                    if (de is null || !System.Text.RegularExpressions.Regex.IsMatch(de, "^[1-9][0-9]{7,14}$") ||
+                        string.IsNullOrEmpty(id) || id.Length > 512 || tipo is null || !TiposConRespuesta.Contains(tipo) ||
+                        !long.TryParse(Texto(mensaje, "timestamp"), NumberStyles.None, CultureInfo.InvariantCulture, out var timestamp)) continue;
+                    mensajes.Add(new(de, id, timestamp));
+                }
+            }
+        }
+        return mensajes;
+    }
+
     public static bool ValidarFirma(ReadOnlySpan<byte> cuerpo, string? firma, string secreto)
     {
         if (string.IsNullOrWhiteSpace(secreto) || firma is null || firma.Length != 71 || !firma.StartsWith("sha256=")) return false;
@@ -56,13 +86,18 @@ public sealed class WhatsAppWebhookService(SistemaDbContext db, IOptions<WhatsAp
                 }
             }
         }
-        if (eventos.Count == 0) return;
-        // Guardar antes del 200; si SQL falla, Meta puede reintentar. La PK deduplica reentregas concurrentes.
-        await using var transaccion = await db.Database.BeginTransactionAsync(ct);
-        foreach (var evento in eventos.Values)
-            if (!await db.WhatsAppWebhookEventos.AnyAsync(e => e.huella == evento.huella, ct)) db.WhatsAppWebhookEventos.Add(evento);
-        await db.SaveChangesAsync(ct);
-        await transaccion.CommitAsync(ct);
+        if (eventos.Count > 0)
+        {
+            // Guardar antes del 200; si SQL falla, Meta puede reintentar. La PK deduplica reentregas concurrentes.
+            await using var transaccion = await db.Database.BeginTransactionAsync(ct);
+            foreach (var evento in eventos.Values)
+                if (!await db.WhatsAppWebhookEventos.AnyAsync(e => e.huella == evento.huella, ct)) db.WhatsAppWebhookEventos.Add(evento);
+            await db.SaveChangesAsync(ct);
+            await transaccion.CommitAsync(ct);
+        }
+        // La respuesta automática se envía en segundo plano; aquí solo se encola.
+        if (cola is not null && config.RespuestaAutomaticaActiva)
+            foreach (var mensaje in MensajesEntrantes(root, config)) cola.Encolar(mensaje);
     }
 
     private static string? Texto(JsonElement elemento, string nombre) => elemento.ValueKind == JsonValueKind.Object &&

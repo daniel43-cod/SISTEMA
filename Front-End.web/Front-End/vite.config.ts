@@ -58,7 +58,8 @@ export default defineConfig(({ mode, command }) => {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api(?:\/|$)/i, /^\/uploads(?:\/|$)/i],
+        // privacidad.html es una página propia (la revisa Meta): no se reemplaza por la app.
+        navigateFallbackDenylist: [/^\/api(?:\/|$)/i, /^\/uploads(?:\/|$)/i, /^\/privacidad(?:\.html)?$/i],
         // Solo recursos del frontend; las respuestas del backend no se guardan.
         runtimeCaching: [],
       },
