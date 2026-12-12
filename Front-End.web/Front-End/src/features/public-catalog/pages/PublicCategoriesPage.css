@@ -440,7 +440,7 @@
   .public-catalog .public-catalog-brand img { width: 40px; height: 40px; background: #fff; }
   .public-catalog .public-catalog-brand small { color: var(--color-primary-soft); }
   .public-catalog .public-catalog-search { position: relative; display: flex; align-items: center; flex: 1; max-width: 560px; margin: 0 auto; color: var(--color-text-muted); }
-  .public-catalog .public-catalog-search > svg { position: absolute; left: 14px; pointer-events: none; }
+  .public-catalog .public-catalog-search-field > svg { position: absolute; left: 14px; pointer-events: none; }
   .public-catalog .public-catalog-search input { width: 100%; min-height: 44px; padding: 0 16px 0 44px; border: 0; border-radius: var(--radius-pill); background: #fff; color: var(--color-text); font: inherit; font-size: var(--font-md); }
   .public-catalog .public-catalog-search input:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
   .public-catalog-with-assistant .public-catalog-header { padding-right: 260px; }
@@ -555,3 +555,130 @@
 .public-cart-success > strong { display: block; color: var(--color-success); font-size: var(--font-lg); }
 .public-cart-success p { margin: var(--space-2) 0 0; line-height: 1.5; }
 .public-cart-success p.public-cart-success-number { margin-top: var(--space-1); font-weight: 700; color: var(--color-text); }
+
+/* ---------- Teléfono y tableta (hasta 900px) ---------- */
+.public-cart-floating-cta { display: none; }
+@media (max-width: 900px) {
+  /* Encabezado blanco con la marca; banda azul con las vistas y el buscador (fijo al bajar). */
+  .public-catalog { display: flex; flex-direction: column; --public-header-height: 70px; }
+  .public-catalog .public-catalog-header { display: contents; }
+  .public-catalog .public-catalog-brand { order: 1; display: flex; padding: 14px 16px; background: #fff; font-size: var(--font-md); }
+  .public-catalog .public-catalog-brand img { width: 44px; height: 44px; border: 1px solid var(--color-border); }
+  .public-catalog .public-catalog-views { order: 2; gap: var(--space-2); padding: 12px 16px 4px; box-shadow: none; }
+  .public-catalog .public-catalog-views button { min-height: 44px; padding: 0 18px; }
+  .public-catalog .public-catalog-search {
+    order: 3; position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+    padding: 8px 16px 14px; background: var(--color-primary); color: var(--color-text-muted); box-shadow: 0 4px 10px #0f172a26;
+  }
+  .public-catalog .public-catalog-search-field > svg { position: absolute; left: 14px; pointer-events: none; }
+  /* 16px como mínimo evita que el teléfono acerque la pantalla al escribir. */
+  .public-catalog .public-catalog-search input {
+    width: 100%; min-height: 48px; padding: 0 16px 0 46px; border: 0; border-radius: var(--radius-pill);
+    background: #fff; color: var(--color-text); font: inherit; font-size: var(--font-md);
+  }
+  .public-catalog .public-catalog-search input:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  .public-catalog > .public-catalog-main { order: 4; width: 100%; margin: 0; padding: 20px 16px 24px; }
+  .public-catalog > .public-catalog-footer { order: 5; width: 100%; margin: auto 0 0; padding-bottom: 120px; }
+
+  /* Sin el título "Categorías disponibles": queda solo el texto verde. */
+  .public-catalog-eyebrow-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+  .public-catalog-eyebrow-row .public-catalog-eyebrow { margin: 0; }
+  .public-catalog .public-catalog-home-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .public-catalog .public-categories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .public-catalog .public-categories-grid .public-category-card h2 { padding: 14px 14px 4px; font-size: var(--font-md); font-weight: 750; }
+  .public-catalog .public-category-brands { padding: 0 14px 14px; }
+
+  /* Carrito: barra fija abajo con ícono, total y botón "Ver carrito". */
+  .public-catalog .public-cart-floating {
+    left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: var(--space-3);
+    width: auto; height: auto; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border); border-radius: 0; background: #fff; color: var(--color-text);
+    box-shadow: 0 -4px 16px #0f172a14; text-align: left;
+  }
+  .public-catalog .public-cart-floating:hover { background: #fff; }
+  .public-cart-floating-icon { position: relative; display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: var(--radius-card); background: var(--color-success); color: #fff; }
+  .public-cart-floating-icon > svg { width: 26px; height: 26px; }
+  .public-catalog .public-cart-badge { top: -6px; right: -6px; min-width: 24px; padding: 2px 6px; border: 2px solid #fff; text-align: center; }
+  .public-catalog .public-cart-floating-total { position: static; display: grid; gap: var(--space-1); min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none; color: var(--color-text); }
+  .public-catalog .public-cart-floating-total small { color: var(--color-text-muted); font-size: var(--font-sm); }
+  .public-catalog .public-cart-floating-total strong { font-size: var(--font-xl); font-weight: 800; white-space: nowrap; }
+  .public-catalog .public-cart-floating-cta {
+    display: inline-flex; align-items: center; gap: var(--space-1); flex-shrink: 0; margin-left: auto;
+    min-height: 52px; padding: 0 18px 0 22px; border-radius: var(--radius-card);
+    background: var(--color-primary); color: #fff; font-size: var(--font-md); font-weight: 700;
+  }
+}
+@media (max-width: 900px) {
+  /* Dentro de una categoría, marca o búsqueda: el título ocupa el lugar de "EXPLORA NUESTROS PRODUCTOS",
+     con el mismo tamaño pero en negro. */
+  .public-catalog .public-catalog-heading-inner .public-catalog-eyebrow-row { display: none; }
+  .public-catalog .public-catalog-heading-inner .public-catalog-title-row { gap: var(--space-2); }
+  .public-catalog .public-catalog-heading-inner h1 { margin: 0; color: var(--color-text); font-size: var(--font-xs); font-weight: 700; letter-spacing: .12em; line-height: 1.4; text-transform: uppercase; }
+  .public-catalog .public-catalog-heading-inner .public-catalog-back-icon { width: 36px; height: 36px; margin-left: -8px; padding: 6px; }
+  .public-catalog .public-catalog-heading-inner.public-catalog-heading-sticky { padding: 6px 0; margin-bottom: var(--space-4); }
+}
+
+/* Título con su contexto (categoría) y fila de marcas de la categoría: solo teléfono. */
+.public-catalog-title-text { flex: 1; min-width: 0; }
+.public-catalog-title-context, .public-catalog-brand-chips { display: none; }
+@media (max-width: 900px) {
+  .public-catalog .public-catalog-heading-inner .public-catalog-title-context {
+    display: block; overflow: hidden; color: var(--color-text-muted); font-size: var(--font-xs); font-weight: 600;
+    letter-spacing: .12em; line-height: 1.4; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap;
+  }
+  .public-catalog .public-catalog-heading-inner h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+  .public-catalog-brand-chips { display: block; margin: var(--space-3) -16px 0; }
+  .public-catalog-brand-chips ul {
+    display: flex; gap: var(--space-2); margin: 0; padding: 0 16px 4px; list-style: none;
+    overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 16px; overscroll-behavior-x: contain;
+  }
+  .public-catalog-brand-chips ul::-webkit-scrollbar { display: none; }
+  .public-catalog-brand-chips li { flex-shrink: 0; }
+  .public-catalog .public-catalog-brand-chips button {
+    min-height: 40px; padding: 0 18px; border: 0; border-radius: var(--radius-pill);
+    background: var(--color-bg-subtle); color: var(--color-text); font: inherit; font-size: var(--font-sm); font-weight: 600; white-space: nowrap; cursor: pointer;
+  }
+  .public-catalog .public-catalog-brand-chips button[aria-current="page"] { background: var(--color-primary); color: #fff; font-weight: 700; }
+  .public-catalog .public-catalog-brand-chips button:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 1px; }
+}
+
+/* Campo de búsqueda (ícono + texto) y botón ☰ de categorías, que solo aparece en el teléfono. */
+.public-catalog-search-field { position: relative; display: flex; flex: 1; align-items: center; min-width: 0; }
+.public-catalog-menu-button { display: none; }
+@media (max-width: 900px) {
+  .public-catalog .public-catalog-search { gap: var(--space-2); }
+  .public-catalog .public-catalog-menu-button {
+    display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; padding: 0;
+    border: 0; border-radius: var(--radius-card); background: #ffffff24; color: #fff; cursor: pointer;
+  }
+  .public-catalog .public-catalog-menu-button:hover { background: #ffffff38; }
+  .public-catalog .public-catalog-menu-button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+}
+
+/* Panel de categorías del teléfono: entra por la izquierda, con las marcas desplegables. */
+.public-catalog-menu { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(86vw, 360px); height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: #fff; color: var(--color-text); box-shadow: 4px 0 24px #0f172a30; }
+.public-catalog-menu::backdrop { background: #0f172a80; }
+.public-catalog-menu-content { display: flex; flex-direction: column; height: 100%; }
+.public-catalog-menu header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: 16px 16px 16px 20px; background: var(--color-primary); color: #fff; }
+.public-catalog-menu h2 { margin: 0; font-size: var(--font-lg); }
+.public-catalog-menu-close { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #ffffff24; color: #fff; cursor: pointer; }
+.public-catalog-menu nav { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-3); }
+.public-catalog-menu ul { margin: 0; padding: 0; list-style: none; }
+.public-catalog-menu nav button {
+  width: 100%; min-height: 48px; padding: 12px 14px; border: 0; border-radius: var(--radius-card);
+  background: transparent; color: inherit; font: inherit; font-size: var(--font-md); text-align: left; overflow-wrap: anywhere; cursor: pointer;
+}
+.public-catalog-menu nav button:is(:hover, [aria-current="page"], [aria-expanded="true"]) { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
+.public-catalog-menu .public-catalog-category-toggle { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.public-catalog-menu .public-catalog-category-toggle > span:last-child { color: var(--color-text-muted); }
+.public-catalog-menu .public-catalog-sidebar-brands { margin: 4px 0 8px 14px; padding-left: 8px; border-left: 2px solid var(--color-primary-border); }
+.public-catalog-menu .public-catalog-sidebar-brands button { min-height: 44px; padding-block: 10px; font-size: var(--font-sm); }
+.public-catalog-menu .public-catalog-sidebar-brands p { margin: 8px 14px; color: var(--color-text-muted); font-size: var(--font-sm); }
+
+/* El título fijo (y la fila de marcas) queda sobre una tarjeta con su lista de presentaciones abierta (z-index 5),
+   pero debajo del buscador (10). */
+.public-catalog .public-catalog-heading-sticky { z-index: 8; }
+
+/* "Ver más productos" al final de la lista (reemplaza Anterior / Página / Siguiente). */
+.public-load-more { display: flex; justify-content: center; margin: var(--space-6) 0; }
+.public-load-more .btn { max-width: 420px; gap: var(--space-2); border-radius: var(--radius-card); }

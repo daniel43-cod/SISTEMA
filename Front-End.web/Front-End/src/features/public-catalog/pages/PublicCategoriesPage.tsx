@@ -32,6 +32,22 @@ function SidebarBrands({ categoryId, activeBrandId, onSelect }: {
   </ul>
 }
 
+// Teléfono: marcas de la misma categoría en una fila deslizable, con la actual resaltada.
+function BrandChips({ categoryId, activeBrandId, onSelect }: {
+  categoryId: number; activeBrandId: number; onSelect: (brand: PublicBrand) => void
+}) {
+  const { items } = usePublicBrands(categoryId)
+  const activeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => { activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [activeBrandId, items])
+  if (items.length < 2) return null
+  return <nav className="public-catalog-brand-chips" aria-label="Marcas de la categoría">
+    <ul>{items.map(brand => <li key={brand.idMarca}>
+      <button type="button" ref={brand.idMarca === activeBrandId ? activeRef : undefined}
+        aria-current={brand.idMarca === activeBrandId ? 'page' : undefined} onClick={() => onSelect(brand)}>{brand.nombre}</button>
+    </li>)}</ul>
+  </nav>
+}
+
 export function PublicCategoriesPage() {
   const { items, loading, error, reload } = usePublicCategories()
   const [selectedCategory, setSelectedCategory] = useState<PublicCategory | null>(null)
@@ -42,6 +58,16 @@ export function PublicCategoriesPage() {
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const cart = usePublicCart()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const dialog = menuRef.current
+    if (!menuOpen || !dialog) return
+    dialog.showModal()
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [menuOpen])
 
   const headingRef = useRef<HTMLHeadingElement>(null)
   const navigationStarted = useRef(false)
@@ -77,6 +103,40 @@ export function PublicCategoriesPage() {
       : selectedCategory ? `Marcas de ${selectedCategory.nombre}`
         : allBrands ? 'Marcas disponibles' : 'Categorías disponibles'
   const sticky = !!selectedCategory || !!selectedBrand || !!search
+  const home = !search && !selectedCategory && !selectedBrand && !allBrands
+
+  // Categorías con sus marcas desplegables: menú lateral en PC y panel del botón ☰ en el teléfono.
+  // prefix evita ids repetidos entre las dos listas; onDone cierra el panel al elegir.
+  function categoryList(prefix: string, onDone?: () => void) {
+    return <ul>
+      <li>
+        <button type="button" aria-current={!search && !allBrands && !selectedCategory ? 'page' : undefined}
+          onClick={() => { openCatalog(false); onDone?.() }}>Todos</button>
+      </li>
+      {items.map(category => {
+        const expanded = expandedCategoryId === category.idCategoria
+        const brandsId = prefix + '-' + category.idCategoria
+        const activeCategory = !search && selectedCategory?.idCategoria === category.idCategoria
+        return <li key={category.idCategoria}>
+          <button type="button" className="public-catalog-category-toggle" aria-expanded={expanded} aria-controls={brandsId}
+            aria-current={activeCategory && !selectedBrand ? 'page' : undefined}
+            onClick={() => setExpandedCategoryId(expanded ? null : category.idCategoria)}>
+            <span>{category.nombre}</span><span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
+          </button>
+          <div id={brandsId} className="public-catalog-sidebar-brands" hidden={!expanded}>
+            {expanded && <SidebarBrands categoryId={category.idCategoria}
+              activeBrandId={activeCategory ? selectedBrand?.idMarca : undefined} onSelect={brand => {
+                clearSearch()
+                setAllBrands(false)
+                setSelectedCategory(category)
+                setSelectedBrand(brand)
+                onDone?.()
+              }} />}
+          </div>
+        </li>
+      })}
+    </ul>
+  }
 
   return <div className="public-catalog">
     <a className="public-catalog-skip" href="#public-categories">Ir al catálogo</a>
@@ -86,12 +146,19 @@ export function PublicCategoriesPage() {
         <span>Distribuidora San Antonio<small>CATÁLOGO</small></span>
       </a>
       <form className="public-catalog-search" role="search" onSubmit={event => { event.preventDefault(); setSearch(searchText(query)) }}>
-        <label htmlFor="public-catalog-search-input" className="public-catalog-sr-only">Buscar productos</label>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-        <input id="public-catalog-search-input" type="search" value={query} maxLength={100} autoComplete="off"
-          placeholder="Buscar productos o marcas…" onChange={event => setQuery(event.target.value)}
-          onKeyDown={event => { if (event.key === 'Escape' && query) { event.preventDefault(); clearSearch() } }} />
+        {items.length > 0 && <button type="button" className="public-catalog-menu-button" aria-label="Ver categorías"
+          aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+            strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>}
+        <span className="public-catalog-search-field">
+          <label htmlFor="public-catalog-search-input" className="public-catalog-sr-only">Buscar productos</label>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
+            strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+          <input id="public-catalog-search-input" type="search" value={query} maxLength={100} autoComplete="off"
+            placeholder="Buscar productos o marcas…" onChange={event => setQuery(event.target.value)}
+            onKeyDown={event => { if (event.key === 'Escape' && query) { event.preventDefault(); clearSearch() } }} />
+        </span>
       </form>
     </header>
     <nav className="public-catalog-views" aria-label="Vistas del catálogo">
@@ -100,37 +167,12 @@ export function PublicCategoriesPage() {
     </nav>
     <main id="public-categories" className={items.length ? 'public-catalog-main public-catalog-main-with-sidebar' : 'public-catalog-main'}>
       {items.length > 0 && <nav className="public-catalog-category-sidebar" aria-label="Categorías del catálogo">
-        <ul>
-          <li>
-            <button type="button" aria-current={!search && !allBrands && !selectedCategory ? 'page' : undefined}
-              onClick={() => openCatalog(false)}>Todos</button>
-          </li>
-          {items.map(category => {
-            const expanded = expandedCategoryId === category.idCategoria
-            const brandsId = sidebarId + '-' + category.idCategoria
-            const activeCategory = !search && selectedCategory?.idCategoria === category.idCategoria
-            return <li key={category.idCategoria}>
-              <button type="button" className="public-catalog-category-toggle" aria-expanded={expanded} aria-controls={brandsId}
-                aria-current={activeCategory && !selectedBrand ? 'page' : undefined}
-                onClick={() => setExpandedCategoryId(expanded ? null : category.idCategoria)}>
-                <span>{category.nombre}</span><span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
-              </button>
-              <div id={brandsId} className="public-catalog-sidebar-brands" hidden={!expanded}>
-                {expanded && <SidebarBrands categoryId={category.idCategoria}
-                  activeBrandId={activeCategory ? selectedBrand?.idMarca : undefined} onSelect={brand => {
-                    clearSearch()
-                    setAllBrands(false)
-                    setSelectedCategory(category)
-                    setSelectedBrand(brand)
-                  }} />}
-              </div>
-            </li>
-          })}
-        </ul>
+        {categoryList(sidebarId)}
       </nav>}
       <div className="public-catalog-content">
-      <div className={sticky ? 'public-catalog-heading public-catalog-heading-sticky' : 'public-catalog-heading'}>
-        <p className="public-catalog-eyebrow">EXPLORA NUESTROS PRODUCTOS</p>
+      <div className={'public-catalog-heading' + (sticky ? ' public-catalog-heading-sticky' : '') + (home ? '' : ' public-catalog-heading-inner')}>
+        <div className="public-catalog-eyebrow-row">
+          <p className="public-catalog-eyebrow">EXPLORA NUESTROS PRODUCTOS</p>        </div>
         <nav className="public-catalog-breadcrumb" aria-label="Ruta del catálogo">
           <ol>
             {search || selectedCategory || allBrands
@@ -162,8 +204,14 @@ export function PublicCategoriesPage() {
               <path d="m12 19-7-7 7-7M5 12h14" />
             </svg>
           </button>}
-          <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
+          {/* En el teléfono, "Categorías disponibles" queda solo para lectores de pantalla. */}
+          <div className="public-catalog-title-text">
+            {!search && selectedBrand && selectedCategory && <span className="public-catalog-title-context">{selectedCategory.nombre}</span>}
+            <h1 ref={headingRef} tabIndex={-1} className={home ? 'public-catalog-home-title' : undefined}>{title}</h1>
+          </div>
         </div>
+        {!search && selectedBrand && selectedCategory && <BrandChips categoryId={selectedCategory.idCategoria}
+          activeBrandId={selectedBrand.idMarca} onSelect={setSelectedBrand} />}
       </div>
       {search
         ? <PublicProductsList key={'buscar:' + search} source={{ texto: search }}
@@ -189,6 +237,20 @@ export function PublicCategoriesPage() {
       <FloatingPublicCart items={cart.items} total={cart.total} count={cart.count} storageError={cart.storageError}
         setQuantity={cart.setQuantity} clear={cart.clear} />
     </main>
-    <footer className="public-catalog-footer">Dist. San Antonio · Catálogo público</footer>
+    <footer className="public-catalog-footer">Dist. San Antonio</footer>
+    {menuOpen && <dialog ref={menuRef} className="public-catalog-menu" aria-labelledby="public-catalog-menu-title"
+      onClose={() => setMenuOpen(false)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}>
+      <div className="public-catalog-menu-content">
+        <header>
+          <h2 id="public-catalog-menu-title">Categorías</h2>
+          <button type="button" className="public-catalog-menu-close" aria-label="Cerrar categorías" autoFocus
+            onClick={() => menuRef.current?.close()}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+          </button>
+        </header>
+        <nav aria-label="Categorías del catálogo">{categoryList(sidebarId + '-menu', () => menuRef.current?.close())}</nav>
+      </div>
+    </dialog>}
   </div>
 }

@@ -23,15 +23,22 @@ export function FloatingPublicCart(props: ComponentProps<typeof PublicCart>) {
       aria-label={`Abrir carrito: ${props.count} artículos, total estimado ${props.total.toFixed(2)} quetzales`}
       aria-haspopup="dialog" aria-controls={dialogId} aria-expanded={open}
       onClick={() => setOpen(true)}>
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-        strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M3 3h2l2.4 12h11.2L21 7H6" />
-        <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
-      </svg>
-      <span className="public-cart-badge" aria-hidden="true">{props.count > 99 ? '99+' : props.count}</span>
+      {/* En el teléfono es una barra inferior: ícono con cantidad, total y "Ver carrito". */}
+      <span className="public-cart-floating-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M3 3h2l2.4 12h11.2L21 7H6" />
+          <circle cx="9" cy="20" r="1" /><circle cx="18" cy="20" r="1" />
+        </svg>
+        <span className="public-cart-badge">{props.count > 99 ? '99+' : props.count}</span>
+      </span>
       <span className="public-cart-floating-total" aria-hidden="true">
         <small>Total estimado</small>
         <strong>{new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' }).format(props.total)}</strong>
+      </span>
+      <span className="public-cart-floating-cta" aria-hidden="true">Ver carrito
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"
+          strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
       </span>
     </button>
     <span className="public-cart-announcement" role="status" aria-live="polite" aria-atomic="true">

@@ -76,16 +76,19 @@ function PublicProductOrderCard({ product, cartItems, setQuantity }: CartActions
 export function PublicProductsList({ source, cartItems, setQuantity }: {
   source: PublicProductsSource
 } & CartActions) {
-  const { items, surtidos, pagina, hayMas, loading, error, reload, setPagina } = usePublicProducts(source)
+  const { items, surtidos, pagina, hayMas, loading, error, reload, setPagina } = usePublicProducts(source, true)
+  // Las páginas se acumulan: después de la primera, cargar más no oculta lo que ya se ve.
+  const first = pagina === 1
+  const shown = items.length > 0 || surtidos.length > 0
   return <>
-    {loading && <p className="public-catalog-message" role="status">Cargando productos…</p>}
-    {!loading && error && <div className="public-catalog-message" role="alert">
+    {loading && first && <p className="public-catalog-message" role="status">Cargando productos…</p>}
+    {!loading && error && first && <div className="public-catalog-message" role="alert">
       <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
     </div>}
-    {!loading && !error && !items.length && !surtidos.length && <p className="public-catalog-message" role="status">
-      {'texto' in source && pagina === 1 ? 'No encontramos productos con ese nombre. Prueba con otra palabra.' : 'No hay productos disponibles en esta página.'}
+    {!loading && !error && !shown && <p className="public-catalog-message" role="status">
+      {'texto' in source ? 'No encontramos productos con ese nombre. Prueba con otra palabra.' : 'No hay productos disponibles.'}
     </p>}
-    {!loading && !error && (items.length > 0 || surtidos.length > 0) && <ul className="public-products-grid">
+    {shown && !(loading && first) && <ul className="public-products-grid">
       {surtidos.map(product => <CatalogSurtidoCard key={`surtido-${product.idSurtido}`} product={product} actionLabel="Agregar al carrito" quantitySteppers
         initial={cartItems.filter(i => i.idSurtido === product.idSurtido).map(i => ({ idProductoPresentacion: i.idProductoPresentacion, cantidad: i.cantidad,
           unidadesEquivalentes: i.unidadesEquivalentes!, componentes: i.componentes! }))}
@@ -103,10 +106,15 @@ export function PublicProductsList({ source, cartItems, setQuantity }: {
       {items.map(product => <PublicProductOrderCard key={product.idProducto} product={product}
         cartItems={cartItems} setQuantity={setQuantity} />)}
     </ul>}
-    <nav className="public-pagination" aria-label="Páginas de productos">
-      <Button variant="secondary" disabled={loading || pagina === 1} onClick={() => setPagina(pagina - 1)}>Anterior</Button>
-      <span>Página {pagina}</span>
-      <Button variant="secondary" disabled={loading || !!error || !hayMas} onClick={() => setPagina(pagina + 1)}>Siguiente</Button>
-    </nav>
+    {!first && error && <div className="public-catalog-message" role="alert">
+      <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
+    </div>}
+    {shown && hayMas && !error && <div className="public-load-more">
+      <Button variant="primary" size="lg" block loading={loading} onClick={() => setPagina(pagina + 1)}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+        {loading ? 'Cargando productos…' : 'Ver más productos'}
+      </Button>
+    </div>}
   </>
 }

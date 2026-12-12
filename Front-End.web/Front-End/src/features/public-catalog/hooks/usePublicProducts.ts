@@ -6,7 +6,8 @@ import type { PublicProduct, PublicSurtido } from '../types/product'
 // Origen de los productos: una marca (con sus surtidos) o un texto de búsqueda (solo productos).
 export type PublicProductsSource = { idMarca: number } | { texto: string }
 
-export function usePublicProducts(source: PublicProductsSource) {
+// append: cada página nueva se agrega a las anteriores ("Ver más productos") en vez de reemplazarlas.
+export function usePublicProducts(source: PublicProductsSource, append = false) {
   const idMarca = 'idMarca' in source ? source.idMarca : null
   const texto = 'texto' in source ? source.texto : ''
   const [items, setItems] = useState<PublicProduct[]>([])
@@ -19,13 +20,21 @@ export function usePublicProducts(source: PublicProductsSource) {
   const reload = useCallback(() => setRevision(value => value + 1), [])
   useEffect(() => {
     const controller = new AbortController()
+    const more = append && pagina > 1
     async function load() {
-      setLoading(true); setError(''); setItems([]); setSurtidos([]); setHayMas(false)
+      setLoading(true); setError('')
+      if (!more) { setItems([]); setSurtidos([]); setHayMas(false) }
       try {
         const [result, mixed] = idMarca !== null
           ? await Promise.all([listPublicProducts(idMarca, pagina, controller.signal), listPublicSurtidos(idMarca, pagina, controller.signal)])
           : [await searchPublicProducts(texto, pagina, controller.signal), { surtidos: [], hayMas: false }]
-        if (!controller.signal.aborted) { setItems(result.productos); setSurtidos(mixed.surtidos); setHayMas(result.hayMas || mixed.hayMas) }
+        if (controller.signal.aborted) return
+        if (more) {
+          // Reintentar la misma página no debe repetir tarjetas.
+          setItems(current => [...current, ...result.productos.filter(p => !current.some(c => c.idProducto === p.idProducto))])
+          setSurtidos(current => [...current, ...mixed.surtidos.filter(s => !current.some(c => c.idSurtido === s.idSurtido))])
+        } else { setItems(result.productos); setSurtidos(mixed.surtidos) }
+        setHayMas(result.hayMas || mixed.hayMas)
       } catch (failure) {
         if (!controller.signal.aborted)
           setError(failure instanceof ApiError ? failure.message : 'No se pudieron cargar los productos.')
@@ -33,6 +42,6 @@ export function usePublicProducts(source: PublicProductsSource) {
     }
     void load()
     return () => controller.abort()
-  }, [idMarca, texto, pagina, revision])
+  }, [idMarca, texto, pagina, revision, append])
   return { items, surtidos, pagina, hayMas, loading, error, reload, setPagina }
 }
