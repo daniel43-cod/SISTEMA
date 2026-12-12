@@ -31,3 +31,7 @@
 
 @media (min-width: 801px) { .cost-panel { margin: 16px auto auto 16px; } }
 .cost-panel-error { color: var(--danger); font-size: var(--font-sm); }
+
+/* Presentaciones con precio igual o menor al costo: la venta las rechazaría. */
+.cost-panel .cost-below { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.cost-panel .cost-below li, .cost-panel .cost-below li + li { display: block; padding: 0; border: 0; color: var(--danger); font-size: var(--font-sm); line-height: 1.5; }

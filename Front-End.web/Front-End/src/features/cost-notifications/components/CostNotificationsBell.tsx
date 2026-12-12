@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
-import { COST_NOTIFICATIONS_EVENT, deleteCostNotification, formatCostChange, listCostNotifications } from '../api/costNotificationsApi'
+import { COST_NOTIFICATIONS_EVENT, deleteCostNotification, formatCostChange, formatPrice, formatUnitCost, listCostNotifications, minimumPrice } from '../api/costNotificationsApi'
 import type { CostNotification } from '../api/costNotificationsApi'
 import { deleteStockNotification, describeStock, listStockNotifications } from '../api/stockNotificationsApi'
 import type { StockNotification } from '../api/stockNotificationsApi'
@@ -96,9 +96,18 @@ export function CostNotificationsBell({ onEdit, onViewInventory }: {
           <ul>{items.map(item => {
             const up = item.costoNuevo > item.costoAnterior
             const [before, after] = formatCostChange(item.costoAnterior, item.costoNuevo)
+            const below = item.precios.filter(p => p.bajoCosto)
             return <li key={item.idNotificacion}>
-              <p><strong>{item.producto}</strong> <span className={up ? 'cost-up' : 'cost-down'}>{up ? '↑ subió' : '↓ bajó'}</span> de{' '}
-                {before} a <strong>{after}</strong> por unidad</p>
+              {/* Sin cambio de costo (p. ej. primera compra) el aviso existe solo por precios bajo el costo. */}
+              {item.costoNuevo !== item.costoAnterior
+                ? <p><strong>{item.producto}</strong> <span className={up ? 'cost-up' : 'cost-down'}>{up ? '↑ subió' : '↓ bajó'}</span> de{' '}
+                  {before} a <strong>{after}</strong> por unidad</p>
+                : <p><strong>{item.producto}</strong> · costo <strong>{formatUnitCost(item.costoPromedio)}</strong> por unidad</p>}
+              {below.length > 0 && <ul className="cost-below" aria-label={`Precios bajo el costo de ${item.producto}`}>
+                {below.map(p => <li key={p.presentacion + p.unidades}>
+                  ⚠ {p.presentacion} ({p.unidades} u.): precio {formatPrice(p.precio)}, mínimo <strong>{formatPrice(minimumPrice(item.costoPromedio, p.unidades))}</strong>
+                </li>)}
+              </ul>}
               <div className="cost-actions">
                 <Button variant="primary" size="sm" className="cost-edit" aria-label={`Editar precios de ${item.producto}`}
                   onClick={() => { dialog.current?.close(); onEdit(item.idProducto) }}>Editar precios</Button>

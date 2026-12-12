@@ -32,7 +32,7 @@ public sealed class CalcularDetallesVentaService(SistemaDbContext db)
             throw new ValidationException("Agrupa las cantidades de una misma presentación en una sola línea.");
     }
 
-    public async Task<List<DetalleVenta>> Calcular(IReadOnlyList<CrearDetalleVentaDto> lineas, CancellationToken ct, bool descontarInventario = true)
+    public async Task<List<DetalleVenta>> Calcular(IReadOnlyList<CrearDetalleVentaDto> lineas, CancellationToken ct, bool esVenta = true)
     {
         Validar(lineas);
         var idsPr = lineas.Select(d => d.id_producto_presentacion).ToArray();
@@ -59,7 +59,7 @@ public sealed class CalcularDetallesVentaService(SistemaDbContext db)
                     throw new ValidationException("Producto, marca, categoría y presentación deben estar activos.");
                 var copia = new Models.Productos { IdProducto = producto.IdProducto, Nombre = producto.Nombre,
                     Stock = producto.Stock, PrecioPromedioCompra = producto.PrecioPromedioCompra };
-                var detalle = VentaReglas.Calcular(copia, pr, d.cantidad, d.descuento);
+                var detalle = VentaReglas.Calcular(copia, pr, d.cantidad, d.descuento, esVenta: esVenta);
                 Usar(idProducto, detalle.unidades_descontadas); resultado.Add(detalle);
                 continue;
             }
@@ -68,7 +68,7 @@ public sealed class CalcularDetallesVentaService(SistemaDbContext db)
                 throw new ValidationException("El surtido, su marca, categoría y presentación deben estar activos.");
             var permitidos = surtido.Productos.Select(p => productos[p.IdProducto]).ToArray();
             if (permitidos.Any(p => !Activo(p))) throw new ValidationException("Hay productos del surtido con marca o categoría inactiva.");
-            SurtidoReglas.ValidarCostosPromedio(permitidos);
+            if (esVenta) SurtidoReglas.ValidarCostosPromedio(permitidos);
             int unidades;
             try { unidades = checked(pr.unidades_equivalentes * d.cantidad); }
             catch (OverflowException) { throw new ValidationException("La cantidad del surtido excede el límite permitido."); }
@@ -76,11 +76,11 @@ public sealed class CalcularDetallesVentaService(SistemaDbContext db)
                 throw new ValidationException("Completa exactamente las unidades de la presentación del surtido.");
             var permitidosIds = permitidos.Select(p => p.IdProducto).ToHashSet();
             if (d.componentes.Any(c => !permitidosIds.Contains(c.id_producto))) throw new ValidationException("Un componente no está permitido en este surtido.");
-            var costo = d.componentes.Sum(c => productos[c.id_producto].PrecioPromedioCompra!.Value * c.cantidad);
+            var costo = d.componentes.Sum(c => (productos[c.id_producto].PrecioPromedioCompra ?? 0m) * c.cantidad);
             VentaReglas.Monto(pr.precio, false);
             var bruto = pr.precio * d.cantidad; VentaReglas.Monto(bruto, false);
             var neto = bruto - d.descuento; VentaReglas.Monto(neto, false);
-            SurtidoReglas.ValidarImporteVenta(neto, costo);
+            if (esVenta) SurtidoReglas.ValidarImporteVenta(neto, costo);
             var linea = new DetalleVenta { id_surtido = surtido.IdSurtido, id_producto_presentacion = pr.id_producto_presentacion,
                 cantidad = d.cantidad, precio = pr.precio, descuento = d.descuento, subtotal = neto, unidades_descontadas = unidades,
                 costo_unitario_venta = decimal.Round(costo / unidades, 6), ganancia = neto - costo, impuesto = IvaIncluido.Calcular(neto).Impuesto };
@@ -88,14 +88,16 @@ public sealed class CalcularDetallesVentaService(SistemaDbContext db)
             {
                 Usar(c.id_producto, c.cantidad);
                 linea.ComponentesSurtido.Add(new DetalleVentaSurtido { IdProducto = c.id_producto, Cantidad = c.cantidad,
-                    CostoUnitarioVenta = productos[c.id_producto].PrecioPromedioCompra!.Value });
+                    CostoUnitarioVenta = productos[c.id_producto].PrecioPromedioCompra ?? 0m });
             }
             resultado.Add(linea);
         }
+        // Los pedidos del catálogo no validan costos ni existencias ni descuentan inventario; eso ocurre al confirmar la venta.
+        if (!esVenta) return resultado;
         foreach (var (id, cantidad) in usados)
             if (cantidad > int.MaxValue || productos[id].Stock is not int stock || stock < cantidad)
                 throw new ValidationException($"Existencias insuficientes para {productos[id].Nombre}.");
-        if (descontarInventario) foreach (var (id, cantidad) in usados) productos[id].Stock -= (int)cantidad;
+        foreach (var (id, cantidad) in usados) productos[id].Stock -= (int)cantidad;
         return resultado;
     }
 

@@ -549,3 +549,9 @@
 @media (min-width: 901px) {
   .public-catalog .public-catalog-heading:not(.public-catalog-heading-sticky) { margin-bottom: var(--space-4); }
 }
+
+/* Confirmación después de registrar el pedido. */
+.public-cart-success { margin: var(--space-4) 0; padding: var(--space-4); border: 1px solid var(--color-success-border); border-radius: var(--radius-card); background: var(--color-success-soft); color: var(--color-text); }
+.public-cart-success > strong { display: block; color: var(--color-success); font-size: var(--font-lg); }
+.public-cart-success p { margin: var(--space-2) 0 0; line-height: 1.5; }
+.public-cart-success p.public-cart-success-number { margin-top: var(--space-1); font-weight: 700; color: var(--color-text); }

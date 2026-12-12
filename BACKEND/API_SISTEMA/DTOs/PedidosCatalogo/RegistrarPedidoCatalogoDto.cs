@@ -31,5 +31,5 @@ public sealed class ComponentePedidoCatalogoDto
     [Range(1, int.MaxValue)] public int Cantidad { get; init; }
 }
 
-public sealed record PedidoCatalogoRegistradoDto(Guid IdOperacion, decimal Total, string Estado);
+public sealed record PedidoCatalogoRegistradoDto(Guid IdOperacion, int IdPedido, decimal Total, string Estado);
 public sealed record ZonaEntregaPublicaDto(int IdZonaEntrega, string Nombre, decimal MinimoCompra);

@@ -413,7 +413,9 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       setUncertain(keepOperation)
       if (!order && !keepOperation) { saleOperation.complete(); operationId.current = createOperationId() }
       setError(ambiguous ? 'No se pudo confirmar la venta. Conservamos la solicitud: reintenta la misma operación sin duplicarla.'
-        : failure instanceof ApiError && failure.status === 400 ? 'No se pudo registrar. Verifica caja abierta, permiso para vender, presentación activa y existencias; actualiza antes de continuar.' : (failure as Error).message)
+        // Con 400 se muestra la razón exacta del servidor; el texto general solo si no envió una.
+        : failure instanceof ApiError && failure.status === 400 && failure.message === 'Revisa los datos ingresados.'
+          ? 'No se pudo registrar. Verifica caja abierta, permiso para vender, presentación activa y existencias; actualiza antes de continuar.' : (failure as Error).message)
     } finally { busy.current = false; setPending(false) }
   }
   function finishSale(id: number) {

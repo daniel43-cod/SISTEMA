@@ -33,7 +33,7 @@ internal static class CalcularDetallesPedido
                     { id_producto = c.IdProducto, cantidad = c.Cantidad }).ToList()
             });
         }
-        var calculados = await new CalcularDetallesVentaService(context).Calcular(solicitudes, ct, descontarInventario: false);
+        var calculados = await new CalcularDetallesVentaService(context).Calcular(solicitudes, ct, esVenta: false);
         var idsComponentes = calculados.SelectMany(d => d.ComponentesSurtido.Select(c => c.IdProducto)).Distinct().ToArray();
         var nombres = await context.productos.AsNoTracking().Where(p => idsComponentes.Contains(p.IdProducto))
             .ToDictionaryAsync(p => p.IdProducto, p => p.Nombre, ct);

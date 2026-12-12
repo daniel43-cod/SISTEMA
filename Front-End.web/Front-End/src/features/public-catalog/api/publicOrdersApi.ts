@@ -16,8 +16,8 @@ export async function loadDeliveryZones(signal?: AbortSignal): Promise<DeliveryZ
 export async function submitPublicOrder(body: PublicOrder) {
   // No reintentar automáticamente: se conserva la misma operación ante una respuesta incierta.
   const result = await requestJson('/pedidos-catalogo', { method: 'POST', body, validationMessages: true })
-  if (!record(result) || result.idOperacion !== body.idOperacion || typeof result.total !== 'number' ||
+  if (!record(result) || result.idOperacion !== body.idOperacion || !Number.isSafeInteger(result.idPedido) || (result.idPedido as number) <= 0 || typeof result.total !== 'number' ||
     !Number.isFinite(result.total) || result.total <= 0 || typeof result.estado !== 'string')
     throw new ApiError('No se pudo confirmar la respuesta del pedido.', 200)
-  return { total: result.total, estado: result.estado }
+  return { idPedido: result.idPedido as number, total: result.total, estado: result.estado }
 }

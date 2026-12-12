@@ -9,7 +9,7 @@ import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: {
-  items: CartItem[]; total: number; onBack: () => void; onBusy: (value: boolean) => void; onSuccess: (total: number) => void
+  items: CartItem[]; total: number; onBack: () => void; onBusy: (value: boolean) => void; onSuccess: (order: { idPedido: number; total: number }) => void
 }) {
   const [zones, setZones] = useState<DeliveryZone[]>([])
   const [loading, setLoading] = useState(true)
@@ -57,7 +57,7 @@ export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: 
     busy.current = true; setSaving(true); onBusy(true)
     try {
       const result = await submitPublicOrder(pending.current)
-      if (alive.current) onSuccess(result.total)
+      if (alive.current) onSuccess({ idPedido: result.idPedido, total: result.total })
     } catch (failure) {
       if (!alive.current) return
       const ambiguous = !(failure instanceof ApiError) || failure.status === 0 || failure.status === 200 || failure.status === 409 || failure.status >= 500

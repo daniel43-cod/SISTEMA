@@ -18,6 +18,13 @@ export function formatCostChange(anterior: number, nuevo: number): [string, stri
   return [format.format(anterior), format.format(nuevo)]
 }
 
+// Precio mínimo que acepta la venta: el primer centavo por encima del costo de las unidades.
+export function minimumPrice(costoPromedio: number, unidades: number) {
+  return (Math.floor(Math.round(costoPromedio * unidades * 1e6) / 1e4) + 1) / 100
+}
+export const formatPrice = (value: number) => cents.format(value)
+export const formatUnitCost = (value: number) => (cents.format(value) === precise.format(value) ? cents : precise).format(value)
+
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object'
 const id = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0
 const amount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0

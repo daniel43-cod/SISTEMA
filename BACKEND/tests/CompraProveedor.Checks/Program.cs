@@ -69,7 +69,8 @@ sealed class CheckDb(DbContextOptions<SistemaDbContext> options) : SistemaDbCont
     protected override void OnModelCreating(ModelBuilder b) {
         base.OnModelCreating(b);
         var keep = new HashSet<Type> { typeof(Usuario), typeof(Rol), typeof(Caja), typeof(SesionCaja), typeof(Proveedores),
-            typeof(RegistroCompras), typeof(EstadoCompra), typeof(Productos), typeof(Marca), typeof(Categoria), typeof(DetalleCompra), typeof(NotificacionCosto) };
+            typeof(RegistroCompras), typeof(EstadoCompra), typeof(Productos), typeof(Marca), typeof(Categoria), typeof(DetalleCompra), typeof(NotificacionCosto),
+            typeof(ProductoPresentacion), typeof(Presentacion) };
         foreach (var e in b.Model.GetEntityTypes().ToArray()) if (!keep.Contains(e.ClrType)) b.Ignore(e.ClrType);
     }
 }

@@ -49,11 +49,13 @@ static async Task Run()
     db.sesioncaja.Add(new SesionCaja { id_caja = caja.id_caja, id_usuario_apertura = yo.id_usuario, fecha_apertura = RelojNegocio.Ahora(), monto_inicial = 1000 });
     await db.SaveChangesAsync();
     Productos Producto(string nombre) => new() { Nombre = nombre, CodigoBarra = nombre.Replace(" ", ""), IdMarca = marca.IdMarca, Stock = 0, StockMinimo = 0, PrecioPromedioCompra = 0, FechaCreacion = RelojNegocio.Ahora() };
-    Productos coca = Producto("Coca 2.5"), agua = Producto("Agua");
-    db.productos.AddRange(coca, agua); await db.SaveChangesAsync();
+    Productos coca = Producto("Coca 2.5"), agua = Producto("Agua"), capy = Producto("Capy");
+    db.productos.AddRange(coca, agua, capy); await db.SaveChangesAsync();
     var pUnidad = new ProductoPresentacion { id_producto = coca.IdProducto, IdPresentacion = unidad.IdPresentacion, unidades_equivalentes = 1, precio = 18m, estado = true };
-    var pFardo = new ProductoPresentacion { id_producto = coca.IdProducto, IdPresentacion = fardo.IdPresentacion, unidades_equivalentes = 6, precio = 90m, estado = true };
-    db.producto_presentaciones.AddRange(pUnidad, pFardo);
+    var pFardo = new ProductoPresentacion { id_producto = coca.IdProducto, IdPresentacion = fardo.IdPresentacion, unidades_equivalentes = 6, precio = 90.5m, estado = true };
+    // Capy: el fardo queda bajo el costo desde la primera compra (48 u. a Q40 con costo Q0.9236 por unidad).
+    var pCapy = new ProductoPresentacion { id_producto = capy.IdProducto, IdPresentacion = fardo.IdPresentacion, unidades_equivalentes = 48, precio = 40m, estado = true };
+    db.producto_presentaciones.AddRange(pUnidad, pFardo, pCapy);
     var surtido = new Surtido { Nombre = "Surtido gaseosas", IdMarca = marca.IdMarca };
     db.Surtidos.Add(surtido); await db.SaveChangesAsync();
     db.SurtidoProductos.Add(new SurtidoProducto { IdSurtido = surtido.IdSurtido, IdProducto = coca.IdProducto }); await db.SaveChangesAsync();
@@ -66,18 +68,18 @@ static async Task Run()
     async Task Eliminar(Usuario u, NotificacionCostoDto n) { await using var c = new SistemaDbContext(options); await new NotificacionCostoService(c).Eliminar(u.id_usuario, n.IdNotificacion, n.IdCompra); }
     var entorno = WebApplication.CreateBuilder().Environment;
     var http = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, yo.id_usuario.ToString())], "checks")) };
-    async Task Editar(decimal precioUnidad, string nombre = "Coca 2.5")
+    async Task Editar(decimal precioUnidad, string nombre = "Coca 2.5", decimal precioFardo = 90.5m)
     {
         await using var c = new SistemaDbContext(options);
         var auditoria = new ProductoAuditoriaService(new CatalogoAuditoriaService(c, new ContextoPeticion(new HttpContextAccessor { HttpContext = http })));
         await new ProductoActualizarService(c, new ProductoImagenService(entorno, NullLogger<ProductoImagenService>.Instance), auditoria)
             .ActualizarProducto(coca.IdProducto, new() { codigo_barra = "Coca2.5", nombre = nombre, IdMarca = marca.IdMarca, stock_minimo = 0, presentaciones = [
                 new() { id_producto_presentacion = pUnidad.id_producto_presentacion, id_presentacion = unidad.IdPresentacion, unidades_equivalentes = 1, precio = precioUnidad, estado = true },
-                new() { id_producto_presentacion = pFardo.id_producto_presentacion, id_presentacion = fardo.IdPresentacion, unidades_equivalentes = 6, precio = 90m, estado = true }] });
+                new() { id_producto_presentacion = pFardo.id_producto_presentacion, id_presentacion = fardo.IdPresentacion, unidades_equivalentes = 6, precio = precioFardo, estado = true }] });
     }
 
     await Comprar(10, 150m);
-    Check((await Ver(yo)).Count == 0, "La primera compra no genera aviso");
+    Check((await Ver(yo)).Count == 0, "La primera compra sin precios bajo el costo no genera aviso");
     await Comprar(20, 300m);
     Check((await Ver(yo)).Count == 0, "Mismo costo con otra cantidad no genera aviso");
     await Comprar(3, 45.02m);
@@ -115,7 +117,17 @@ static async Task Run()
     await Editar(18m, "Coca 2.5 L");
     Check((await Ver(yo)).Count == 2, "Guardar otro dato sin cambiar precios conserva el aviso");
     await Editar(19m);
+    Check((await Ver(yo)).Count == 2 && (await Ver(ana)).Count == 2, "Cambiar un precio con otra presentación aún bajo el costo conserva el aviso");
+    await Editar(19m, precioFardo: 95m);
     Check((await Ver(yo)).Single().Producto == "Agua" && (await Ver(ana)).Single().Producto == "Agua", "Cambiar el precio quita el aviso de ese producto para todos");
+
+    await Comprar(144, 133m, capy.IdProducto);
+    var primera = (await Ver(yo)).Single(n => n.Producto == "Capy");
+    Check(primera.CostoAnterior == primera.CostoNuevo && primera.CostoNuevo == 0.923611m && primera.Precios.Single() is { Unidades: 48, BajoCosto: true },
+        "La primera compra avisa si deja precios bajo el costo");
+    Check((await Ver(ana)).Any(n => n.Producto == "Capy"), "El aviso de precios bajo el costo llega a cada administrador");
+    await Comprar(144, 133m, capy.IdProducto);
+    Check((await Ver(yo)).Count(n => n.Producto == "Capy") == 1, "Mismo costo con precios bajo el costo conserva un solo aviso");
 
     var antes = await db.registroCompras.CountAsync();
     await db.Database.ExecuteSqlRawAsync("ALTER TABLE public.notificacion_costo ADD CONSTRAINT fallo_prueba CHECK (costo_nuevo < 100)");

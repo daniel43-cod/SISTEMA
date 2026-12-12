@@ -47,16 +47,28 @@ internal static class PedidosCatalogoChecks
         await Rechazar(Dto(zona: 2), "Pedidos: rechaza total igual al mínimo");
         await Rechazar(Dto(zona: 3), "Pedidos: rechaza zona inactiva");
         await Rechazar(Dto(zona: 999), "Pedidos: rechaza zona inexistente");
-        await Rechazar(Dto(cantidad: int.MaxValue), "Pedidos: rechaza falta de stock");
+        await Rechazar(Dto(cantidad: int.MaxValue), "Pedidos: rechaza cantidades que exceden los importes");
         await Rechazar(Dto(nombre: "  "), "Pedidos: exige nombre");
         foreach (var telefono in new[] { "", "55551234", "+50355551234", "+5025555123", "+502555512345", "+502 55551234", "+5025555-1234", "+502abcdefgh", "+50255551234\n" })
             await Rechazar(Dto(telefono: telefono), "Pedidos: rechaza teléfono fuera del formato guatemalteco");
         await Rechazar(Dto(detalles: [new() { IdProductoPresentacion = 1, Cantidad = 1 }, new() { IdProductoPresentacion = 1, Cantidad = 1 }]), "Pedidos: rechaza presentaciones duplicadas");
-        await Rechazar(Dto(detalles: [new() { IdProductoPresentacion = 1, Cantidad = 50 }, new() { IdProductoPresentacion = 200, Cantidad = 25 }]), "Pedidos: acumula stock entre presentaciones");
+        // El pedido no es venta: se acepta aunque supere las existencias (se validan al confirmar la venta).
+        var sinExistencias = Dto(detalles: [new() { IdProductoPresentacion = 1, Cantidad = 50 }, new() { IdProductoPresentacion = 200, Cantidad = 25 }]);
+        check(await Registrar(sinExistencias) is { Estado: "Pendiente" } &&
+            await consulta.productos.Where(p => p.IdProducto == 1).Select(p => p.Stock).SingleAsync() == stock,
+            "Pedidos: acepta cantidades mayores a las existencias sin tocar inventario");
+        var idSinExistencias = await consulta.PedidosCatalogo.Where(p => p.IdOperacion == sinExistencias.IdOperacion).Select(p => p.IdPedido).SingleAsync();
+        await consulta.DetallesPedidoCatalogo.Where(d => d.IdPedido == idSinExistencias).ExecuteDeleteAsync();
+        await consulta.PedidosCatalogo.Where(p => p.IdPedido == idSinExistencias).ExecuteDeleteAsync();
         await consulta.producto_presentaciones.Where(p => p.id_producto_presentacion == 1).ExecuteUpdateAsync(s => s.SetProperty(p => p.precio, 0));
         await Rechazar(Dto(), "Pedidos: rechaza precio cero");
         await consulta.producto_presentaciones.Where(p => p.id_producto_presentacion == 1).ExecuteUpdateAsync(s => s.SetProperty(p => p.precio, 100));
-        await Rechazar(Dto(), "Pedidos: rechaza precio al costo");
+        // El pedido no valida el precio contra el costo; eso se valida al confirmar la venta.
+        var alCosto = Dto(cantidad: 3);
+        check(await Registrar(alCosto) is { Estado: "Pendiente", Total: 300 }, "Pedidos: acepta precio al costo (se valida al confirmar la venta)");
+        var idAlCosto = await consulta.PedidosCatalogo.Where(p => p.IdOperacion == alCosto.IdOperacion).Select(p => p.IdPedido).SingleAsync();
+        await consulta.DetallesPedidoCatalogo.Where(d => d.IdPedido == idAlCosto).ExecuteDeleteAsync();
+        await consulta.PedidosCatalogo.Where(p => p.IdPedido == idAlCosto).ExecuteDeleteAsync();
         await consulta.producto_presentaciones.Where(p => p.id_producto_presentacion == 1).ExecuteUpdateAsync(s => s.SetProperty(p => p.precio, 130));
         await consulta.Marcas.Where(m => m.IdMarca == 1).ExecuteUpdateAsync(s => s.SetProperty(m => m.Estado, false));
         await Rechazar(Dto(), "Pedidos: rechaza marca inactiva");
@@ -68,6 +80,7 @@ internal static class PedidosCatalogoChecks
         try { await Registrar(Dto(dto.IdOperacion, cantidad: 3)); throw new Exception("Clave reutilizada aceptada"); }
         catch (PedidoCatalogoConflictoException) { check(true, "Pedidos: rechaza misma clave con otros datos"); }
         var pedido = await consulta.PedidosCatalogo.AsNoTracking().Include(p => p.Detalles).SingleAsync();
+        check(respuesta.IdPedido == pedido.IdPedido && repetida.IdPedido == pedido.IdPedido, "Pedidos: la respuesta incluye el número de pedido, también al reintentar");
         check(pedido.IdVenta is null && pedido.Detalles.Single().Subtotal == 260 && pedido.FechaUtc != default,
             "Pedidos: guarda cabecera, detalle calculado y fecha sin venta");
         check(await consulta.productos.Where(p => p.IdProducto == 1).Select(p => p.Stock).SingleAsync() == stock &&
@@ -202,7 +215,7 @@ internal static class PedidosCatalogoChecks
         })
         {
             try { await Editar(lineas); throw new Exception("Edición inválida aceptada"); }
-            catch (ValidationException) { check(true, "Edición: rechaza importes, mínimo, existencias o detalles inválidos"); }
+            catch (ValidationException) { check(true, "Edición: rechaza importes, mínimo o detalles inválidos"); }
         }
         await consulta.Database.ExecuteSqlRawAsync("CREATE TRIGGER rechazo_edicion_auditoria BEFORE INSERT ON auditoria_evento BEGIN SELECT RAISE(ABORT, 'fallo de prueba'); END;");
         try { await Editar(new EditarDetallePedidoCatalogoDto() { IdProductoPresentacion = 1, Cantidad = 3 }); throw new Exception("Edición sin auditoría aceptada"); }

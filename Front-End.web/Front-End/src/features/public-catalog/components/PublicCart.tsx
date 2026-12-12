@@ -16,7 +16,7 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
   clear: () => void
 }) {
   const [checkout, setCheckout] = useState(false)
-  const [success, setSuccess] = useState('')
+  const [success, setSuccess] = useState<{ idPedido: number; total: number } | null>(null)
   return <section className="public-cart" aria-labelledby="public-cart-title">
     <header className="public-cart-header">
       <div className="public-cart-header-icon" aria-hidden="true">
@@ -33,10 +33,16 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
       </div>
     </header>
     <div className={checkout ? 'public-cart-body public-cart-body-checkout' : 'public-cart-body'} key={checkout ? 'checkout' : 'cart'}>
-      {success && <p role="status">{success}</p>}
+      {success && <div className="public-cart-success" role="status">
+        <strong>¡Gracias por su compra!</strong>
+        <p className="public-cart-success-number">Pedido #{success.idPedido}</p>
+        <p>Su pedido ha sido enviado correctamente y está en proceso de revisión.</p>
+        <p>Su pedido será confirmado por WhatsApp al llegar el comprobante.</p>
+        <p>Total: <strong>{money.format(success.total)}</strong></p>
+      </div>}
       {storageError && <p role="status">{storageError}</p>}
-      {!items.length ? <p>Agrega productos o surtidos desde el catálogo.</p> : checkout ? <PublicCheckoutForm items={items} total={total} onBack={() => setCheckout(false)} onBusy={value => onBusy?.(value)}
-      onSuccess={confirmedTotal => { setSuccess('Pedido recibido, pendiente de aprobación. Total: ' + money.format(confirmedTotal)); setCheckout(false); clear() }} /> :
+      {!items.length ? !success && <p>Agrega productos o surtidos desde el catálogo.</p> : checkout ? <PublicCheckoutForm items={items} total={total} onBack={() => setCheckout(false)} onBusy={value => onBusy?.(value)}
+      onSuccess={order => { setSuccess(order); setCheckout(false); clear() }} /> :
       <ul className="public-cart-items">
         {items.map(item => <li key={item.idProductoPresentacion}>
           <div className="public-cart-thumbnail" aria-hidden="true">
@@ -73,7 +79,7 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
       <div className="public-cart-counts"><span>Líneas del pedido <strong>{items.length}</strong></span><span>Total de unidades/bultos <strong>{count}</strong></span></div>
       <p className="public-cart-total">Total estimado <strong>{money.format(total)}</strong></p>
       <div className="public-cart-actions">
-        <Button variant="primary" className="public-checkout-confirm" onClick={() => { setSuccess(''); setCheckout(true) }}>Confirmar pedido</Button>
+        <Button variant="primary" className="public-checkout-confirm" onClick={() => { setSuccess(null); setCheckout(true) }}>Confirmar pedido</Button>
         <Button variant="secondary" onClick={clear}>Vaciar carrito</Button>
       </div>
       <p className="public-cart-note">El carrito no reserva inventario. Los precios y existencias se verificarán al confirmar el pedido.</p>

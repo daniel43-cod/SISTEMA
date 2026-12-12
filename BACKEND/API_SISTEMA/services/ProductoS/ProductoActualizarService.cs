@@ -127,9 +127,16 @@ public sealed class ProductoActualizarService(SistemaDbContext context, Producto
             foreach (var cambio in cambiosPresentaciones)
                 await auditoria.RegistrarPresentacion(cambio.Entidad, cambio.Anteriores, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
-            // Precio de venta corregido: el aviso de costo ya no está pendiente para ningún administrador.
+            // Precio de venta corregido: el aviso de costo deja de estar pendiente para todos los administradores,
+            // salvo que alguna presentación activa siga con precio igual o menor al costo de sus unidades.
             if (cambioPrecio)
-                await context.NotificacionesCosto.Where(n => n.IdProducto == id).ExecuteDeleteAsync(cancellationToken);
+            {
+                var costo = producto.PrecioPromedioCompra ?? 0m;
+                var bajoCosto = costo > 0 && await context.producto_presentaciones.AnyAsync(p => p.id_producto == id && p.estado &&
+                    p.Presentacion.Estado == true && p.precio <= costo * p.unidades_equivalentes, cancellationToken);
+                if (!bajoCosto)
+                    await context.NotificacionesCosto.Where(n => n.IdProducto == id).ExecuteDeleteAsync(cancellationToken);
+            }
             commitIniciado = true;
             await transaction.CommitAsync(cancellationToken);
         }

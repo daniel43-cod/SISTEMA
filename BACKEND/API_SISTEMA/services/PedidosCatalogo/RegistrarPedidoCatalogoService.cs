@@ -70,7 +70,7 @@ public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
     }
 
     private static PedidoCatalogoRegistradoDto Respuesta(PedidoCatalogo pedido)
-        => new(pedido.IdOperacion, pedido.Total, pedido.Estado.ToString());
+        => new(pedido.IdOperacion, pedido.IdPedido, pedido.Total, pedido.Estado.ToString());
 
     internal static string Firma(IEnumerable<ComponentePedidoCatalogoDto>? componentes)
     {
