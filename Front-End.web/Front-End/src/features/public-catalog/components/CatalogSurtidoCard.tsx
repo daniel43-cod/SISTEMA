@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { PublicSurtido, SurtidoCatalogSelection } from '../types/product'
 import { surtidoCatalogSelections } from '../utils/surtidoSelection'
 import type { SurtidoCatalogInputs } from '../utils/surtidoSelection'
@@ -8,15 +8,38 @@ import { CatalogPresentationPicker, useCatalogMobile } from './CatalogPresentati
 import { catalogPresentations } from '../utils/catalogPresentation'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
-export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], disabled = false, lockedIds = [], compactSale = false }: {
+function SurtidoQuantityStepper({ label, value, max, disabled, inputId, errorId, onRequireQuantity, onChange }: {
+  label: string; value: string; max: number; disabled?: boolean; onChange: (value: string) => void
+  inputId?: string; errorId?: string; onRequireQuantity?: () => void
+}) {
+  const quantity = Math.min(max, Math.max(0, Math.trunc(Number(value) || 0)))
+  return <div className="catalog-surtido-stepper">
+    <button type="button" className="stepper-btn" aria-label={`Reducir ${label}`} disabled={disabled || (!onRequireQuantity && quantity === 0)}
+      onClick={onRequireQuantity ?? (() => onChange(String(quantity - 1)))}>−</button>
+    <input id={inputId} type="text" inputMode="numeric" aria-label={label} value={value} disabled={disabled} placeholder="0"
+      aria-invalid={errorId ? true : undefined} aria-describedby={errorId} readOnly={!!onRequireQuantity}
+      onClick={onRequireQuantity}
+      onChange={event => {
+        const next = event.target.value
+        if (/^[0-9]*$/.test(next) && Number(next) <= max) onChange(next)
+      }} />
+    <button type="button" className="stepper-btn" aria-label={`Aumentar ${label}`} disabled={disabled || (!onRequireQuantity && quantity >= max)}
+      onClick={onRequireQuantity ?? (() => onChange(String(quantity + 1)))}>+</button>
+  </div>
+}
+
+export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], disabled = false, lockedIds = [], compactSale = false, quantitySteppers = false }: {
   product: PublicSurtido; actionLabel: string; disabled?: boolean; lockedIds?: number[]; initial?: SurtidoCatalogSelection[]
   compactSale?: boolean
+  quantitySteppers?: boolean
   onAdd: (selections: SurtidoCatalogSelection[]) => string | null
 }) {
   const [values, setValues] = useState<SurtidoCatalogInputs>(() => Object.fromEntries(initial.map(s => [s.idProductoPresentacion,
     { cantidad: String(s.cantidad), productos: Object.fromEntries(s.componentes.map(c => [c.idProducto, String(c.cantidad)])) }])))
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [missingQuantityId, setMissingQuantityId] = useState<number | null>(null)
+  const cardId = useId()
   const mobile = useCatalogMobile()
   const compact = compactSale && mobile
   const [selectedId, setSelectedId] = useState('')
@@ -37,6 +60,12 @@ export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], 
       const total = Object.values(current.productos).reduce((sum, v) => sum + (Number(v) || 0), 0)
       const required = (Number(current.cantidad) || 0) * p.unidadesEquivalentes
       const locked = lockedIds.includes(p.idProductoPresentacion)
+      const quantityInputId = `${cardId}-cantidad-${p.idProductoPresentacion}`
+      const quantityErrorId = missingQuantityId === p.idProductoPresentacion ? `${quantityInputId}-error` : undefined
+      const requireQuantity = Number(current.cantidad) > 0 ? undefined : () => {
+        setMissingQuantityId(p.idProductoPresentacion)
+        document.getElementById(quantityInputId)?.focus()
+      }
       return <fieldset key={p.idProductoPresentacion} disabled={disabled || locked || !p.disponible || (mobile && !selected)} className="catalog-surtido-presentation" onKeyDown={event => {
         if (!(event.target instanceof HTMLInputElement) || event.nativeEvent.isComposing || event.ctrlKey || event.altKey || event.metaKey || !['Enter', 'ArrowDown', 'ArrowUp'].includes(event.key)) return
         event.preventDefault()
@@ -45,7 +74,17 @@ export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], 
         const next = fields[Math.max(0, Math.min(fields.length - 1, i + delta))]; next?.focus(); next?.select()
       }}>
         <legend>{compact ? 'Cantidad y composición' : mobile && !selected ? 'Elegí una presentación' : `${p.nombre} · ${money.format(p.precio)}`}</legend>
-        {compact ? <div className="public-quantity" role="group" aria-label={`Cantidad de ${product.nombre}`}>
+        {quantitySteppers ? <div className="catalog-surtido-quantity-row">
+          <span>Cantidad</span>
+          <div className="catalog-surtido-quantity-field">
+            <SurtidoQuantityStepper label={`Cantidad de ${product.nombre}, ${p.nombre}`} value={current.cantidad}
+              max={999} inputId={quantityInputId} errorId={quantityErrorId} onChange={value => {
+                if (Number(value) > 0 && quantityErrorId) setMissingQuantityId(null)
+                change(p.idProductoPresentacion, value)
+              }} />
+            {quantityErrorId && <small id={quantityErrorId} role="alert">Ingresa la cantidad</small>}
+          </div>
+        </div> : compact ? <div className="public-quantity" role="group" aria-label={`Cantidad de ${product.nombre}`}>
           <button className="stepper-btn" type="button" aria-label="Reducir cantidad" disabled={Number(current.cantidad) <= 0}
             onClick={() => change(p.idProductoPresentacion, String(Math.max(0, (Number(current.cantidad) || 0) - 1)))}>−</button>
           <input aria-label="Cantidad" inputMode="numeric" value={current.cantidad}
@@ -54,7 +93,12 @@ export function CatalogSurtidoCard({ product, actionLabel, onAdd, initial = [], 
             onClick={() => change(p.idProductoPresentacion, String(Math.min(999, (Number(current.cantidad) || 0) + 1)))}>+</button>
         </div> : <label>Cantidad<input type="number" inputMode="numeric" min="0" max="999" step="1" value={current.cantidad}
           onChange={e => change(p.idProductoPresentacion, e.target.value)} /></label>}
-        {product.productos.map(c => <label className="catalog-surtido-component" key={c.idProducto}>
+        {product.productos.map(c => quantitySteppers ? <div className="catalog-surtido-component catalog-surtido-quantity-row" key={c.idProducto}>
+          <span>{c.nombre}{!c.disponible && <small>No disponible</small>}</span>
+          <SurtidoQuantityStepper label={`${product.nombre}, ${p.nombre}: unidades de ${c.nombre}`}
+            value={current.productos[c.idProducto] ?? ''} max={2147483647} disabled={!c.disponible} onRequireQuantity={requireQuantity}
+            onChange={value => change(p.idProductoPresentacion, undefined, c.idProducto, value)} />
+        </div> : <label className="catalog-surtido-component" key={c.idProducto}>
           <span>{c.nombre}{!c.disponible && <small>No disponible</small>}</span>
           <input type="number" inputMode="numeric" min="0" max="2147483647" step="1" aria-label={`${product.nombre}, ${p.nombre}: unidades de ${c.nombre}`}
             value={current.productos[c.idProducto] ?? ''} disabled={!c.disponible} onChange={e => change(p.idProductoPresentacion, undefined, c.idProducto, e.target.value)} />

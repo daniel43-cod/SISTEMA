@@ -90,7 +90,8 @@ public sealed class ConfirmarVentaPedidoService(SistemaDbContext context, Contex
             id_operacion = dto.IdOperacion, origen = "CATALOGO", observacion = $"Pedido catálogo #{pedido.IdPedido}",
             tipo_identificacion_receptor = dto.TipoIdentificacionReceptor,
             identificacion_receptor = dto.IdentificacionReceptor, nombre_receptor = dto.NombreReceptor,
-            clienteNuevo = new CrearClienteVentaDto { nombre = pedido.NombreCliente, telefono = pedido.Telefono, direccion = pedido.Direccion },
+            clienteNuevo = new CrearClienteVentaDto { nombre = pedido.NombreCliente, telefono = pedido.Telefono,
+                direccion = string.IsNullOrWhiteSpace(pedido.Direccion) ? null : pedido.Direccion },
             detalles = lineas, pago = new CrearPagoVentaDto { monto = dto.PagoInicial, metodo_pago = "EFECTIVO" }
         }, idUsuario, ct);
         pedido.IdVenta = venta.id_ventas; pedido.Estado = EstadoPedidoCatalogo.ConvertidoAVenta;

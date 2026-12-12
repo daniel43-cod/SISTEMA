@@ -93,6 +93,15 @@ internal static class PedidosCatalogoChecks
         await consulta.producto_presentaciones.Where(p => p.id_producto_presentacion == 1)
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.precio, 130));
         check(await listado.ObtenerDetalle(int.MaxValue) is null, "Detalle de pedido: inexistente devuelve null");
+        // Dirección opcional: se registra vacía. Se borra después para no alterar los conteos siguientes.
+        var sinDireccion = new RegistrarPedidoCatalogoDto { IdOperacion = Guid.NewGuid(), NombreCliente = "Sin dirección",
+            Telefono = "+50255551234", Direccion = null, IdZonaEntrega = 1, Detalles = [new() { IdProductoPresentacion = 1, Cantidad = 2 }] };
+        await Registrar(sinDireccion);
+        var pedidoSinDireccion = await consulta.PedidosCatalogo.AsNoTracking().SingleAsync(p => p.IdOperacion == sinDireccion.IdOperacion);
+        check(pedidoSinDireccion.Direccion == "" && await Registrar(sinDireccion) is { Estado: "Pendiente" },
+            "Pedidos: dirección opcional se guarda vacía y permite reintento idéntico");
+        await consulta.DetallesPedidoCatalogo.Where(d => d.IdPedido == pedidoSinDireccion.IdPedido).ExecuteDeleteAsync();
+        await consulta.PedidosCatalogo.Where(p => p.IdPedido == pedidoSinDireccion.IdPedido).ExecuteDeleteAsync();
         foreach (var id in new[] { 0, -1 })
         {
             try { await listado.ObtenerDetalle(id); throw new Exception("ID inválido aceptado"); }

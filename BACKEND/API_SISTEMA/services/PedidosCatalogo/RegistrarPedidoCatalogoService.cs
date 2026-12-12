@@ -23,7 +23,8 @@ public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
         VentaReglas.Texto(dto.NombreCliente, 150, "el nombre", true);
         Validator.ValidateProperty(dto.Telefono,
             new ValidationContext(dto) { MemberName = nameof(dto.Telefono) });
-        VentaReglas.Texto(dto.Direccion, 300, "la dirección", true);
+        VentaReglas.Texto(dto.Direccion, 300, "la dirección");
+        var direccion = dto.Direccion?.Trim() ?? string.Empty;
         VentaReglas.Texto(dto.Referencias, 300, "las referencias");
         VentaReglas.Texto(dto.Observacion, 500, "la observación");
         var telefono = dto.Telefono.Trim();
@@ -39,7 +40,7 @@ public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
         if (anterior is not null)
         {
             if (anterior.NombreCliente != dto.NombreCliente.Trim() || anterior.Telefono != telefono ||
-                anterior.Direccion != dto.Direccion.Trim() || anterior.IdZonaEntrega != dto.IdZonaEntrega ||
+                anterior.Direccion != direccion || anterior.IdZonaEntrega != dto.IdZonaEntrega ||
                 anterior.Referencias != dto.Referencias?.Trim() || anterior.Observacion != dto.Observacion?.Trim() ||
                 !anterior.Detalles.OrderBy(d => d.IdProductoPresentacion).Select(d => (d.IdProductoPresentacion, d.Cantidad))
                     .SequenceEqual(dto.Detalles.OrderBy(d => d.IdProductoPresentacion).Select(d => (d.IdProductoPresentacion, d.Cantidad))) ||
@@ -54,7 +55,7 @@ public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
         var pedido = new PedidoCatalogo
         {
             IdOperacion = dto.IdOperacion, NombreCliente = dto.NombreCliente.Trim(), Telefono = telefono,
-            Direccion = dto.Direccion.Trim(), Referencias = dto.Referencias?.Trim(), Observacion = dto.Observacion?.Trim(),
+            Direccion = direccion, Referencias = dto.Referencias?.Trim(), Observacion = dto.Observacion?.Trim(),
             IdZonaEntrega = zona.IdZonaEntrega, Estado = EstadoPedidoCatalogo.Pendiente
         };
         var calculo = await CalcularDetallesPedido.Calcular(context,

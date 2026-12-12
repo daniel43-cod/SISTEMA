@@ -1450,7 +1450,7 @@ namespace API_SISTEMA.Data.Migrations
 
                     b.ToTable("pedido_catalogo", "public", t =>
                         {
-                            t.HasCheckConstraint("CK_pedido_catalogo_contacto", "length(btrim(nombre_cliente)) > 0 AND length(btrim(telefono)) > 0 AND length(btrim(direccion)) > 0");
+                            t.HasCheckConstraint("CK_pedido_catalogo_contacto", "length(btrim(nombre_cliente)) > 0 AND length(btrim(telefono)) > 0");
 
                             t.HasCheckConstraint("CK_pedido_catalogo_conversion", "(estado = 4 AND id_venta IS NOT NULL) OR (estado <> 4 AND id_venta IS NULL)");
 

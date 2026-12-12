@@ -252,7 +252,7 @@ export function SaleCatalog({ onClose, ...props }: Props) {
           ? <SaleCatalogSearchResults key={'codigo:' + scanned.code} results={[scanned.product]} status={`Código ${scanned.code}`} {...props} />
           : <p role="status" className="sale-catalog-search-status">{scanMessage}</p>
         : query ? <SaleCatalogSearchResults key={query} results={searchCatalogProducts(props.options, query)} {...props} /> : brand ? <SaleCatalogProducts key={brand.idMarca} brandId={brand.idMarca} {...props} />
-        : category ? <PublicBrandsList key={category.idCategoria} idCategoria={category.idCategoria} onSelect={setBrand} />
+        : category ? <PublicBrandsList key={category.idCategoria} source={category.idCategoria} onSelect={setBrand} />
         : categories.loading ? <p role="status">Cargando categorías…</p>
         : categories.error ? <div role="alert"><p>{categories.error}</p><Button variant="secondary" onClick={categories.reload}>Reintentar</Button></div>
         : !categories.items.length ? <p>No hay categorías disponibles.</p>

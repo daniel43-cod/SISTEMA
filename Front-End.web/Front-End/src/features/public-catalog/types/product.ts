@@ -23,6 +23,7 @@ export interface CartItem {
   presentacion: string
   precio: number
   cantidad: number
+  urlImagen?: string
   idSurtido?: number
   unidadesEquivalentes?: number
   componentes?: { idProducto: number; nombre: string; cantidad: number }[]

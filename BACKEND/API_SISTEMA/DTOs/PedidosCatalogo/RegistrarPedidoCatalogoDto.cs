@@ -10,7 +10,7 @@ public sealed class RegistrarPedidoCatalogoDto
     [RegularExpression(@"\A\+502[0-9]{8}\z",
         ErrorMessage = "Ingresa +502 seguido de exactamente 8 dígitos, sin espacios ni guiones.")]
     public string Telefono { get; init; } = string.Empty;
-    [Required, StringLength(300)] public string Direccion { get; init; } = string.Empty;
+    [StringLength(300)] public string? Direccion { get; init; }
     [StringLength(300)] public string? Referencias { get; init; }
     [StringLength(500)] public string? Observacion { get; init; }
     [Range(1, int.MaxValue)] public int IdZonaEntrega { get; init; }

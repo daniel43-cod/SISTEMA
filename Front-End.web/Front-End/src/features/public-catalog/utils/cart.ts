@@ -41,6 +41,7 @@ export function parseCart(value: string | null): CartItem[] {
     return valid ? rows.map(row => ({
       idProducto: row.idProducto, idProductoPresentacion: row.idProductoPresentacion,
       producto: row.producto, presentacion: row.presentacion, precio: row.precio, cantidad: row.cantidad,
+      ...(typeof row.urlImagen === 'string' && row.urlImagen.length <= 2048 ? { urlImagen: row.urlImagen } : {}),
       ...(row.idSurtido !== undefined ? { idSurtido: row.idSurtido, unidadesEquivalentes: row.unidadesEquivalentes,
         componentes: row.componentes.map((c: { idProducto: number; nombre: string; cantidad: number }) => ({ idProducto: c.idProducto, nombre: c.nombre, cantidad: c.cantidad })) } : {}),
     })) : []

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../../../shared/api/ApiError'
-import { listPublicBrands } from '../api/publicCatalogApi'
+import { listAllPublicBrands, listPublicBrands } from '../api/publicCatalogApi'
 import type { PublicBrand } from '../types/brand'
+import type { PublicCategory } from '../types/category'
 
-export function usePublicBrands(idCategoria: number) {
+export function usePublicBrands(source: number | readonly PublicCategory[]) {
   const [items, setItems] = useState<PublicBrand[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -17,7 +18,9 @@ export function usePublicBrands(idCategoria: number) {
       setError('')
       setItems([])
       try {
-        const brands = await listPublicBrands(idCategoria, controller.signal)
+        const brands = typeof source === 'number'
+          ? await listPublicBrands(source, controller.signal)
+          : await listAllPublicBrands(source, controller.signal)
         if (!controller.signal.aborted) setItems(brands)
       } catch (failure) {
         if (!controller.signal.aborted)
@@ -28,7 +31,7 @@ export function usePublicBrands(idCategoria: number) {
     }
     void load()
     return () => controller.abort()
-  }, [idCategoria, revision])
+  }, [source, revision])
 
   return { items, loading, error, reload }
 }

@@ -47,3 +47,21 @@ export async function listPublicBrands(idCategoria: number, signal?: AbortSignal
     throw new ApiError('El listado de marcas recibido no es válido.')
   return items
 }
+
+export async function listAllPublicBrands(categories: readonly PublicCategory[], signal: AbortSignal): Promise<PublicBrand[]> {
+  const brands = new Map<number, PublicBrand>()
+  for (let start = 0; start < categories.length; start += 6) {
+    const groups = await Promise.all(categories.slice(start, start + 6).map(async category => {
+      try {
+        return await listPublicBrands(category.idCategoria, signal)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return []
+        throw error
+      }
+    }))
+    for (const group of groups) {
+      for (const brand of group) brands.set(brand.idMarca, brand)
+    }
+  }
+  return [...brands.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-GT') || a.idMarca - b.idMarca)
+}

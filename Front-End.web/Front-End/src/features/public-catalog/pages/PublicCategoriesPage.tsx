@@ -4,8 +4,9 @@ import { CatalogCategoriesList } from '../components/CatalogCategoriesList'
 import { PublicBrandsList } from '../components/PublicBrandsList'
 import { PublicProductsList } from '../components/PublicProductsList'
 import { FloatingPublicCart } from '../components/FloatingPublicCart'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { usePublicCategories } from '../hooks/usePublicCategories'
+import { usePublicBrands } from '../hooks/usePublicBrands'
 import { usePublicCart } from '../hooks/usePublicCart'
 import './PublicCategoriesPage.css'
 import { Button } from '../../../shared/ui/Button'
@@ -16,10 +17,28 @@ function searchText(value: string) {
   return clean.length >= 2 ? clean.slice(0, 100) : ''
 }
 
+function SidebarBrands({ categoryId, activeBrandId, onSelect }: {
+  categoryId: number; activeBrandId?: number; onSelect: (brand: PublicBrand) => void
+}) {
+  const { items, loading, error, reload } = usePublicBrands(categoryId)
+  if (loading) return <p role="status">Cargando marcas…</p>
+  if (error) return <div role="alert"><p>{error}</p><button type="button" onClick={reload}>Reintentar</button></div>
+  if (!items.length) return <p>No hay marcas disponibles.</p>
+  return <ul>
+    {items.map(brand => <li key={brand.idMarca}>
+      <button type="button" aria-current={activeBrandId === brand.idMarca ? 'page' : undefined}
+        onClick={() => onSelect(brand)}>{brand.nombre}</button>
+    </li>)}
+  </ul>
+}
+
 export function PublicCategoriesPage() {
   const { items, loading, error, reload } = usePublicCategories()
   const [selectedCategory, setSelectedCategory] = useState<PublicCategory | null>(null)
   const [selectedBrand, setSelectedBrand] = useState<PublicBrand | null>(null)
+  const [allBrands, setAllBrands] = useState(false)
+  const [expandedCategoryId, setExpandedCategoryId] = useState<number | null>(null)
+  const sidebarId = useId()
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const cart = usePublicCart()
@@ -29,7 +48,7 @@ export function PublicCategoriesPage() {
   useEffect(() => {
     if (navigationStarted.current) headingRef.current?.focus()
     navigationStarted.current = true
-  }, [selectedCategory, selectedBrand])
+  }, [selectedCategory, selectedBrand, allBrands])
   useEffect(() => {
     const previous = document.title
     document.title = 'Catálogo | Dist. San Antonio'
@@ -41,12 +60,23 @@ export function PublicCategoriesPage() {
     return () => window.clearTimeout(timer)
   }, [query])
   function clearSearch() { setQuery(''); setSearch('') }
-  function goToCategories() { clearSearch(); setSelectedBrand(null); setSelectedCategory(null) }
+  function openCatalog(showBrands: boolean) {
+    clearSearch()
+    setSelectedBrand(null)
+    setSelectedCategory(null)
+    setAllBrands(showBrands)
+    setExpandedCategoryId(null)
+  }
+  function openCategory(category: PublicCategory) {
+    openCatalog(false)
+    setSelectedCategory(category)
+  }
 
   const title = search ? `Resultados para “${search}”`
     : selectedBrand ? `Productos de ${selectedBrand.nombre}`
-      : selectedCategory ? `Marcas de ${selectedCategory.nombre}` : 'Categorías disponibles'
-  const sticky = !!selectedCategory || !!search
+      : selectedCategory ? `Marcas de ${selectedCategory.nombre}`
+        : allBrands ? 'Marcas disponibles' : 'Categorías disponibles'
+  const sticky = !!selectedCategory || !!selectedBrand || !!search
 
   return <div className="public-catalog">
     <a className="public-catalog-skip" href="#public-categories">Ir al catálogo</a>
@@ -64,13 +94,47 @@ export function PublicCategoriesPage() {
           onKeyDown={event => { if (event.key === 'Escape' && query) { event.preventDefault(); clearSearch() } }} />
       </form>
     </header>
-    <main id="public-categories" className="public-catalog-main">
+    <nav className="public-catalog-views" aria-label="Vistas del catálogo">
+      <button type="button" aria-current={!allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(false)}>Todas las categorías</button>
+      <button type="button" aria-current={allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(true)}>Marcas</button>
+    </nav>
+    <main id="public-categories" className={items.length ? 'public-catalog-main public-catalog-main-with-sidebar' : 'public-catalog-main'}>
+      {items.length > 0 && <nav className="public-catalog-category-sidebar" aria-label="Categorías del catálogo">
+        <ul>
+          <li>
+            <button type="button" aria-current={!search && !allBrands && !selectedCategory ? 'page' : undefined}
+              onClick={() => openCatalog(false)}>Todos</button>
+          </li>
+          {items.map(category => {
+            const expanded = expandedCategoryId === category.idCategoria
+            const brandsId = sidebarId + '-' + category.idCategoria
+            const activeCategory = !search && selectedCategory?.idCategoria === category.idCategoria
+            return <li key={category.idCategoria}>
+              <button type="button" className="public-catalog-category-toggle" aria-expanded={expanded} aria-controls={brandsId}
+                aria-current={activeCategory && !selectedBrand ? 'page' : undefined}
+                onClick={() => setExpandedCategoryId(expanded ? null : category.idCategoria)}>
+                <span>{category.nombre}</span><span aria-hidden="true">{expanded ? '▾' : '▸'}</span>
+              </button>
+              <div id={brandsId} className="public-catalog-sidebar-brands" hidden={!expanded}>
+                {expanded && <SidebarBrands categoryId={category.idCategoria}
+                  activeBrandId={activeCategory ? selectedBrand?.idMarca : undefined} onSelect={brand => {
+                    clearSearch()
+                    setAllBrands(false)
+                    setSelectedCategory(category)
+                    setSelectedBrand(brand)
+                  }} />}
+              </div>
+            </li>
+          })}
+        </ul>
+      </nav>}
+      <div className="public-catalog-content">
       <div className={sticky ? 'public-catalog-heading public-catalog-heading-sticky' : 'public-catalog-heading'}>
         <p className="public-catalog-eyebrow">EXPLORA NUESTROS PRODUCTOS</p>
         <nav className="public-catalog-breadcrumb" aria-label="Ruta del catálogo">
           <ol>
-            {search || selectedCategory
-              ? <li><button type="button" onClick={goToCategories}>Categorías</button></li>
+            {search || selectedCategory || allBrands
+              ? <li><button type="button" onClick={() => openCatalog(false)}>Categorías</button></li>
               : <li aria-current="page">Categorías</li>}
             {search
               ? <li aria-current="page">Búsqueda</li>
@@ -78,6 +142,10 @@ export function PublicCategoriesPage() {
                 ? <><li><button type="button" onClick={() => setSelectedBrand(null)}>{selectedCategory.nombre}</button></li>
                   <li aria-current="page">{selectedBrand.nombre}</li></>
                 : <li aria-current="page">{selectedCategory.nombre}</li>)}
+            {!search && allBrands && (selectedBrand
+              ? <><li><button type="button" onClick={() => setSelectedBrand(null)}>Marcas</button></li>
+                <li aria-current="page">{selectedBrand.nombre}</li></>
+              : <li aria-current="page">Marcas</li>)}
           </ol>
         </nav>
         <div className="public-catalog-title-row">
@@ -97,8 +165,6 @@ export function PublicCategoriesPage() {
           <h1 ref={headingRef} tabIndex={-1}>{title}</h1>
         </div>
       </div>
-      {!selectedCategory && !search && <p className="public-catalog-description">Conoce nuestras categorías.</p>}
-
       {search
         ? <PublicProductsList key={'buscar:' + search} source={{ texto: search }}
             cartItems={cart.items} setQuantity={cart.setQuantity} />
@@ -106,17 +172,19 @@ export function PublicCategoriesPage() {
         ? <PublicProductsList key={selectedBrand.idMarca} source={{ idMarca: selectedBrand.idMarca }}
             cartItems={cart.items} setQuantity={cart.setQuantity} />
         : selectedCategory
-          ? <PublicBrandsList key={selectedCategory.idCategoria} idCategoria={selectedCategory.idCategoria}
+          ? <PublicBrandsList key={selectedCategory.idCategoria} source={selectedCategory.idCategoria}
               onSelect={setSelectedBrand} />
           : <>
             {loading && <p className="public-catalog-message" role="status">Cargando categorías…</p>}
             {!loading && error && <div className="public-catalog-message" role="alert">
               <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
             </div>}
-            {!loading && !error && !items.length &&
+            {!loading && !error && allBrands && <PublicBrandsList source={items} onSelect={setSelectedBrand} />}
+            {!loading && !error && !allBrands && !items.length &&
               <p className="public-catalog-message" role="status">Por ahora no hay categorías disponibles.</p>}
-            {!loading && !error && items.length > 0 && <CatalogCategoriesList items={items} onSelect={setSelectedCategory} />}
+            {!loading && !error && !allBrands && items.length > 0 && <CatalogCategoriesList items={items} onSelect={openCategory} />}
           </>}
+      </div>
 
       <FloatingPublicCart items={cart.items} total={cart.total} count={cart.count} storageError={cart.storageError}
         setQuantity={cart.setQuantity} clear={cart.clear} />

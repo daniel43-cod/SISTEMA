@@ -8,6 +8,14 @@
 
 .catalog-surtido-component > span { min-width: 0; overflow-wrap: anywhere; }
 .catalog-surtido-presentation input { flex: 0 0 70px; }
+.catalog-surtido-quantity-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); font-size: var(--font-xs); }
+.catalog-surtido-stepper { display: flex; flex: 0 0 auto; align-items: center; gap: var(--space-1); margin-inline-start: auto; }
+.catalog-surtido-stepper input { flex-basis: 48px; width: 48px; padding-inline: 3px; text-align: center; }
+.catalog-surtido-stepper button.stepper-btn { width: 32px; height: 36px; min-height: 0; padding: 0; }
+.catalog-surtido-quantity-field { display: grid; gap: var(--space-1); margin-inline-start: auto; }
+.catalog-surtido-quantity-field small { color: var(--color-danger); }
+.catalog-surtido-stepper input[aria-invalid="true"] { border-color: var(--color-danger); }
+.catalog-surtido-stepper input:read-only { background: var(--color-bg-subtle); cursor: pointer; }
 
 /* Oculta los controles nativos sin cambiar la validación ni la navegación por teclado. */
 .catalog-surtido-presentation input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
