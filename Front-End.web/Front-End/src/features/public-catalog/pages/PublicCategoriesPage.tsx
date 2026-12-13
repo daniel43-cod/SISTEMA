@@ -261,7 +261,8 @@ export function PublicCategoriesPage() {
       </div>
 
       <FloatingPublicCart items={cart.items} total={cart.total} count={cart.count} storageError={cart.storageError}
-        setQuantity={cart.setQuantity} clear={cart.clear} />
+        setQuantity={cart.setQuantity} clear={cart.clear}
+        onAddMore={() => { openCatalog(false); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />
     </main>
     <footer className="public-catalog-footer">Dist. San Antonio</footer>
     {menuOpen && <dialog ref={menuRef} className="public-catalog-menu" aria-labelledby="public-catalog-menu-title"

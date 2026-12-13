@@ -6,13 +6,15 @@ import { Button } from '../../../shared/ui/Button'
 import { CatalogImage } from './CatalogImage'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
-export function PublicCart({ items, total, count, storageError, setQuantity, clear, onBusy }: {
+export function PublicCart({ items, total, count, storageError, setQuantity, clear, onBusy, onAddMore }: {
   items: CartItem[]
   total: number
   count: number
   storageError: string
   setQuantity: (item: Omit<CartItem, 'cantidad'>, cantidad: number) => void
   onBusy?: (value: boolean) => void
+  // "Agregar más productos": cierra el carrito y lleva a las categorías.
+  onAddMore?: () => void
   clear: () => void
 }) {
   const [checkout, setCheckout] = useState(false)
@@ -41,7 +43,7 @@ export function PublicCart({ items, total, count, storageError, setQuantity, cle
         <p>Total: <strong>{money.format(success.total)}</strong></p>
       </div>}
       {storageError && <p role="status">{storageError}</p>}
-      {!items.length ? !success && <p>Agrega productos o surtidos desde el catálogo.</p> : checkout ? <PublicCheckoutForm items={items} total={total} onBack={() => setCheckout(false)} onBusy={value => onBusy?.(value)}
+      {!items.length ? !success && <p>Agrega productos o surtidos desde el catálogo.</p> : checkout ? <PublicCheckoutForm items={items} total={total} onBack={() => setCheckout(false)} onBusy={value => onBusy?.(value)} onAddMore={onAddMore}
       onSuccess={order => { setSuccess(order); setCheckout(false); clear() }} /> :
       <ul className="public-cart-items">
         {items.map(item => <li key={item.idProductoPresentacion}>
