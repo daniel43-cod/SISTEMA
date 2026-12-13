@@ -1,4 +1,5 @@
 import type { PublicBrand } from '../types/brand.ts'
+import { parseWhatsAppContacts, type WhatsAppContacts } from '../utils/whatsAppContact.ts'
 import { requestJson } from '../../../shared/api/httpClient.ts'
 import { ApiError } from '../../../shared/api/ApiError.ts'
 import type { PublicCategory } from '../types/category.ts'
@@ -64,4 +65,9 @@ export async function listAllPublicBrands(categories: readonly PublicCategory[],
     }
   }
   return [...brands.values()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es-GT') || a.idMarca - b.idMarca)
+}
+
+// Números de WhatsApp del negocio para el botón "Escríbenos". Si falla, el catálogo sigue sin el botón.
+export async function loadPublicWhatsAppContacts(signal?: AbortSignal): Promise<WhatsAppContacts> {
+  return parseWhatsAppContacts(await requestJson('/CatalogoPublico/contactos', { signal }))
 }

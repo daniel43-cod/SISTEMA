@@ -109,6 +109,18 @@ Check(await service.ListarProductosPorMarca(1) is null, "Categoría inactiva blo
 Check((await service.BuscarProductos("agua")).Productos.Count == 0, "Búsqueda excluye productos de categorías inactivas");
 try { await service.ListarProductosPorMarca(1, 0); throw new Exception("Aceptó página inválida"); }
 catch (ArgumentOutOfRangeException) { Check(true, "Página inválida rechazada"); }
+
+var contactos = ContactoCatalogo.Leer(new ContactoCatalogoOptions {
+    Numeros = " Ventas:3264 3544 ; 55551234;Malo:123;Ventas otra vez:+502 3264-3544;Internacional:+1 202 555 0123",
+    Mensaje = "  Hola, vengo del catálogo.  " });
+Check(contactos.Contactos.Select(c => (c.Etiqueta, c.Numero, c.Mostrar)).SequenceEqual(new[] {
+    ("Ventas", "50232643544", "3264 3544"), ("WhatsApp", "50255551234", "5555 1234"), ("Internacional", "12025550123", "+12025550123") }),
+    "Contactos del catálogo: normaliza, omite inválidos y repetidos");
+Check(contactos.Mensaje == "Hola, vengo del catálogo.", "Mensaje del contacto sin espacios sobrantes");
+var vacio = ContactoCatalogo.Leer(new ContactoCatalogoOptions());
+Check(vacio.Contactos.Count == 0 && vacio.Mensaje is null, "Sin configuración no hay contactos ni mensaje");
+Check(ContactoCatalogo.Leer(new ContactoCatalogoOptions { Numeros = string.Join(';', Enumerable.Range(0, 9).Select(i => $"N{i}:5555 12{i}0")) }).Contactos.Count == 5,
+    "Máximo cinco contactos");
 Console.WriteLine($"{passed} comprobaciones aprobadas, con base temporal.");
 
 sealed class PublicDbContext(DbContextOptions<SistemaDbContext> options) : SistemaDbContext(options)

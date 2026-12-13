@@ -4,12 +4,17 @@ import { CatalogCategoriesList } from '../components/CatalogCategoriesList'
 import { PublicBrandsList } from '../components/PublicBrandsList'
 import { PublicProductsList } from '../components/PublicProductsList'
 import { FloatingPublicCart } from '../components/FloatingPublicCart'
+import { PublicWhatsAppContact } from '../components/PublicWhatsAppContact'
 import { useEffect, useId, useRef, useState } from 'react'
 import { usePublicCategories } from '../hooks/usePublicCategories'
 import { usePublicBrands } from '../hooks/usePublicBrands'
 import { usePublicCart } from '../hooks/usePublicCart'
 import './PublicCategoriesPage.css'
 import { Button } from '../../../shared/ui/Button'
+
+// Logo de la tienda junto al nombre en el encabezado. Oculto por ahora (la imagen sigue en public/);
+// cambiar a true para mostrarlo otra vez.
+const SHOW_STORE_LOGO = false
 
 // Texto de búsqueda válido (2 a 100 caracteres, espacios normalizados) o vacío si todavía no alcanza.
 function searchText(value: string) {
@@ -142,7 +147,7 @@ export function PublicCategoriesPage() {
     <a className="public-catalog-skip" href="#public-categories">Ir al catálogo</a>
     <header className="public-catalog-header">
       <a className="public-catalog-brand" href={`${import.meta.env.BASE_URL}catalogo`}>
-        <img src={`${import.meta.env.BASE_URL}icono_principal.jpeg`} alt="" width="44" height="44" />
+        {SHOW_STORE_LOGO && <img src={`${import.meta.env.BASE_URL}icono_principal.jpeg`} alt="" width="44" height="44" />}
         <span>Distribuidora San Antonio<small>CATÁLOGO</small></span>
       </a>
       <form className="public-catalog-search" role="search" onSubmit={event => { event.preventDefault(); setSearch(searchText(query)) }}>
@@ -160,6 +165,7 @@ export function PublicCategoriesPage() {
             onKeyDown={event => { if (event.key === 'Escape' && query) { event.preventDefault(); clearSearch() } }} />
         </span>
       </form>
+      <PublicWhatsAppContact />
     </header>
     <nav className="public-catalog-views" aria-label="Vistas del catálogo">
       <button type="button" aria-current={!allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(false)}>Todas las categorías</button>

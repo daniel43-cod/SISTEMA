@@ -43,6 +43,8 @@ builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.EnviarComprobanteWhatsA
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppHistorialService>();
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppWebhookService>();
 builder.Services.AddSingleton<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaCola>();
+builder.Services.AddOptions<API_SISTEMA.Services.CatalogoPublico.ContactoCatalogoOptions>()
+    .Bind(builder.Configuration.GetSection("CatalogoContacto"));
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaService>();
 builder.Services.AddHostedService<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaWorker>();
 builder.Services.AddSingleton<API_SISTEMA.Services.Fel.FacturaXsdValidator>(services =>

@@ -118,6 +118,14 @@ public sealed class CatalogoPublicoController(CatalogoPublicoService service,ILo
         }
     }
 
+    // Números de WhatsApp del negocio para el botón "Escríbenos" del catálogo. Sin base de datos.
+    [AllowAnonymous]
+    [HttpGet("contactos")]
+    [ResponseCache(Duration = 300, Location = ResponseCacheLocation.Any)]
+    public ActionResult<ContactosCatalogoDto> ListarContactos(
+        [FromServices] Microsoft.Extensions.Options.IOptions<ContactoCatalogoOptions> opciones) =>
+        Ok(ContactoCatalogo.Leer(opciones.Value));
+
     [AllowAnonymous]
     [HttpGet("categorias")]
     [ProducesResponseType(typeof(List<CategoriaPublicaDto>), StatusCodes.Status200OK)]

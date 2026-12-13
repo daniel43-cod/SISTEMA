@@ -682,3 +682,24 @@
 /* "Ver más productos" al final de la lista (reemplaza Anterior / Página / Siguiente). */
 .public-load-more { display: flex; justify-content: center; margin: var(--space-6) 0; }
 .public-load-more .btn { max-width: 420px; gap: var(--space-2); border-radius: var(--radius-card); }
+
+/* Botón "Escríbenos" de WhatsApp en el encabezado (PC: pastilla con texto; teléfono: solo el ícono). */
+.public-whatsapp { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-success); color: white; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; list-style: none; }
+.public-whatsapp::-webkit-details-marker { display: none; }
+.public-whatsapp:hover { filter: brightness(.92); }
+.public-whatsapp:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+.public-whatsapp-menu { position: relative; flex-shrink: 0; }
+.public-whatsapp-menu ul { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: grid; gap: var(--space-1); min-width: 230px; margin: 0; padding: var(--space-2); list-style: none; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: white; box-shadow: 0 8px 24px rgb(15 23 42 / .18); }
+.public-whatsapp-menu a { display: flex; justify-content: space-between; gap: var(--space-3); padding: 10px 12px; border-radius: var(--radius-control); color: var(--color-text); text-decoration: none; }
+.public-whatsapp-menu a:hover, .public-whatsapp-menu a:focus-visible { background: var(--color-success-soft); }
+.public-whatsapp-menu a span { color: var(--color-success); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) {
+  /* El encabezado se reparte en filas; el botón queda a la derecha de la fila blanca de la marca. */
+  .public-catalog { position: relative; }
+  .public-catalog-header > .public-whatsapp, .public-catalog-header > .public-whatsapp-menu { position: absolute; top: 19px; right: 16px; z-index: 11; }
+  .public-catalog-header > .public-whatsapp-menu > .public-whatsapp { position: static; }
+  /* En el teléfono: botón compacto con ícono pequeño y el texto "Escríbenos" a la par. */
+  .public-catalog-header .public-whatsapp { gap: 6px; min-height: 34px; padding: 0 12px; font-size: .85rem; }
+  .public-catalog-header .public-whatsapp svg { width: 16px; height: 16px; }
+  .public-catalog .public-catalog-brand { padding-right: 130px; }
+}

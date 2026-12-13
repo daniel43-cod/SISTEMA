@@ -52,6 +52,9 @@ services:
       # Para desactivarla: WHATSAPP_CATALOGO_URL=off en .env.
       WhatsApp__CatalogoUrl: ${WHATSAPP_CATALOGO_URL:-https://${DOMINIO:-localhost}/catalogo}
       WhatsApp__RespuestaAutomaticaHoras: ${WHATSAPP_RESPUESTA_AUTOMATICA_HORAS:-12}
+      # Botón "Escríbenos" del catálogo público: "Ventas:32643544;Pedidos:55551234". Vacío: no se muestra.
+      CatalogoContacto__Numeros: ${WHATSAPP_CONTACTOS:-}
+      CatalogoContacto__Mensaje: ${WHATSAPP_CONTACTO_MENSAJE:-}
       # Video "cómo hacer tu pedido" en el saludo. "off" lo quita.
       WhatsApp__VideoPedidoUrl: ${WHATSAPP_VIDEO_PEDIDO_URL:-https://${DOMINIO:-localhost}/videos/como-hacer-mi-pedido.mp4}
     volumes:
