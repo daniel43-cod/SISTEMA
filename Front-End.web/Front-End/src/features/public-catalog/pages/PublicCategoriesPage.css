@@ -559,17 +559,17 @@
 /* ---------- Teléfono y tableta (hasta 900px) ---------- */
 .public-cart-floating-cta { display: none; }
 @media (max-width: 900px) {
-  /* Encabezado blanco con la marca; banda azul con las vistas y el buscador (fijo al bajar). */
+  /* Encabezado blanco con la marca; banda azul con el buscador (fijo al bajar) y debajo las vistas. */
   .public-catalog { display: flex; flex-direction: column; --public-header-height: 70px; }
   .public-catalog .public-catalog-header { display: contents; }
   .public-catalog .public-catalog-brand { order: 1; display: flex; padding: 14px 16px; background: #fff; font-size: var(--font-md); }
   .public-catalog .public-catalog-brand img { width: 44px; height: 44px; border: 1px solid var(--color-border); }
-  .public-catalog .public-catalog-views { order: 2; gap: var(--space-2); padding: 12px 16px 4px; box-shadow: none; }
-  .public-catalog .public-catalog-views button { min-height: 44px; padding: 0 18px; }
   .public-catalog .public-catalog-search {
-    order: 3; position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
-    padding: 8px 16px 14px; background: var(--color-primary); color: var(--color-text-muted); box-shadow: 0 4px 10px #0f172a26;
+    order: 2; position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+    padding: 12px 16px 10px; background: var(--color-primary); color: var(--color-text-muted);
   }
+  .public-catalog .public-catalog-views { order: 3; gap: var(--space-2); padding: 4px 16px 14px; box-shadow: 0 4px 10px #0f172a26; }
+  .public-catalog .public-catalog-views button { min-height: 44px; padding: 0 18px; }
   .public-catalog .public-catalog-search-field > svg { position: absolute; left: 14px; pointer-events: none; }
   /* 16px como mínimo evita que el teléfono acerque la pantalla al escribir. */
   .public-catalog .public-catalog-search input {
@@ -683,7 +683,7 @@
 .public-load-more { display: flex; justify-content: center; margin: var(--space-6) 0; }
 .public-load-more .btn { max-width: 420px; gap: var(--space-2); border-radius: var(--radius-card); }
 
-/* Botón "Escríbenos" de WhatsApp en el encabezado (PC: pastilla con texto; teléfono: solo el ícono). */
+/* Botón "Escríbenos" de WhatsApp (PC: en el encabezado; teléfono: flotando abajo a la derecha). */
 .public-whatsapp { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--color-success); color: white; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer; list-style: none; }
 .public-whatsapp::-webkit-details-marker { display: none; }
 .public-whatsapp:hover { filter: brightness(.92); }
@@ -694,12 +694,17 @@
 .public-whatsapp-menu a:hover, .public-whatsapp-menu a:focus-visible { background: var(--color-success-soft); }
 .public-whatsapp-menu a span { color: var(--color-success); font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {
-  /* El encabezado se reparte en filas; el botón queda a la derecha de la fila blanca de la marca. */
-  .public-catalog { position: relative; }
-  .public-catalog-header > .public-whatsapp, .public-catalog-header > .public-whatsapp-menu { position: absolute; top: 19px; right: 16px; z-index: 11; }
-  .public-catalog-header > .public-whatsapp-menu > .public-whatsapp { position: static; }
-  /* En el teléfono: botón compacto con ícono pequeño y el texto "Escríbenos" a la par. */
-  .public-catalog-header .public-whatsapp { gap: 6px; min-height: 34px; padding: 0 12px; font-size: .85rem; }
-  .public-catalog-header .public-whatsapp svg { width: 16px; height: 16px; }
-  .public-catalog .public-catalog-brand { padding-right: 130px; }
+  /* Teléfono: sin la fila del nombre de la tienda ni "EXPLORA NUESTROS PRODUCTOS" (se pueden volver a
+     mostrar quitando estas dos reglas). */
+  .public-catalog .public-catalog-brand, .public-catalog .public-catalog-eyebrow-row { display: none; }
+  /* Botón de WhatsApp flotando abajo a la derecha, encima de la barra del carrito. */
+  .public-catalog-header > .public-whatsapp, .public-catalog-header > .public-whatsapp-menu {
+    position: fixed; right: 16px; bottom: calc(92px + env(safe-area-inset-bottom)); z-index: 19;
+  }
+  .public-catalog-header .public-whatsapp {
+    gap: 6px; min-height: 44px; padding: 0 16px 0 14px; font-size: .9rem; box-shadow: 0 6px 16px #0f172a40;
+  }
+  .public-catalog-header .public-whatsapp svg { width: 20px; height: 20px; }
+  /* Con varios números, la lista se abre hacia arriba. */
+  .public-catalog-header .public-whatsapp-menu ul { top: auto; bottom: calc(100% + 8px); }
 }
