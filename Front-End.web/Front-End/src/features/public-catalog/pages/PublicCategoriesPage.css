@@ -568,8 +568,9 @@
     order: 2; position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
     padding: 12px 16px 10px; background: var(--color-primary); color: var(--color-text-muted);
   }
-  .public-catalog .public-catalog-views { order: 3; gap: var(--space-2); padding: 4px 16px 14px; box-shadow: 0 4px 10px #0f172a26; }
-  .public-catalog .public-catalog-views button { min-height: 44px; padding: 0 18px; }
+  /* Tres vistas (Todas las categorías, Marcas, Surtidos) en una sola línea; si no caben, se desliza de lado. */
+  .public-catalog .public-catalog-views { order: 3; flex-wrap: nowrap; gap: var(--space-1); overflow-x: auto; scrollbar-width: none; padding: 4px 16px 14px; box-shadow: 0 4px 10px #0f172a26; }
+  .public-catalog .public-catalog-views button { flex-shrink: 0; min-height: 44px; padding: 0 14px; white-space: nowrap; }
   .public-catalog .public-catalog-search-field > svg { position: absolute; left: 14px; pointer-events: none; }
   /* 16px como mínimo evita que el teléfono acerque la pantalla al escribir. */
   .public-catalog .public-catalog-search input {

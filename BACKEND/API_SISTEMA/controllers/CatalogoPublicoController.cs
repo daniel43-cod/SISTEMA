@@ -28,6 +28,23 @@ public sealed class CatalogoPublicoController(CatalogoPublicoService service,ILo
         }
     }
 
+    // Apartado "Surtidos": todos los surtidos activos, de todas las marcas.
+    [AllowAnonymous]
+    [HttpGet("surtidos")]
+    public async Task<ActionResult<SurtidosPublicosPaginaDto>> ListarSurtidos(
+        [FromQuery, Range(1, 100000)] int pagina = 1, [FromQuery, Range(1, 60)] int tamanoPagina = 24, CancellationToken ct = default)
+    {
+        try
+        {
+            return Ok(await service.ListarSurtidos(pagina, tamanoPagina, ct));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Error al listar los surtidos públicos");
+            return Problem(statusCode: 500, title: "No se pudieron listar los surtidos.");
+        }
+    }
+
     [AllowAnonymous]
     [HttpGet("marcas/{idMarca:int}/productos")]
     [ProducesResponseType(typeof(ProductosPublicosPaginaDto), StatusCodes.Status200OK)]

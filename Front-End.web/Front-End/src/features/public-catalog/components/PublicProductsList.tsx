@@ -93,7 +93,8 @@ export function PublicProductsList({ source, cartItems, setQuantity }: {
       <p>{error}</p><Button variant="secondary" onClick={reload}>Reintentar</Button>
     </div>}
     {!loading && !error && !shown && <p className="public-catalog-message" role="status">
-      {'texto' in source ? 'No encontramos productos con ese nombre. Prueba con otra palabra.' : 'No hay productos disponibles.'}
+      {'texto' in source ? 'No encontramos productos con ese nombre. Prueba con otra palabra.'
+        : 'surtidos' in source ? 'Por ahora no hay surtidos disponibles.' : 'No hay productos disponibles.'}
     </p>}
     {shown && !(loading && first) && <ul className="public-products-grid">
       {surtidos.map(product => <CatalogSurtidoCard key={`surtido-${product.idSurtido}`} product={product} actionLabel="Agregar al carrito" quantitySteppers

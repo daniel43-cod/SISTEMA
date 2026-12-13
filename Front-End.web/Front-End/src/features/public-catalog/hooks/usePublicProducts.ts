@@ -3,13 +3,15 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { listPublicProducts, listPublicSurtidos, searchPublicProducts } from '../api/publicProductsApi'
 import type { PublicProduct, PublicSurtido } from '../types/product'
 
-// Origen de los productos: una marca (con sus surtidos) o un texto de búsqueda (solo productos).
-export type PublicProductsSource = { idMarca: number } | { texto: string }
+// Origen de los productos: una marca (con sus surtidos), un texto de búsqueda (solo productos)
+// o el apartado "Surtidos" (todos los surtidos, sin productos sueltos).
+export type PublicProductsSource = { idMarca: number } | { texto: string } | { surtidos: true }
 
 // append: cada página nueva se agrega a las anteriores ("Ver más productos") en vez de reemplazarlas.
 export function usePublicProducts(source: PublicProductsSource, append = false) {
   const idMarca = 'idMarca' in source ? source.idMarca : null
   const texto = 'texto' in source ? source.texto : ''
+  const allSurtidos = 'surtidos' in source
   const [items, setItems] = useState<PublicProduct[]>([])
   const [surtidos, setSurtidos] = useState<PublicSurtido[]>([])
   const [pagina, setPagina] = useState(1)
@@ -25,7 +27,9 @@ export function usePublicProducts(source: PublicProductsSource, append = false) 
       setLoading(true); setError('')
       if (!more) { setItems([]); setSurtidos([]); setHayMas(false) }
       try {
-        const [result, mixed] = idMarca !== null
+        const [result, mixed] = allSurtidos
+          ? [{ productos: [], hayMas: false }, await listPublicSurtidos(null, pagina, controller.signal)]
+          : idMarca !== null
           ? await Promise.all([listPublicProducts(idMarca, pagina, controller.signal), listPublicSurtidos(idMarca, pagina, controller.signal)])
           : [await searchPublicProducts(texto, pagina, controller.signal), { surtidos: [], hayMas: false }]
         if (controller.signal.aborted) return
@@ -42,6 +46,6 @@ export function usePublicProducts(source: PublicProductsSource, append = false) 
     }
     void load()
     return () => controller.abort()
-  }, [idMarca, texto, pagina, revision, append])
+  }, [idMarca, texto, allSurtidos, pagina, revision, append])
   return { items, surtidos, pagina, hayMas, loading, error, reload, setPagina }
 }

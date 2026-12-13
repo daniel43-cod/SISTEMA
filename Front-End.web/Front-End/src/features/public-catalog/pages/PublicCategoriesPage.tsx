@@ -75,6 +75,8 @@ export function PublicCategoriesPage() {
   const [selectedCategory, setSelectedCategory] = useState<PublicCategory | null>(null)
   const [selectedBrand, setSelectedBrand] = useState<PublicBrand | null>(null)
   const [allBrands, setAllBrands] = useState(false)
+  // Apartado "Surtidos": todos los surtidos (también siguen apareciendo dentro de su marca).
+  const [allSurtidos, setAllSurtidos] = useState(false)
   const [expandedCategoryId, setExpandedCategoryId] = useState<number | null>(null)
   const sidebarId = useId()
   const [query, setQuery] = useState('')
@@ -96,7 +98,7 @@ export function PublicCategoriesPage() {
   useEffect(() => {
     if (navigationStarted.current) headingRef.current?.focus()
     navigationStarted.current = true
-  }, [selectedCategory, selectedBrand, allBrands])
+  }, [selectedCategory, selectedBrand, allBrands, allSurtidos])
   useEffect(() => {
     const previous = document.title
     document.title = 'Catálogo | Dist. San Antonio'
@@ -108,11 +110,12 @@ export function PublicCategoriesPage() {
     return () => window.clearTimeout(timer)
   }, [query])
   function clearSearch() { setQuery(''); setSearch('') }
-  function openCatalog(showBrands: boolean) {
+  function openCatalog(showBrands: boolean, showSurtidos = false) {
     clearSearch()
     setSelectedBrand(null)
     setSelectedCategory(null)
     setAllBrands(showBrands)
+    setAllSurtidos(showSurtidos)
     setExpandedCategoryId(null)
   }
   function openCategory(category: PublicCategory) {
@@ -123,16 +126,16 @@ export function PublicCategoriesPage() {
   const title = search ? `Resultados para “${search}”`
     : selectedBrand ? `Productos de ${selectedBrand.nombre}`
       : selectedCategory ? `Marcas de ${selectedCategory.nombre}`
-        : allBrands ? 'Marcas disponibles' : 'Categorías disponibles'
+        : allSurtidos ? 'Surtidos disponibles' : allBrands ? 'Marcas disponibles' : 'Categorías disponibles'
   const sticky = !!selectedCategory || !!selectedBrand || !!search
-  const home = !search && !selectedCategory && !selectedBrand && !allBrands
+  const home = !search && !selectedCategory && !selectedBrand && !allBrands && !allSurtidos
 
   // Categorías con sus marcas desplegables: menú lateral en PC y panel del botón ☰ en el teléfono.
   // prefix evita ids repetidos entre las dos listas; onDone cierra el panel al elegir.
   function categoryList(prefix: string, onDone?: () => void) {
     return <ul>
       <li>
-        <button type="button" aria-current={!search && !allBrands && !selectedCategory ? 'page' : undefined}
+        <button type="button" aria-current={!search && !allBrands && !allSurtidos && !selectedCategory ? 'page' : undefined}
           onClick={() => { openCatalog(false); onDone?.() }}>Todos</button>
       </li>
       {items.map(category => {
@@ -150,6 +153,7 @@ export function PublicCategoriesPage() {
               activeBrandId={activeCategory ? selectedBrand?.idMarca : undefined} onSelect={brand => {
                 clearSearch()
                 setAllBrands(false)
+                setAllSurtidos(false)
                 setSelectedCategory(category)
                 setSelectedBrand(brand)
                 onDone?.()
@@ -185,8 +189,9 @@ export function PublicCategoriesPage() {
       <PublicWhatsAppContact />
     </header>
     <nav className="public-catalog-views" aria-label="Vistas del catálogo">
-      <button type="button" aria-current={!allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(false)}>Todas las categorías</button>
+      <button type="button" aria-current={!allBrands && !allSurtidos && !search ? 'page' : undefined} onClick={() => openCatalog(false)}>Todas las categorías</button>
       <button type="button" aria-current={allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(true)}>Marcas</button>
+      <button type="button" aria-current={allSurtidos && !search ? 'page' : undefined} onClick={() => openCatalog(false, true)}>Surtidos</button>
     </nav>
     {/* Solo en la lista de marcas de la categoría; dentro de una marca (sus productos) no se muestra. */}
     {!search && selectedCategory && !selectedBrand && <CategoryChips items={items} activeId={selectedCategory.idCategoria} onSelect={openCategory} />}
@@ -203,7 +208,7 @@ export function PublicCategoriesPage() {
           <p className="public-catalog-eyebrow">EXPLORA NUESTROS PRODUCTOS</p>        </div>
         <nav className="public-catalog-breadcrumb" aria-label="Ruta del catálogo">
           <ol>
-            {search || selectedCategory || allBrands
+            {search || selectedCategory || allBrands || allSurtidos
               ? <li><button type="button" onClick={() => openCatalog(false)}>Categorías</button></li>
               : <li aria-current="page">Categorías</li>}
             {search
@@ -216,6 +221,7 @@ export function PublicCategoriesPage() {
               ? <><li><button type="button" onClick={() => setSelectedBrand(null)}>Marcas</button></li>
                 <li aria-current="page">{selectedBrand.nombre}</li></>
               : <li aria-current="page">Marcas</li>)}
+            {!search && allSurtidos && <li aria-current="page">Surtidos</li>}
           </ol>
         </nav>
         <div className="public-catalog-title-row">
@@ -248,6 +254,8 @@ export function PublicCategoriesPage() {
         : selectedCategory
           ? <PublicBrandsList key={selectedCategory.idCategoria} source={selectedCategory.idCategoria}
               onSelect={setSelectedBrand} />
+          : allSurtidos
+          ? <PublicProductsList key="surtidos" source={{ surtidos: true }} cartItems={cart.items} setQuantity={cart.setQuantity} />
           : <>
             {loading && <p className="public-catalog-message" role="status">Cargando categorías…</p>}
             {!loading && error && <div className="public-catalog-message" role="alert">

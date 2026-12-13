@@ -3,8 +3,10 @@ import { ApiError } from '../../../shared/api/ApiError.ts'
 import type { PublicProduct, PublicPresentation, PublicProductsPage } from '../types/product.ts'
 import type { PublicSurtido } from '../types/product.ts'
 
-export async function listPublicSurtidos(idMarca: number, pagina: number, signal?: AbortSignal): Promise<{ surtidos: PublicSurtido[]; hayMas: boolean }> {
-  const result = await requestJson(`/CatalogoPublico/marcas/${idMarca}/surtidos?pagina=${pagina}&tamanoPagina=24`, { signal })
+// idMarca null: todos los surtidos (apartado "Surtidos" del catálogo).
+export async function listPublicSurtidos(idMarca: number | null, pagina: number, signal?: AbortSignal): Promise<{ surtidos: PublicSurtido[]; hayMas: boolean }> {
+  const path = idMarca === null ? '/CatalogoPublico/surtidos' : `/CatalogoPublico/marcas/${idMarca}/surtidos`
+  const result = await requestJson(`${path}?pagina=${pagina}&tamanoPagina=24`, { signal })
   if (!result || typeof result !== 'object') throw new ApiError('El listado de surtidos no es válido.')
   const page = result as Record<string, unknown>
   if (page.pagina !== pagina || page.tamanoPagina !== 24 || typeof page.hayMas !== 'boolean' || !Array.isArray(page.surtidos) || page.surtidos.length > 24)

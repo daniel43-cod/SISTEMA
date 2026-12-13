@@ -52,6 +52,9 @@ Check(await service.ListarProductosPorMarca(2) is null && await service.ListarPr
     "Marcas inactivas o inexistentes no disponibles");
 Check((await service.ListarCategorias()).Single().Marcas.SequenceEqual(["Marca activa", "Marca vacía"]),
     "Categorías incluyen solo los nombres de sus marcas activas, en orden");
+// (Esta base de prueba no incluye la tabla de surtidos; solo se comprueba la validación.)
+try { await service.ListarSurtidos(0); throw new Exception("Aceptó página de surtidos inválida"); }
+catch (ArgumentOutOfRangeException) { Check(true, "Apartado de surtidos rechaza página inválida"); }
 var marcasCategoria = (await service.ListarMarcasPorCategoria(1))!;
 Check(marcasCategoria.Single(m => m.IdMarca == 1).Productos.SequenceEqual(["Agua", "Jugo"]) &&
     marcasCategoria.Single(m => m.IdMarca == 3).Productos.Count == 0,
