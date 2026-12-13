@@ -53,13 +53,17 @@ public sealed class WhatsAppClient(HttpClient http, IOptions<WhatsAppOptions> op
     public Task<string> EnviarCatalogo(string telefono, string texto, CancellationToken ct)
     {
         var config = options.Value;
+        var interactivo = new Dictionary<string, object> {
+            ["type"] = "cta_url",
+            ["body"] = new { text = texto },
+            ["action"] = new { name = "cta_url", parameters = new { display_text = "Iniciar pedido", url = config.CatalogoUrl } }
+        };
+        // Meta descarga el video desde nuestro dominio en cada envío; no hay que subirlo antes.
+        if (config.VideoPedidoActivo)
+            interactivo["header"] = new { type = "video", video = new { link = config.VideoPedidoUrl } };
         var contenido = JsonContent.Create(new {
             messaging_product = "whatsapp", recipient_type = "individual", to = telefono, type = "interactive",
-            interactive = new {
-                type = "cta_url",
-                body = new { text = texto },
-                action = new { name = "cta_url", parameters = new { display_text = "Iniciar pedido", url = config.CatalogoUrl } }
-            }
+            interactive = interactivo
         });
         return Solicitar("messages", contenido, "respuesta", ct);
     }

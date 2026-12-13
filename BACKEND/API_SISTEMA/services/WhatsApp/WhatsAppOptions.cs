@@ -24,6 +24,12 @@ public sealed class WhatsAppOptions
     public string CatalogoUrl { get; set; } = "";
     public int RespuestaAutomaticaHoras { get; set; } = 12;
 
+    // Video opcional ("cómo hacer tu pedido") que va como encabezado del saludo. Vacío u "off": sin video.
+    public string VideoPedidoUrl { get; set; } = "";
+
+    public bool VideoPedidoActivo =>
+        Uri.TryCreate(VideoPedidoUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;
+
     public bool RespuestaAutomaticaActiva =>
         Uri.TryCreate(CatalogoUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;
 

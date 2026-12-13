@@ -121,6 +121,24 @@ var envioCatalogo = new CapturaHandler(async (r, n) => {
     return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"messages\":[{\"id\":\"wamid.r\"}]}", Encoding.UTF8, "application/json") };
 });
 await new WhatsAppClient(new HttpClient(envioCatalogo), configRespuesta).EnviarCatalogo("50255551234", "Hola", default);
+
+string? videoEnviado = null; bool conHeader = true;
+var capturaVideo = new CapturaHandler(async (r, n) => {
+    using var doc = JsonDocument.Parse(await r.Content!.ReadAsStringAsync());
+    var inter = doc.RootElement.GetProperty("interactive");
+    conHeader = inter.TryGetProperty("header", out var header);
+    videoEnviado = conHeader && header.GetProperty("type").GetString() == "video" ? header.GetProperty("video").GetProperty("link").GetString() : null;
+    return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"messages\":[{\"id\":\"wamid.v\"}]}", Encoding.UTF8, "application/json") };
+});
+await new WhatsAppClient(new HttpClient(capturaVideo), configRespuesta).EnviarCatalogo("50255551234", "Hola", default);
+Check(!conHeader, "sin video configurado, el saludo va sin encabezado");
+foreach (var (valor, esperado) in new (string, string?)[] { ("https://pos.ejemplo.com/videos/pedido.mp4", "https://pos.ejemplo.com/videos/pedido.mp4"), ("off", null), ("http://inseguro/v.mp4", null) })
+{
+    configRespuesta.Value.VideoPedidoUrl = valor;
+    await new WhatsAppClient(new HttpClient(capturaVideo), configRespuesta).EnviarCatalogo("50255551234", "Hola", default);
+    Check(videoEnviado == esperado && conHeader == (esperado is not null), $"video del saludo con '{valor}'");
+}
+configRespuesta.Value.VideoPedidoUrl = "";
 Console.WriteLine("Webhook verificado con SQLite temporal y Meta simulado; sin mensajes reales.");
 
 sealed class CapturaHandler(Func<HttpRequestMessage, int, Task<HttpResponseMessage>> responder) : HttpMessageHandler
