@@ -69,7 +69,9 @@ function parseProductsPage(response: unknown, pagina: number): PublicProductsPag
       return { idProductoPresentacion: row.idProductoPresentacion, nombre: row.nombre,
         precio: row.precio, disponible: row.disponible }
     })
-    return { idProducto: p.idProducto, nombre: p.nombre, urlImagen: p.urlImagen, presentaciones }
+    // Marca: opcional (solo para mostrarla en la tarjeta).
+    const marca = typeof p.marca === 'string' && p.marca.trim() ? p.marca.trim() : ''
+    return { idProducto: p.idProducto, nombre: p.nombre, urlImagen: p.urlImagen, presentaciones, ...(marca && { marca }) }
   })
   if (new Set(productos.map(p => p.idProducto)).size !== productos.length) throw invalid()
   return { pagina, tamanoPagina: 24, hayMas: page.hayMas, productos }

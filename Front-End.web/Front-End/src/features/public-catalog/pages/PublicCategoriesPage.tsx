@@ -37,7 +37,8 @@ function SidebarBrands({ categoryId, activeBrandId, onSelect }: {
   </ul>
 }
 
-// Teléfono: marcas de la misma categoría en una fila deslizable, con la actual resaltada.
+// Teléfono: marcas de la misma categoría en una fila deslizable, con la actual resaltada
+// (mismo diseño y lugar que la fila de categorías).
 function BrandChips({ categoryId, activeBrandId, onSelect }: {
   categoryId: number; activeBrandId: number; onSelect: (brand: PublicBrand) => void
 }) {
@@ -45,10 +46,26 @@ function BrandChips({ categoryId, activeBrandId, onSelect }: {
   const activeRef = useRef<HTMLButtonElement>(null)
   useEffect(() => { activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [activeBrandId, items])
   if (items.length < 2) return null
-  return <nav className="public-catalog-brand-chips" aria-label="Marcas de la categoría">
+  return <nav className="public-catalog-category-chips" aria-label="Marcas de la categoría">
     <ul>{items.map(brand => <li key={brand.idMarca}>
       <button type="button" ref={brand.idMarca === activeBrandId ? activeRef : undefined}
         aria-current={brand.idMarca === activeBrandId ? 'page' : undefined} onClick={() => onSelect(brand)}>{brand.nombre}</button>
+    </li>)}</ul>
+  </nav>
+}
+
+// Teléfono: dentro de una categoría, todas las categorías en una fila deslizable debajo de la banda azul,
+// con la actual resaltada, para pasar de una a otra sin volver al inicio.
+function CategoryChips({ items, activeId, onSelect }: {
+  items: PublicCategory[]; activeId: number; onSelect: (category: PublicCategory) => void
+}) {
+  const activeRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => { activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center' }) }, [activeId])
+  if (items.length < 2) return null
+  return <nav className="public-catalog-category-chips" aria-label="Otras categorías">
+    <ul>{items.map(category => <li key={category.idCategoria}>
+      <button type="button" ref={category.idCategoria === activeId ? activeRef : undefined}
+        aria-current={category.idCategoria === activeId ? 'page' : undefined} onClick={() => onSelect(category)}>{category.nombre}</button>
     </li>)}</ul>
   </nav>
 }
@@ -171,6 +188,11 @@ export function PublicCategoriesPage() {
       <button type="button" aria-current={!allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(false)}>Todas las categorías</button>
       <button type="button" aria-current={allBrands && !search ? 'page' : undefined} onClick={() => openCatalog(true)}>Marcas</button>
     </nav>
+    {/* Solo en la lista de marcas de la categoría; dentro de una marca (sus productos) no se muestra. */}
+    {!search && selectedCategory && !selectedBrand && <CategoryChips items={items} activeId={selectedCategory.idCategoria} onSelect={openCategory} />}
+    {/* Dentro de una marca: en el mismo lugar y con el mismo diseño, las marcas de la misma categoría. */}
+    {!search && selectedCategory && selectedBrand && <BrandChips categoryId={selectedCategory.idCategoria}
+      activeBrandId={selectedBrand.idMarca} onSelect={setSelectedBrand} />}
     <main id="public-categories" className={items.length ? 'public-catalog-main public-catalog-main-with-sidebar' : 'public-catalog-main'}>
       {items.length > 0 && <nav className="public-catalog-category-sidebar" aria-label="Categorías del catálogo">
         {categoryList(sidebarId)}
@@ -197,7 +219,8 @@ export function PublicCategoriesPage() {
           </ol>
         </nav>
         <div className="public-catalog-title-row">
-          {(selectedCategory || search) && <button type="button" className="public-catalog-back-icon"
+          {/* También dentro de una marca abierta desde "Marcas" (sin categoría): regresa a la lista de marcas. */}
+          {(selectedCategory || selectedBrand || search) && <button type="button" className="public-catalog-back-icon"
             aria-label={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
             title={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
             onClick={() => {
@@ -212,12 +235,9 @@ export function PublicCategoriesPage() {
           </button>}
           {/* En el teléfono, "Categorías disponibles" queda solo para lectores de pantalla. */}
           <div className="public-catalog-title-text">
-            {!search && selectedBrand && selectedCategory && <span className="public-catalog-title-context">{selectedCategory.nombre}</span>}
             <h1 ref={headingRef} tabIndex={-1} className={home ? 'public-catalog-home-title' : undefined}>{title}</h1>
           </div>
         </div>
-        {!search && selectedBrand && selectedCategory && <BrandChips categoryId={selectedCategory.idCategoria}
-          activeBrandId={selectedBrand.idMarca} onSelect={setSelectedBrand} />}
       </div>
       {search
         ? <PublicProductsList key={'buscar:' + search} source={{ texto: search }}

@@ -65,6 +65,7 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
                 IdProducto = p.IdProducto,
                 Nombre = p.Nombre,
                 UrlImagen = p.Imagen,
+                Marca = p.Marca.Nombre,
                 Presentaciones = p.ProductoPresentaciones
                     .Where(pp => pp.estado && pp.Presentacion.Estado == true &&
                         pp.unidades_equivalentes > 0 && pp.precio >= 0)
@@ -87,6 +88,9 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
         };
     }
 
+    // Largo máximo de los nombres de producto que se muestran de ejemplo en la tarjeta de la marca.
+    private const int MaxNombreEjemplo = 28;
+
     // null indica categoría inexistente o inactiva; una lista vacía indica que no tiene marcas activas.
     public async Task<List<MarcaPublicaDto>?> ListarMarcasPorCategoria(int idCategoria, CancellationToken cancellationToken = default)
     {
@@ -96,6 +100,7 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
 
         if (!categoriaActiva) return null;
 
+        var visibles = ProductosVisibles();
         return await context.Marcas.AsNoTracking()
             .Where(m => m.IdCategoria == idCategoria && m.Estado && m.Categoria.Estado)
             .OrderBy(m => m.Nombre).ThenBy(m => m.IdMarca)
@@ -103,7 +108,11 @@ public sealed class CatalogoPublicoService(SistemaDbContext context)
             {
                 IdMarca = m.IdMarca,
                 Nombre = m.Nombre,
-                UrlImagen = m.UrlImagen
+                UrlImagen = m.UrlImagen,
+                // Los nombres más cortos (que caben en una línea de la tarjeta).
+                Productos = visibles.Where(p => p.IdMarca == m.IdMarca && p.Nombre.Length <= MaxNombreEjemplo)
+                    .OrderBy(p => p.Nombre.Length).ThenBy(p => p.Nombre).ThenBy(p => p.IdProducto)
+                    .Select(p => p.Nombre).Take(3).ToList()
             })
             .ToListAsync(cancellationToken);
     }

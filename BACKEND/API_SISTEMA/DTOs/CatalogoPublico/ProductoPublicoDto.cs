@@ -5,6 +5,8 @@ public sealed class ProductoPublicoDto
     public int IdProducto { get; init; }
     public string Nombre { get; init; } = string.Empty;
     public string? UrlImagen { get; init; }
+    // Nombre de la marca, para mostrarlo arriba del nombre en la tarjeta.
+    public string Marca { get; init; } = string.Empty;
     public List<PresentacionPublicaDto> Presentaciones { get; init; } = new();
 }
 

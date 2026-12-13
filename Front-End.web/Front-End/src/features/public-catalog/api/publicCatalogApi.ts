@@ -42,7 +42,11 @@ export async function listPublicBrands(idCategoria: number, signal?: AbortSignal
         typeof item.nombre !== 'string' || !item.nombre.trim() ||
         (item.urlImagen !== null && typeof item.urlImagen !== 'string'))
       throw new ApiError('La marca recibida no es válida.')
-    return { idMarca: item.idMarca, nombre: item.nombre, urlImagen: item.urlImagen }
+    // Productos de ejemplo: opcionales; si vienen mal no se muestran, sin dejar de mostrar la marca.
+    const productos = Array.isArray(item.productos)
+      ? item.productos.filter((nombre): nombre is string => typeof nombre === 'string' && !!nombre.trim()).slice(0, 3)
+      : []
+    return { idMarca: item.idMarca, nombre: item.nombre, urlImagen: item.urlImagen, productos }
   })
   if (new Set(items.map(item => item.idMarca)).size !== items.length)
     throw new ApiError('El listado de marcas recibido no es válido.')

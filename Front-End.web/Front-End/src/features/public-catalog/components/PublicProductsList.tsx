@@ -1,76 +1,83 @@
 import { useState } from 'react'
 import { usePublicProducts } from '../hooks/usePublicProducts'
 import type { PublicProductsSource } from '../hooks/usePublicProducts'
-import { CatalogProductCard } from './CatalogProductCard'
+import { CatalogImage } from './CatalogImage'
 import { MAX_QUANTITY } from '../utils/cart'
 import { CatalogSurtidoCard } from './CatalogSurtidoCard'
 import type { CartItem, PublicProduct } from '../types/product'
 import { Button } from '../../../shared/ui/Button'
+
+// Límite de presentaciones distintas en un pedido.
+const MAX_CART_LINES = 100
+const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 
 type CartActions = {
   cartItems: CartItem[]
   setQuantity: (item: Omit<CartItem, 'cantidad'>, cantidad: number) => void
 }
 
+// Tarjeta del producto: marca, nombre, botones con las presentaciones, precio de la elegida y la cantidad.
+// + y − cambian el carrito de inmediato (sin botón "Agregar al carrito"); el número es lo que ya hay en el carrito.
 function PublicProductOrderCard({ product, cartItems, setQuantity }: CartActions & { product: PublicProduct }) {
-  const [draft, setDraft] = useState<Record<number, number>>({})
   const [message, setMessage] = useState('')
+  // Empieza en la primera presentación disponible (o la primera, si todas están agotadas).
+  const [selectedId, setSelectedId] = useState(() =>
+    (product.presentaciones.find(p => p.disponible) ?? product.presentaciones[0]).idProductoPresentacion)
+  const presentation = product.presentaciones.find(p => p.idProductoPresentacion === selectedId) ?? product.presentaciones[0]
   const quantityInCart = (id: number) => cartItems.find(item => item.idProductoPresentacion === id)?.cantidad ?? 0
-  function changeQuantity(id: number, quantity: number) {
+  const quantity = quantityInCart(presentation.idProductoPresentacion)
+  const label = product.nombre + ', ' + presentation.nombre
+
+  function changeQuantity(next: number) {
+    if (next > 0 && quantity === 0 && cartItems.length >= MAX_CART_LINES) {
+      setMessage('El pedido admite hasta 100 presentaciones.')
+      return
+    }
     setMessage('')
-    setDraft(current => ({ ...current, [id]: quantity }))
+    setQuantity({ idProducto: product.idProducto, idProductoPresentacion: presentation.idProductoPresentacion,
+      producto: product.nombre, presentacion: presentation.nombre, precio: presentation.precio,
+      urlImagen: product.urlImagen ?? undefined }, next)
   }
 
-  return <CatalogProductCard product={product} renderActions={(presentation, mobile) => {
-    const id = presentation.idProductoPresentacion
-    const remaining = MAX_QUANTITY - quantityInCart(id)
-    const quantity = Math.min(draft[id] ?? 0, remaining)
-    const label = product.nombre + ', ' + presentation.nombre
-
-    return <div className="public-quantity" role="group" aria-label={'Cantidad de ' + label}>
-      <button className="stepper-btn" type="button" aria-label={'Reducir cantidad: ' + label} disabled={!presentation.disponible || quantity === 0}
-        onClick={() => changeQuantity(id, quantity - 1)}>−</button>
-      {mobile ? <input className="public-catalog-quantity-input" aria-label={'Cantidad de ' + label} inputMode="numeric" value={quantity || ''}
-        disabled={!presentation.disponible || remaining === 0} maxLength={3} placeholder="0"
-        onChange={event => {
-          const raw = event.target.value
-          if (/^[0-9]*$/.test(raw) && Number(raw) <= remaining) changeQuantity(id, Number(raw))
-        }} /> : <output aria-label={'Cantidad de ' + label}>{quantity}</output>}
-      <button className="stepper-btn" type="button" aria-label={'Aumentar cantidad: ' + label}
-        disabled={!presentation.disponible || quantity >= remaining}
-        onClick={() => changeQuantity(id, quantity + 1)}>+</button>
+  return <li className="public-category-card public-product-card">
+    <CatalogImage key={product.urlImagen} url={product.urlImagen} name={product.nombre} kind="productos" />
+    <div className="public-product-body">
+      {product.marca && <p className="public-product-brand">{product.marca}</p>}
+      <h2>{product.nombre}</h2>
+      {product.presentaciones.length > 1 && <div className="public-product-options" role="group" aria-label={'Presentaciones de ' + product.nombre}>
+        {product.presentaciones.map(option => {
+          const inCart = quantityInCart(option.idProductoPresentacion)
+          return <button key={option.idProductoPresentacion} type="button"
+            aria-pressed={option.idProductoPresentacion === presentation.idProductoPresentacion}
+            className={option.disponible ? undefined : 'is-unavailable'}
+            aria-label={option.nombre + (option.disponible ? '' : ', agotado') + (inCart ? `, ${inCart} en el carrito` : '')}
+            title={option.nombre} onClick={() => { setSelectedId(option.idProductoPresentacion); setMessage('') }}>
+            <span className="public-product-option-name">{option.nombre}</span>{inCart > 0 && <span className="public-product-option-count" aria-hidden="true">{inCart}</span>}
+          </button>
+        })}
+      </div>}
+      <div className="public-product-price">
+        <span>{presentation.nombre}</span>
+        <strong>{money.format(presentation.precio)}</strong>
+      </div>
+      {!presentation.disponible && <p className="public-product-unavailable">Agotado</p>}
+      {/* Agotado: se puede bajar o quitar lo que ya estaba en el carrito, pero no aumentar. */}
+      <div className="public-product-stepper" role="group" aria-label={'Cantidad de ' + label}>
+        <button type="button" className="public-product-minus" aria-label={'Quitar uno: ' + label} disabled={quantity === 0}
+          onClick={() => changeQuantity(quantity - 1)}>−</button>
+        <input aria-label={'Cantidad en el carrito de ' + label} inputMode="numeric" maxLength={3} placeholder="0"
+          value={quantity || ''} disabled={!presentation.disponible && quantity === 0}
+          onChange={event => {
+            const raw = event.target.value
+            const next = Number(raw)
+            if (/^[0-9]*$/.test(raw) && next <= MAX_QUANTITY && (presentation.disponible || next <= quantity)) changeQuantity(next)
+          }} />
+        <button type="button" className="public-product-plus" aria-label={'Agregar uno: ' + label}
+          disabled={!presentation.disponible || quantity >= MAX_QUANTITY} onClick={() => changeQuantity(quantity + 1)}>+</button>
+      </div>
+      {message && <p className="public-product-message" role="alert">{message}</p>}
     </div>
-  }} footer={(selected, mobile) => {
-    const entries = (mobile ? (selected ? [selected] : []) : product.presentaciones)
-      .filter(presentation => presentation.disponible)
-      .map(presentation => {
-        const id = presentation.idProductoPresentacion
-        const inCart = quantityInCart(id)
-        return { presentation, inCart, quantity: Math.min(draft[id] ?? 0, MAX_QUANTITY - inCart) }
-      })
-      .filter(entry => entry.quantity > 0)
-
-    return <div className="public-product-add">
-      <Button block disabled={!entries.length} onClick={() => {
-        if (cartItems.length + entries.filter(entry => entry.inCart === 0).length > 100) {
-          setMessage('El pedido admite hasta 100 presentaciones.')
-          return
-        }
-        for (const { presentation, inCart, quantity } of entries) {
-          setQuantity({ idProducto: product.idProducto, idProductoPresentacion: presentation.idProductoPresentacion,
-            producto: product.nombre, presentacion: presentation.nombre, precio: presentation.precio,
-            urlImagen: product.urlImagen ?? undefined }, inCart + quantity)
-        }
-        setDraft(current => {
-          const next = { ...current }
-          for (const { presentation } of entries) delete next[presentation.idProductoPresentacion]
-          return next
-        })
-        setMessage('')
-      }}>Agregar al carrito</Button>
-      {message && <p role="alert">{message}</p>}
-    </div>
-  }} />
+  </li>
 }
 
 export function PublicProductsList({ source, cartItems, setQuantity }: {

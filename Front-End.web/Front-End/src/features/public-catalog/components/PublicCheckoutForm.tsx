@@ -8,6 +8,8 @@ import { ApiError } from '../../../shared/api/ApiError'
 import { Button } from '../../../shared/ui/Button'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
+// Largo máximo de la dirección (con contador a la vista).
+const ADDRESS_MAX = 160
 export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: {
   items: CartItem[]; total: number; onBack: () => void; onBusy: (value: boolean) => void; onSuccess: (order: { idPedido: number; total: number }) => void
 }) {
@@ -66,23 +68,44 @@ export function PublicCheckoutForm({ items, total, onBack, onBusy, onSuccess }: 
       setError(ambiguous ? 'No se pudo confirmar el resultado. Conservamos tu solicitud: puedes reenviarla con la misma clave sin crear otro pedido.' : failure instanceof Error ? failure.message : 'No se pudo enviar el pedido.')
     } finally { busy.current = false; if (alive.current) setSaving(false); onBusy(false) }
   }
+  const required = <span className="public-checkout-required" aria-hidden="true"> *</span>
+  const optional = <span className="public-checkout-optional"> (opcional)</span>
   return <form className="public-checkout" onSubmit={submit}>
+    {/* Pasos del pedido: "1. Productos" regresa al carrito. */}
+    <nav className="public-checkout-steps" aria-label="Pasos del pedido">
+      <button type="button" className="public-checkout-step-done" disabled={saving || uncertain} onClick={onBack}>
+        <span className="public-checkout-step-mark" aria-hidden="true">✓</span>1. Productos ({items.length})
+      </button>
+      <span className="public-checkout-step-separator" aria-hidden="true">›</span>
+      <span className="public-checkout-step-current" aria-current="step">
+        <span className="public-checkout-step-mark" aria-hidden="true">2</span>2. Datos para la entrega
+      </span>
+    </nav>
     <div className="public-checkout-fields">
-    <h3>Datos para la entrega</h3>
+    <h3 className="public-catalog-sr-only">Datos para la entrega</h3>
     {loading && <p role="status">Cargando zonas de entrega…</p>}
     {zoneError && <div role="alert"><p>{zoneError}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar zonas</Button></div>}
     {!loading && !zoneError && zones.length === 0 && <p role="status">No hay zonas de entrega disponibles por el momento.</p>}
     <fieldset disabled={saving || uncertain}>
-      <label>Nombre completo<input ref={nameRef} value={name} onChange={e => setName(e.target.value)} required maxLength={150} autoComplete="name" /></label>
+      <label><span className="public-checkout-label"><span>Nombre completo{required}</span></span>
+        <input ref={nameRef} value={name} onChange={e => setName(e.target.value)} required maxLength={150} autoComplete="name"
+          placeholder="Ej. Carlos Enrique Morales" /></label>
       <div className="public-checkout-delivery-row">
-        <label>Teléfono<span className="public-checkout-phone"><span>+502</span><input aria-label="Teléfono: 8 dígitos de Guatemala" type="tel" inputMode="numeric" autoComplete="tel-national"
+        <label><span className="public-checkout-label"><span>Teléfono{required}</span><small aria-hidden="true">{phone.length}/8</small></span>
+          <span className="public-checkout-phone"><span>+502</span><input aria-label="Teléfono: 8 dígitos de Guatemala" type="tel" inputMode="numeric" autoComplete="tel-national"
           value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9]/g, '').slice(0, 8))} required pattern="[0-9]{8}" maxLength={8} placeholder="12345678" /></span></label>
-        <label>Zona de entrega<select value={zoneId} onChange={e => setZoneId(e.target.value)} required disabled={loading || !!zoneError}>
+        <label><span className="public-checkout-label"><span>Zona de entrega{required}</span></span>
+          <select value={zoneId} onChange={e => setZoneId(e.target.value)} required disabled={loading || !!zoneError}>
           <option value="">Selecciona tu zona</option>{zones.map(z => <option key={z.idZonaEntrega} value={z.idZonaEntrega}>{z.nombre}</option>)}
         </select></label>
       </div>
-      <label>Dirección exacta (opcional)<textarea value={address} onChange={e => setAddress(e.target.value)} maxLength={300} autoComplete="street-address" /></label>
-      <label>Referencias (opcional)<input value={references} onChange={e => setReferences(e.target.value)} maxLength={300} /></label>
+      <label><span className="public-checkout-label"><span>Dirección exacta{optional}</span><small aria-hidden="true">{address.length} / {ADDRESS_MAX}</small></span>
+        <textarea value={address} onChange={e => setAddress(e.target.value)} maxLength={ADDRESS_MAX} autoComplete="street-address"
+          placeholder="Calle, avenida, número de local, tienda o colonia..." aria-describedby="public-checkout-address-help" />
+        <small id="public-checkout-address-help" className="public-checkout-help">Si aún no la tienes a mano, podemos coordinarla al confirmar por WhatsApp.</small></label>
+      <label><span className="public-checkout-label"><span>Referencias{optional}</span></span>
+        <input value={references} onChange={e => setReferences(e.target.value)} maxLength={300}
+          placeholder="Ej. Frente a farmacia, portón azul, esquina..." /></label>
     </fieldset>
     {zone && <p role="status">Para {zone.nombre}, el total debe ser mayor a {money.format(zone.minimoCompra)}.{!enough && ' Agrega más productos para continuar.'}</p>}
     {items.length > 100 && <p role="alert">El pedido admite hasta 100 presentaciones diferentes.</p>}

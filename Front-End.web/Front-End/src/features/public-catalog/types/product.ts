@@ -9,6 +9,7 @@ export interface PublicProduct {
   nombre: string
   urlImagen: string | null
   presentaciones: PublicPresentation[]
+  marca?: string
 }
 export interface PublicProductsPage {
   pagina: number

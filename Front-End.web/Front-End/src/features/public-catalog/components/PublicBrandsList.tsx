@@ -16,7 +16,10 @@ export function PublicBrandsList({ source, onSelect }: { source: number | readon
   return <ul className="public-categories-grid" aria-label="Marcas disponibles">
     {items.map(brand => <li key={brand.idMarca} className="public-category-card">
       <button type="button" className="public-category-select" onClick={() => onSelect(brand)}><CatalogImage key={brand.urlImagen} url={brand.urlImagen} name={brand.nombre} kind="marcas" />
-      <h2>{brand.nombre}</h2></button>
+      <h2>{brand.nombre}</h2>
+      {!!brand.productos?.length && <ul className="public-brand-products">
+        {brand.productos.map((nombre, index) => <li key={index}>{nombre}</li>)}
+      </ul>}</button>
     </li>)}
   </ul>
 }

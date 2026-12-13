@@ -39,6 +39,7 @@ void Check(bool condition, string message)
 }
 var first = await service.ListarProductosPorMarca(1, 1, 1);
 Check(first is { HayMas: true } && first.Productos.Single().Nombre == "Agua", "Paginación ordenada y siguiente página");
+Check(first!.Productos.Single().Marca == "Marca activa", "Producto incluye el nombre de su marca");
 var presentations = first!.Productos.Single().Presentaciones;
 Check(presentations.Count == 2 && presentations[0].Disponible && !presentations[1].Disponible,
     "Presentaciones activas y disponibilidad por equivalencia");
@@ -51,6 +52,10 @@ Check(await service.ListarProductosPorMarca(2) is null && await service.ListarPr
     "Marcas inactivas o inexistentes no disponibles");
 Check((await service.ListarCategorias()).Single().Marcas.SequenceEqual(["Marca activa", "Marca vacía"]),
     "Categorías incluyen solo los nombres de sus marcas activas, en orden");
+var marcasCategoria = (await service.ListarMarcasPorCategoria(1))!;
+Check(marcasCategoria.Single(m => m.IdMarca == 1).Productos.SequenceEqual(["Agua", "Jugo"]) &&
+    marcasCategoria.Single(m => m.IdMarca == 3).Productos.Count == 0,
+    "Marcas incluyen de ejemplo solo productos visibles, los de nombre más corto primero");
 Check((await service.BuscarProductos("  AGU ")).Productos.Select(p => p.Nombre).SequenceEqual(["Agua"]),
     "Búsqueda por parte del nombre sin distinguir mayúsculas");
 Check((await service.BuscarProductos("activa jugo")).Productos.Single().Nombre == "Jugo",
