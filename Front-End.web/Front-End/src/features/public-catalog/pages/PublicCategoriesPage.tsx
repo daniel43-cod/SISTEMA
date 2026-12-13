@@ -77,6 +77,8 @@ export function PublicCategoriesPage() {
   const [allBrands, setAllBrands] = useState(false)
   // Apartado "Surtidos": todos los surtidos (también siguen apareciendo dentro de su marca).
   const [allSurtidos, setAllSurtidos] = useState(false)
+  // Desde dónde se abrió "Ver surtidos" (marca o marcas de una categoría), para la flecha de regresar.
+  const [surtidosReturn, setSurtidosReturn] = useState<{ category: PublicCategory | null; brand: PublicBrand | null; allBrands: boolean } | null>(null)
   const [expandedCategoryId, setExpandedCategoryId] = useState<number | null>(null)
   const sidebarId = useId()
   const [query, setQuery] = useState('')
@@ -116,6 +118,7 @@ export function PublicCategoriesPage() {
     setSelectedCategory(null)
     setAllBrands(showBrands)
     setAllSurtidos(showSurtidos)
+    setSurtidosReturn(null)
     setExpandedCategoryId(null)
   }
   function openCategory(category: PublicCategory) {
@@ -128,6 +131,10 @@ export function PublicCategoriesPage() {
       : selectedCategory ? `Marcas de ${selectedCategory.nombre}`
         : allSurtidos ? 'Surtidos disponibles' : allBrands ? 'Marcas disponibles' : 'Categorías disponibles'
   const sticky = !!selectedCategory || !!selectedBrand || !!search
+  const backLabel = search ? 'Cerrar la búsqueda'
+    : allSurtidos && surtidosReturn ? (surtidosReturn.brand ? `Volver a ${surtidosReturn.brand.nombre}`
+      : surtidosReturn.category ? `Volver a las marcas de ${surtidosReturn.category.nombre}` : 'Volver a las marcas')
+    : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'
   const home = !search && !selectedCategory && !selectedBrand && !allBrands && !allSurtidos
 
   // Categorías con sus marcas desplegables: menú lateral en PC y panel del botón ☰ en el teléfono.
@@ -226,11 +233,18 @@ export function PublicCategoriesPage() {
         </nav>
         <div className="public-catalog-title-row">
           {/* También dentro de una marca abierta desde "Marcas" (sin categoría): regresa a la lista de marcas. */}
-          {(selectedCategory || selectedBrand || search) && <button type="button" className="public-catalog-back-icon"
-            aria-label={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
-            title={search ? 'Cerrar la búsqueda' : selectedBrand ? 'Volver a las marcas' : 'Volver a las categorías'}
+          {(selectedCategory || selectedBrand || search || (allSurtidos && surtidosReturn)) && <button type="button" className="public-catalog-back-icon"
+            aria-label={backLabel} title={backLabel}
             onClick={() => {
               if (search) clearSearch()
+              else if (allSurtidos && surtidosReturn) {
+                // Regresa a la marca o a las marcas de la categoría desde donde abrió "Ver surtidos".
+                setAllSurtidos(false)
+                setAllBrands(surtidosReturn.allBrands)
+                setSelectedCategory(surtidosReturn.category)
+                setSelectedBrand(surtidosReturn.brand)
+                setSurtidosReturn(null)
+              }
               else if (selectedBrand) setSelectedBrand(null)
               else setSelectedCategory(null)
             }}>
@@ -243,6 +257,13 @@ export function PublicCategoriesPage() {
           <div className="public-catalog-title-text">
             <h1 ref={headingRef} tabIndex={-1} className={home ? 'public-catalog-home-title' : undefined}>{title}</h1>
           </div>
+          {/* En las marcas de una categoría y dentro de una marca: enlace a la pestaña "Surtidos". */}
+          {!search && (selectedCategory || selectedBrand) && <button type="button" className="public-catalog-surtidos-link"
+            onClick={() => {
+              const back = { category: selectedCategory, brand: selectedBrand, allBrands }
+              openCatalog(false, true)
+              setSurtidosReturn(back)
+            }}>Ver surtidos →</button>}
         </div>
       </div>
       {search

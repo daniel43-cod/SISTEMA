@@ -98,16 +98,26 @@ export function PublicProductsList({ source, cartItems, setQuantity }: {
     </p>}
     {shown && !(loading && first) && <ul className="public-products-grid">
       {surtidos.map(product => <CatalogSurtidoCard key={`surtido-${product.idSurtido}`} product={product} actionLabel="Agregar al carrito" quantitySteppers
-        initial={cartItems.filter(i => i.idSurtido === product.idSurtido).map(i => ({ idProductoPresentacion: i.idProductoPresentacion, cantidad: i.cantidad,
-          unidadesEquivalentes: i.unidadesEquivalentes!, componentes: i.componentes! }))}
+        presentationButtons inCart={id => cartItems.find(i => i.idProductoPresentacion === id)?.cantidad ?? 0}
         onAdd={selections => {
           if (cartItems.length + selections.filter(s => !cartItems.some(i => i.idProductoPresentacion === s.idProductoPresentacion)).length > 100)
             return 'El pedido admite hasta 100 presentaciones.'
           for (const s of selections) {
             const p = product.presentaciones.find(p => p.idProductoPresentacion === s.idProductoPresentacion)!
+            // Se suma a lo que ya había en el carrito (cantidad y unidades de cada producto), porque la tarjeta
+            // queda limpia después de agregar.
+            const existing = cartItems.find(i => i.idProductoPresentacion === s.idProductoPresentacion)
+            const cantidad = (existing?.cantidad ?? 0) + s.cantidad
+            if (cantidad > MAX_QUANTITY) return `Puedes pedir hasta ${MAX_QUANTITY} de ${p.nombre}.`
+            const componentes = (existing?.componentes ?? []).map(c => ({ ...c }))
+            for (const c of s.componentes) {
+              const same = componentes.find(x => x.idProducto === c.idProducto)
+              if (same) same.cantidad += c.cantidad
+              else componentes.push({ ...c })
+            }
             setQuantity({ idProducto: 0, idSurtido: product.idSurtido, idProductoPresentacion: s.idProductoPresentacion, producto: product.nombre,
               presentacion: p.nombre, precio: p.precio, urlImagen: product.urlImagen ?? undefined,
-              unidadesEquivalentes: s.unidadesEquivalentes, componentes: s.componentes }, s.cantidad)
+              unidadesEquivalentes: s.unidadesEquivalentes, componentes }, cantidad)
           }
           return null
         }} />)}
