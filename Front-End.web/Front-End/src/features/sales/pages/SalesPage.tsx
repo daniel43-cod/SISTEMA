@@ -497,6 +497,18 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
             </div>
           </fieldset>
   )
+  const customerStep = !mobileCartVisible && mobileProductKey === null && !order
+  const presentationPreferences = (className: string) => <details className={`sales-presentation-preferences ${className}`}>
+    <summary>Presentaciones visibles</summary>
+    <fieldset>
+      <legend>Mostrar al agregar productos</legend>
+      {presentationNames.map(name => <label key={name}>
+        <input type="checkbox" checked={isPresentationVisible(name)}
+          onChange={event => setPresentationVisibility(name, event.target.checked)} /> {name}
+      </label>)}
+    </fieldset>
+    {presentationSaveError && <p role="status">La preferencia solo se aplicará mientras esta pantalla esté abierta.</p>}
+  </details>
   return <div className={`sales-page${catalogOpen ? ' sales-catalog-open' : ''}${order ? ' sales-order-prepare' : ''}`}>
     {catalogOpen && <SaleCatalog options={options} isPresentationVisible={isPresentationVisible} lines={lines} disabled={blocked} onAdd={addFromCatalog} onAddSurtidos={addSurtidosFromCatalog}
       onClose={() => { setCatalogOpen(false); if (lines.length) { setMobileCartVisible(true); setMobileProductKey(null) } requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(window.matchMedia("(max-width: 800px)").matches ? ".sales-cart-catalog-button" : ".sales-catalog-access button")?.focus()) }} />}
@@ -515,14 +527,16 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     </dialog>
     <section className="sales-card" aria-labelledby="sale-title">
       <div className="sales-heading"><h2 id="sale-title">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</h2>
-        <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
+        {/* En los datos del cliente (teléfono), en lugar de "Ver cliente" va "Presentaciones visibles". */}
+        {customerStep && presentationNames.length > 0 && presentationPreferences('sales-presentation-heading')}
+        {!customerStep && <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
           disabled={pending} onClick={() => {
             setMobileCartVisible(false)
             setMobileProductKey(null)
             setCustomerCollapsed(false)
             productsInView.current = false
             entryRef.current?.scrollTo({ top: 0 })
-          }}>Ver cliente</Button>
+          }}>Ver cliente</Button>}
         {order && <Button variant="secondary" disabled={pending} onClick={onCancelOrder}>Volver a pedidos</Button>}<div className="sales-heading-actions"><div className="sales-catalog-access"><Button variant="secondary" disabled={blocked || productPending}
             aria-expanded={catalogOpen} onClick={() => setCatalogOpen(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
@@ -531,17 +545,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
       {draftNotice && <p role="status">{draftNotice}</p>}
-      {!order && presentationNames.length > 0 && <details className="sales-presentation-preferences">
-        <summary>Presentaciones visibles</summary>
-        <fieldset>
-          <legend>Mostrar al agregar productos</legend>
-          {presentationNames.map(name => <label key={name}>
-            <input type="checkbox" checked={isPresentationVisible(name)}
-              onChange={event => setPresentationVisibility(name, event.target.checked)} /> {name}
-          </label>)}
-        </fieldset>
-        {presentationSaveError && <p role="status">La preferencia solo se aplicará mientras esta pantalla esté abierta.</p>}
-      </details>}
+      {!order && presentationNames.length > 0 && presentationPreferences(customerStep ? 'sales-presentation-body-step' : '')}
       {error && <p className="sales-error" role="alert">{error}</p>}
       <form id={saleFormId} onSubmit={submit} onInvalidCapture={event => {
         if (!order && !customerId && !name.trim() && event.target instanceof HTMLInputElement &&

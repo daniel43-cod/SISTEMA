@@ -332,6 +332,11 @@
   .sales-customer-step .sales-customer-documents > h3 { grid-column: 1 / -1; }
   .sales-customer-step .sales-customer-documents label { padding-top: 18px; }
   .sales-customer-step .sales-customer-documents .sales-customer-optional { top: 0; }
+  /* Contacto: Teléfono y Dirección en la misma fila; el Correo abajo, a todo el ancho. */
+  .sales-customer-step .sales-customer-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+  .sales-customer-step .sales-customer-contact > h3 { grid-column: 1 / -1; }
+  .sales-customer-step .sales-customer-contact > label { padding-top: 18px; }
+  .sales-customer-step .sales-customer-contact > label:nth-of-type(2) { grid-column: 1 / -1; order: 1; }
   .sales-page .sales-customer-step .sales-add-product, .sales-page .sales-customer-step .sales-mobile-return-cart { display: none; }
   .sales-customer-continue { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-4); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: #fff; }
   .sales-customer-continue > div { display: grid; gap: var(--space-1); min-width: 78px; }
@@ -356,6 +361,15 @@
   .sales-cart-title-row h3 { margin: 0; }
 }
 .sales-heading-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+/* "Presentaciones visibles" en la cabecera: solo en el teléfono, en los datos del cliente (donde iba "Ver cliente"). */
+.sales-presentation-heading { display: none; }
+@media (max-width: 800px) {
+  .sales-presentation-body-step { display: none; }
+  .sales-presentation-heading { display: block; position: relative; }
+  .sales-presentation-heading summary { color: var(--color-primary); font-size: var(--font-sm); font-weight: 600; }
+  .sales-presentation-heading fieldset { position: absolute; top: 100%; left: 0; z-index: 30; width: min(20rem, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 24px rgb(15 23 42 / .15); }
+}
 .sales-presentation-preferences summary { min-height: 44px; padding: 11px 0; box-sizing: border-box; cursor: pointer; }
 .sales-presentation-preferences fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: var(--space-1) var(--space-4); min-width: 0; margin: 0 0 8px; }
 .sales-presentation-preferences label { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
