@@ -57,6 +57,8 @@ export default defineConfig(({ mode, command }) => {
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
         cleanupOutdatedCaches: true,
+        // Avisos de pedidos nuevos (Web Push): mostrar la notificación y abrir Aprobar pedidos al tocarla.
+        importScripts: ['push-sw.js'],
         navigateFallback: 'index.html',
         // privacidad.html es una página propia (la revisa Meta): no se reemplaza por la app.
         navigateFallbackDenylist: [/^\/api(?:\/|$)/i, /^\/uploads(?:\/|$)/i, /^\/privacidad(?:\.html)?$/i],

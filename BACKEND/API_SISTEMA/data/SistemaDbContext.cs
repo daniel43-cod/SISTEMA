@@ -68,6 +68,8 @@ namespace API_SISTEMA.Data
         public DbSet<Gastos> gastos { get; set; }
         public DbSet<NotificacionCosto> NotificacionesCosto { get; set; }
         public DbSet<NotificacionStock> NotificacionesStock { get; set; }
+        public DbSet<SuscripcionPush> SuscripcionesPush { get; set; }
+        public DbSet<ClaveWebPush> ClavesWebPush { get; set; }
         public DbSet<UsuarioPermiso> usuario_permisos { get; set; }
 
 
@@ -90,6 +92,8 @@ namespace API_SISTEMA.Data
             modelBuilder.ApplyConfiguration(new DetallePedidoSurtidoConfiguration());
             modelBuilder.ApplyConfiguration(new NotificacionCostoConfiguration());
             modelBuilder.ApplyConfiguration(new NotificacionStockConfiguration());
+            modelBuilder.ApplyConfiguration(new SuscripcionPushConfiguration());
+            modelBuilder.ApplyConfiguration(new ClaveWebPushConfiguration());
             modelBuilder.ApplyConfiguration(new ZonaEntregaConfiguration());
             modelBuilder.ApplyConfiguration(new PedidoCatalogoConfiguration());
             modelBuilder.ApplyConfiguration(new DetallePedidoCatalogoConfiguration());

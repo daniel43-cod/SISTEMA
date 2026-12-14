@@ -3,6 +3,7 @@ using System.Data;
 using API_SISTEMA.Data;
 using API_SISTEMA.Dtos.PedidosCatalogo;
 using API_SISTEMA.Models;
+using API_SISTEMA.Services.NotificacionesPush;
 using API_SISTEMA.Services.Ventas;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,7 +11,7 @@ namespace API_SISTEMA.Services.PedidosCatalogo;
 
 public sealed class PedidoCatalogoConflictoException() : Exception("La clave de operación ya se utilizó con otros datos.");
 
-public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
+public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context, NotificacionPushCola? avisos = null)
 {
     public Task<List<ZonaEntregaPublicaDto>> ListarZonas(CancellationToken ct = default)=> context.ZonasEntrega.AsNoTracking().Where(z => z.Estado)
             .OrderBy(z => z.Nombre).ThenBy(z => z.IdZonaEntrega).Select(z => new ZonaEntregaPublicaDto(z.IdZonaEntrega, z.Nombre, z.MinimoCompra)).ToListAsync(ct);
@@ -66,6 +67,8 @@ public sealed class RegistrarPedidoCatalogoService(SistemaDbContext context)
         context.PedidosCatalogo.Add(pedido);
         await context.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
+        // Aviso al teléfono de los administradores; no se espera ni puede hacer fallar el pedido.
+        avisos?.Encolar(AvisoPush.PedidoNuevo(pedido.IdPedido, pedido.NombreCliente, pedido.Total));
         return Respuesta(pedido);
     }
 

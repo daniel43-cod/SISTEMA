@@ -222,6 +222,38 @@ namespace API_SISTEMA.Data.Migrations
                     b.ToTable("categoria", "public");
                 });
 
+            modelBuilder.Entity("API_SISTEMA.Models.ClaveWebPush", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ClavePrivada")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("clave_privada");
+
+                    b.Property<string>("ClavePublica")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("clave_publica");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_utc");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("clave_web_push", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_clave_web_push_unica", "id = 1");
+                        });
+                });
+
             modelBuilder.Entity("API_SISTEMA.Models.Cliente", b =>
                 {
                     b.Property<int>("id_cliente")
@@ -1949,6 +1981,55 @@ namespace API_SISTEMA.Data.Migrations
                     b.ToTable("surtido_producto", "public");
                 });
 
+            modelBuilder.Entity("API_SISTEMA.Models.SuscripcionPush", b =>
+                {
+                    b.Property<int>("IdSuscripcion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id_suscripcion");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("IdSuscripcion"));
+
+                    b.Property<string>("Auth")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("auth");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("endpoint");
+
+                    b.Property<DateTime>("FechaUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha_utc");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("integer")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<string>("P256dh")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("p256dh");
+
+                    b.HasKey("IdSuscripcion");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique()
+                        .HasDatabaseName("UX_suscripcion_push_endpoint");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.ToTable("suscripcion_push", "public");
+                });
+
             modelBuilder.Entity("API_SISTEMA.Models.TablaPermiso", b =>
                 {
                     b.Property<int>("id_permiso")
@@ -3049,6 +3130,17 @@ namespace API_SISTEMA.Data.Migrations
                     b.Navigation("Producto");
 
                     b.Navigation("Surtido");
+                });
+
+            modelBuilder.Entity("API_SISTEMA.Models.SuscripcionPush", b =>
+                {
+                    b.HasOne("API_SISTEMA.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
                 });
 
             modelBuilder.Entity("API_SISTEMA.Models.Usuario", b =>

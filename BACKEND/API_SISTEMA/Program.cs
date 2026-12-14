@@ -47,6 +47,15 @@ builder.Services.AddOptions<API_SISTEMA.Services.CatalogoPublico.ContactoCatalog
     .Bind(builder.Configuration.GetSection("CatalogoContacto"));
 builder.Services.AddScoped<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaService>();
 builder.Services.AddHostedService<API_SISTEMA.Services.WhatsApp.WhatsAppRespuestaAutomaticaWorker>();
+builder.Services.AddSingleton<API_SISTEMA.Services.NotificacionesPush.WebPushClaves>();
+builder.Services.AddSingleton<API_SISTEMA.Services.NotificacionesPush.NotificacionPushCola>();
+builder.Services.AddScoped<API_SISTEMA.Services.NotificacionesPush.SuscripcionPushService>();
+builder.Services.AddScoped<API_SISTEMA.Services.NotificacionesPush.EnviarNotificacionPushService>();
+builder.Services.AddHostedService<API_SISTEMA.Services.NotificacionesPush.NotificacionPushWorker>();
+builder.Services.AddHttpClient(API_SISTEMA.Services.NotificacionesPush.EnviarNotificacionPushService.Cliente, client =>
+    client.Timeout = TimeSpan.FromSeconds(15))
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
+    .RedactLoggedHeaders(new[] { "Authorization" });
 builder.Services.AddSingleton<API_SISTEMA.Services.Fel.FacturaXsdValidator>(services =>
     new API_SISTEMA.Services.Fel.FacturaXsdValidator(services.GetRequiredService<IWebHostEnvironment>()));
 builder.Services.AddScoped<API_SISTEMA.Services.Fel.CertificarVentaService>();

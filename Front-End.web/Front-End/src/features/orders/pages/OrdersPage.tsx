@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { DeliveryZonesDialog } from '../components/DeliveryZonesDialog'
+import { OrderPushToggle } from '../components/OrderPushToggle'
 import { SalesPage } from '../../sales/pages/SalesPage'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../../auth'
@@ -120,6 +121,13 @@ export function OrdersPage() {
   const [zonesOpen, setZonesOpen] = useState(false)
   // Función estable: la ventana de zonas la usa como dependencia de su consulta.
   const expireSession = useCallback(() => logout('La sesión ya no es válida.'), [logout])
+  // Cuando llega el aviso de un pedido nuevo con la app abierta, la lista se actualiza sola.
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return
+    const onMessage = (event: MessageEvent) => { if (event.data?.tipo === 'pedido-nuevo') setRevision(v => v + 1) }
+    navigator.serviceWorker.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage)
+  }, [])
   useEffect(() => {
     if (!token || !allowed) return
     const controller = new AbortController()
@@ -144,7 +152,8 @@ export function OrdersPage() {
       onRejected={() => { const name = selected.nombreCliente; setSelected(null); setSuccess(`Pedido de ${name} rechazado.`); setRevision(v => v + 1) }} />}
     {success && <p role="status">{success}</p>}
     <div className="sales-card"><div className="sales-heading"><div><h2>Pendientes de aprobación</h2><p className="sale-list-description">{loading ? 'Consultando pendientes…' : error ? 'No se pudieron consultar los pendientes' : data ? (data.hayMas ? 'Más de ' : '') + ((data.pagina - 1) * data.tamanoPagina + data.pedidos.length) + (data.pagina === 1 && data.pedidos.length === 1 && !data.hayMas ? ' pendiente' : ' pendientes') : '0 pendientes'}</p></div>
-      <Button variant="primary" className="orders-zones-button" aria-haspopup="dialog" onClick={() => setZonesOpen(true)}>Zonas de entrega</Button></div>
+      <div className="orders-heading-tools"><OrderPushToggle token={token} onExpired={expireSession} />
+        <Button variant="primary" aria-haspopup="dialog" onClick={() => setZonesOpen(true)}>Zonas de entrega</Button></div></div>
       {loading ? <p role="status">Cargando pedidos…</p> : error ? <div role="alert"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div> : !data?.pedidos.length ?
         <div className="orders-empty-state">
           <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

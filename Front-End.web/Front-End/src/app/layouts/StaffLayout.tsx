@@ -28,9 +28,12 @@ const mobileNavigation = [
   { id: 'caja', label: 'Caja' },
 ] as const
 
+const openedFromOrderNotice = () => new URLSearchParams(window.location.search).get('seccion') === 'pedidos'
+
 export function StaffLayout() {
   const { session, logout } = useAuth()
-  const [selected, setSelected] = useState<StaffSection>('ventas')
+  // Al tocar el aviso de un pedido nuevo, la app se abre con ?seccion=pedidos.
+  const [selected, setSelected] = useState<StaffSection>(() => openedFromOrderNotice() ? 'pedidos' : 'ventas')
   const [expenseCreateRequest, setExpenseCreateRequest] = useState(0)
   const [productEdit, setProductEdit] = useState<ProductEditRequest | null>(null)
   const [inventorySearch, setInventorySearch] = useState<InventorySearchRequest | null>(null)
@@ -41,8 +44,25 @@ export function StaffLayout() {
     media.addEventListener('change', update)
     return () => media.removeEventListener('change', update)
   }, [])
-  const [visited, setVisited] = useState<StaffSection[]>(['ventas'])
   const [menuOpen, setMenuOpen] = useState(false)
+  const [visited, setVisited] = useState<StaffSection[]>(() => openedFromOrderNotice() ? ['ventas', 'pedidos'] : ['ventas'])
+  useEffect(() => {
+    if (openedFromOrderNotice()) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('seccion')
+      window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash)
+    }
+    if (!('serviceWorker' in navigator)) return
+    // Con la app ya abierta, el service worker avisa para cambiar a Aprobar pedidos.
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.tipo !== 'abrir-seccion' || event.data.seccion !== 'pedidos') return
+      setVisited(previous => previous.includes('pedidos') ? previous : [...previous, 'pedidos'])
+      setSelected('pedidos')
+      setMenuOpen(false)
+    }
+    navigator.serviceWorker.addEventListener('message', onMessage)
+    return () => navigator.serviceWorker.removeEventListener('message', onMessage)
+  }, [])
   const [, setCashOpen] = useState<boolean | null>(null)
   const contentRef = useRef<HTMLElement>(null)
   const [accountOpen, setAccountOpen] = useState(false)
