@@ -98,6 +98,7 @@ builder.Services.AddScoped<API_SISTEMA.Services.PedidosCatalogo.RegistrarPedidoC
 builder.Services.AddScoped<API_SISTEMA.Services.PedidosCatalogo.ListarPedidosCatalogoService>();
 builder.Services.AddScoped<API_SISTEMA.Services.PedidosCatalogo.EditarPedidoCatalogoService>();
 builder.Services.AddScoped<API_SISTEMA.Services.PedidosCatalogo.ConfirmarVentaPedidoService>();
+builder.Services.AddScoped<API_SISTEMA.Services.PedidosCatalogo.RechazarPedidoCatalogoService>();
 
 builder.Services.AddSwaggerGen(options =>
 {

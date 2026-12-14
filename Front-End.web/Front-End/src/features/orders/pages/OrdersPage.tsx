@@ -4,7 +4,7 @@ import { SalesPage } from '../../sales/pages/SalesPage'
 import { createPortal } from 'react-dom'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
-import { listPendingOrders, getOrderDetail } from '../api/ordersApi'
+import { listPendingOrders, getOrderDetail, rejectOrder } from '../api/ordersApi'
 import type { OrderDetail, OrderPage, OrderSummary } from '../api/ordersApi'
 import '../../sales/pages/SalesPage.css'
 import '../../sales/pages/SaleListPage.css'
@@ -16,12 +16,28 @@ const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: '
 // SQL Server almacena fecha_utc; sus cadenas sin sufijo también deben interpretarse como UTC.
 const formatDate = (value: string) => date.format(new Date(/(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? value : value + 'Z'))
 
-function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: OrderSummary; token: string; onClose: () => void; onExpired: () => void; onPrepare: (detail: OrderDetail) => void }) {
+function OrderDialog({ order, token, onClose, onExpired, onPrepare, onRejected }: { order: OrderSummary; token: string; onClose: () => void; onExpired: () => void; onPrepare: (detail: OrderDetail) => void; onRejected: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [detail, setDetail] = useState<OrderDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [revision, setRevision] = useState(0)
+  // Rechazar: primero se pide confirmación dentro de la ventana; no se puede deshacer.
+  const [confirmingReject, setConfirmingReject] = useState(false)
+  const [rejecting, setRejecting] = useState(false)
+  const [rejectError, setRejectError] = useState('')
+  const confirmRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (confirmingReject) confirmRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [confirmingReject])
+  async function reject() {
+    setRejecting(true); setRejectError('')
+    try { await rejectOrder(order.idPedido, token); onRejected() }
+    catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) onExpired()
+      else setRejectError(failure instanceof Error ? failure.message : 'No se pudo rechazar el pedido.')
+    } finally { setRejecting(false) }
+  }
+  const rejectButton = (size?: 'sm') => <Button variant="secondary" size={size} className="orders-reject-button" disabled={rejecting}
+    onClick={() => { setRejectError(''); setConfirmingReject(true) }}>Rechazar pedido</Button>
   useEffect(() => {
     const panel = dialog.current, focus = document.activeElement
     const overflow = document.body.style.overflow
@@ -51,9 +67,19 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
           {detail.observacion && <div><dt>Observación</dt><dd>{detail.observacion}</dd></div>}
         </dl>
         {/* Solo en el teléfono: título fijo arriba con el botón Preparar venta a la par. */}
+        {confirmingReject && <div ref={confirmRef} className="orders-reject-confirm" role="alertdialog" aria-labelledby="orders-reject-title" aria-describedby="orders-reject-text">
+          <strong id="orders-reject-title">¿Rechazar el pedido #{order.idPedido} de {order.nombreCliente}?</strong>
+          <p id="orders-reject-text">Saldrá de los pendientes y quedará guardado como rechazado. No se puede deshacer.</p>
+          {rejectError && <p role="alert" className="orders-reject-error">{rejectError}</p>}
+          <div className="orders-reject-actions">
+            <Button variant="secondary" disabled={rejecting} onClick={() => setConfirmingReject(false)} autoFocus>Cancelar</Button>
+            <Button variant="danger" loading={rejecting} onClick={() => void reject()}>{rejecting ? 'Rechazando…' : 'Rechazar'}</Button>
+          </div>
+        </div>}
         <div className="orders-products-heading">
           <h3>Productos solicitados</h3>
-          {detail.estado === 'Pendiente' && <Button variant="primary" size="sm" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
+          {detail.estado === 'Pendiente' && <div className="orders-heading-actions">{rejectButton('sm')}
+            <Button variant="primary" size="sm" onClick={() => onPrepare(detail)}>Preparar venta</Button></div>}
         </div>
         <div className="sales-table-scroll orders-detail-cards" role="region" aria-label="Productos del pedido" tabIndex={0}><table>
           <caption>Productos solicitados</caption><thead><tr><th scope="col">Presentación y producto</th><th scope="col">Cantidad</th><th scope="col">Precio</th><th scope="col">Subtotal</th></tr></thead>
@@ -62,7 +88,8 @@ function OrderDialog({ order, token, onClose, onExpired, onPrepare }: { order: O
         </table></div>
         <dl className="sale-payment-summary sale-payment-totals"><div><dt>Total</dt><dd>{money.format(detail.total)}</dd></div>
           <div><dt>Estado</dt><dd><span className="sale-list-status">{detail.estado}</span></dd></div></dl>
-        {detail.estado === 'Pendiente' && <Button variant="primary" className="orders-prepare-bottom" onClick={() => onPrepare(detail)}>Preparar venta</Button>}
+        {detail.estado === 'Pendiente' && <div className="orders-prepare-bottom">{rejectButton()}
+          <Button variant="primary" onClick={() => onPrepare(detail)}>Preparar venta</Button></div>}
       </>}
     </section>
   </dialog>, document.body)
@@ -113,7 +140,8 @@ export function OrdersPage() {
     onCancelOrder={() => setPrepared(null)} onOrderConfirmed={() => { setPrepared(null); setSuccess('Venta registrada correctamente.'); setRevision(v => v + 1) }} />
   return <section className="sales-page sale-list-page orders-page" aria-label="Pedidos pendientes del catálogo">
     {zonesOpen && <DeliveryZonesDialog token={token} onClose={() => setZonesOpen(false)} onExpired={expireSession} />}
-    {selected && <OrderDialog key={selected.idPedido} order={selected} token={token} onClose={() => setSelected(null)} onExpired={logout} onPrepare={detail => { setSelected(null); setSuccess(''); setPrepared(detail) }} />}
+    {selected && <OrderDialog key={selected.idPedido} order={selected} token={token} onClose={() => setSelected(null)} onExpired={logout} onPrepare={detail => { setSelected(null); setSuccess(''); setPrepared(detail) }}
+      onRejected={() => { const name = selected.nombreCliente; setSelected(null); setSuccess(`Pedido de ${name} rechazado.`); setRevision(v => v + 1) }} />}
     {success && <p role="status">{success}</p>}
     <div className="sales-card"><div className="sales-heading"><div><h2>Pendientes de aprobación</h2><p className="sale-list-description">{loading ? 'Consultando pendientes…' : error ? 'No se pudieron consultar los pendientes' : data ? (data.hayMas ? 'Más de ' : '') + ((data.pagina - 1) * data.tamanoPagina + data.pedidos.length) + (data.pagina === 1 && data.pedidos.length === 1 && !data.hayMas ? ' pendiente' : ' pendientes') : '0 pendientes'}</p></div>
       <Button variant="primary" className="orders-zones-button" aria-haspopup="dialog" onClick={() => setZonesOpen(true)}>Zonas de entrega</Button></div>

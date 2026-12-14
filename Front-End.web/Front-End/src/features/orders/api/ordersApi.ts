@@ -40,3 +40,8 @@ export async function confirmOrderSale(orderId: number, body: unknown, token: st
     throw new ApiError('No se pudo confirmar la respuesta de la venta.', 200)
   return { id: Number(v.idVenta), total: Number(v.total), saldo: Number(v.saldoPendiente) }
 }
+
+// Rechaza un pedido pendiente: sale de la lista y queda guardado como "Rechazado".
+export async function rejectOrder(orderId: number, token: string) {
+  await requestJson('/pedidos-catalogo/' + orderId + '/rechazar', { method: 'POST', token })
+}

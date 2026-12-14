@@ -54,6 +54,17 @@ public sealed class PedidoCatalogoController(RegistrarPedidoCatalogoService serv
         return Ok(new { mensaje = "Detalles del pedido actualizados correctamente." });
     }
 
+    // Rechazar: el pedido sale de pendientes y queda guardado como "Rechazado".
+    [HttpPost("{idPedido:int}/rechazar")]
+    [Authorize(Roles = Roles.Administrador)]
+    [EnableRateLimiting("registro-pedidos")]
+    public async Task<IActionResult> Rechazar(int idPedido, [FromServices] RechazarPedidoCatalogoService rechazo,
+        CancellationToken ct = default)
+    {
+        await rechazo.Rechazar(idPedido, ct);
+        return Ok(new { mensaje = "Pedido rechazado." });
+    }
+
     [HttpPost("{idPedido:int}/confirmar-venta")]
     [Authorize(Roles = Roles.Administrador)]
     [EnableRateLimiting("ventas")]
