@@ -86,6 +86,12 @@
   .inventory-value-summary > div { display: grid; gap: var(--space-2); }
   .inventory-total-visibility { border: 0; background: transparent; padding: 0; }
   .inventory-value-summary strong { font-size: var(--font-md); font-weight: 650; }
+  /* Tarjeta de resumen: celeste oscuro con texto blanco, igual que Ventas y Caja. */
+  .inventory-results-heading { background: var(--color-info); border-color: var(--color-info); color: var(--color-surface); }
+  .inventory-results-heading .inventory-product-count > span, .inventory-results-heading .inventory-value-summary > div > span { color: var(--color-surface); opacity: .85; }
+  .inventory-results-heading .inventory-product-count > strong, .inventory-results-heading .inventory-value-summary { color: var(--color-surface); }
+  .inventory-page .inventory-results-heading .inventory-total-toggle:hover { background: rgb(255 255 255 / .15); }
+  .inventory-results-heading .inventory-total-toggle:focus-visible { outline-color: var(--color-surface); }
   .inventory-page table { display: block; min-width: 0; }
   .inventory-page thead { display: none; }
   .inventory-page tbody { display: grid; gap: var(--space-3); }

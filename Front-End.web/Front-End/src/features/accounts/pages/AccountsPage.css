@@ -1,9 +1,12 @@
 .accounts-panel { background: white; border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: var(--card-padding); color: var(--color-text); }
 .accounts-panel h2 { margin: 0 0 20px; }
-.accounts-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
-.accounts-totals article { display: grid; gap: var(--space-2); padding: 16px 20px; background: var(--color-primary-soft); border-radius: var(--radius-card); }
-.accounts-totals article:last-child { background: var(--color-warning-soft); }
-.accounts-totals strong { font-size: var(--font-xl); overflow-wrap: anywhere; }
+/* Una sola tarjeta celeste oscuro: Por cobrar en verde y Por pagar en naranja (tonos claros que se leen sobre el celeste). */
+.accounts-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); padding: 16px 20px; border-radius: var(--radius-card); background: var(--color-info); color: var(--color-surface); }
+.accounts-totals article { display: grid; gap: var(--space-2); min-width: 0; }
+.accounts-totals article:last-child { padding-left: var(--space-4); border-left: 1px solid rgb(255 255 255 / .3); }
+.accounts-totals span { color: var(--color-surface); opacity: .85; }
+.accounts-totals strong { font-size: var(--font-xl); overflow-wrap: anywhere; color: var(--color-success-on-info); }
+.accounts-totals article:last-child strong { color: var(--color-warning-on-info); }
 .accounts-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .accounts-toolbar input { box-sizing: border-box; min-height: 44px; width: min(100%, 340px); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); padding: 10px 14px; font: inherit; }
 .accounts-panel button:where(:not(.btn)) { min-height: 44px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: white; color: var(--color-primary); padding: 8px 14px; font: inherit; cursor: pointer; }
@@ -16,8 +19,8 @@
 .accounts-pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-4); margin-top: var(--space-6); }
 @media(max-width:800px) {
   .accounts-panel { padding: var(--card-padding); }
-  .accounts-totals { gap: var(--space-3); }
-  .accounts-totals article { padding: 12px; }
+  .accounts-totals { gap: var(--space-3); padding: 14px 12px; }
+  .accounts-totals article:last-child { padding-left: var(--space-3); }
   .accounts-totals strong { font-size: var(--font-lg); }
   .accounts-panel thead { display: none; }
   .accounts-panel table, .accounts-panel tbody { display: block; }

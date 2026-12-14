@@ -178,6 +178,12 @@
   .sale-mobile-summary-card > div { display: grid; gap: var(--space-2); min-width: 0; }
   .sale-mobile-summary-card > div > span { font-size: var(--font-xs); color: var(--color-text-secondary); }
   .sale-mobile-summary-card strong { font-size: clamp(.9rem, 4vw, 1.2rem); overflow-wrap: anywhere; }
+  /* Fondo celeste oscuro con textos y el ojo en blanco. */
+  .sale-mobile-summary-card { background: var(--color-info); border-color: var(--color-info); color: var(--color-surface); }
+  .sale-mobile-summary-card > div > span { color: var(--color-surface); opacity: .85; }
+  .sale-mobile-summary-card strong { color: var(--color-surface); }
+  .sales-page.sale-list-view .sale-mobile-summary-card button.sale-mobile-icon { color: var(--color-surface); }
+  .sales-page.sale-list-view .sale-mobile-summary-card button.sale-mobile-icon:focus-visible { outline: 2px solid var(--color-surface); outline-offset: 2px; }
   .sale-mobile-empty { display: block; }
   .sales-page.sale-list-view button.sale-mobile-card { padding: 18px 16px; gap: var(--space-3); box-shadow: none; border-radius: var(--radius-card); }
   .sales-page.sale-list-view button.sale-mobile-card.is-pending { border-left: 4px solid var(--color-accent); }

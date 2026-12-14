@@ -322,6 +322,10 @@
   .purchase-mobile-summary span { color: var(--color-text-secondary); font-size: var(--font-xs); }
   .purchase-mobile-summary strong { font-size: clamp(.9rem, 4vw, 1.2rem); overflow-wrap: anywhere; }
   .purchase-mobile-summary small { color: var(--color-text-muted); font-size: var(--font-xs); }
+  /* Tarjeta de resumen: celeste oscuro con texto blanco, igual que Ventas, Caja e Inventario. */
+  .purchase-mobile-summary { background: var(--color-info); border-color: var(--color-info); color: var(--color-surface); }
+  .purchase-mobile-summary span, .purchase-mobile-summary small { color: var(--color-surface); opacity: .85; }
+  .purchase-mobile-summary strong { color: var(--color-surface); }
   .purchase-mobile-status-tabs { margin-bottom: var(--space-3); }
 }
 

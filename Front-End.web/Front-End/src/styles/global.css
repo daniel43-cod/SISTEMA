@@ -18,6 +18,12 @@
   --color-danger: #b91c1c;
   --color-danger-soft: #fdecec;
   --color-danger-border: #f5c2c2;
+  /* Celeste oscuro: tarjeta de resumen (total y ganancia) de Ventas en el teléfono. Texto blanco encima. */
+  --color-info: #0369a1;
+  /* Verde y rojo claros: entradas y salidas sobre el celeste oscuro (los normales no se leen ahí). */
+  --color-success-on-info: #86efac;
+  --color-danger-on-info: #fca5a5;
+  --color-warning-on-info: #fdba74;
   /* Textos. */
   --color-text: #0f172a;
   --color-text-secondary: #475569;

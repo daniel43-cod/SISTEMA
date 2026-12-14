@@ -4,9 +4,17 @@
 .reports-navigation { display: inline-flex; justify-self: start; gap: var(--space-1); padding: var(--space-1); border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-subtle); }
 .reports-tab { min-height: 40px; padding: 0 var(--space-6); border: 0; border-radius: calc(var(--radius-control) - var(--space-1)); background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--font-sm); font-weight: 600; cursor: pointer; }
 .reports-tab:hover { color: var(--color-text); }
-.reports-tab[aria-current="page"] { background: var(--color-surface); color: var(--color-primary); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
+.reports-tab[aria-current="page"] { background: var(--color-info); color: var(--color-surface); box-shadow: 0 1px 2px rgba(15,23,42,.12); }
 .reports-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.sales-period-chart text { font-size: var(--font-sm); }
+.sales-period-chart text, .sales-period-axis text { font-size: var(--font-sm); }
+/* Gráfica por período: eje de montos fijo a la izquierda (desde el borde del panel) y barras desplazables. */
+.sales-period-figure { min-width: 0; margin: 0; }
+.sales-period-axis-title { margin: 0 0 var(--space-1); font-size: var(--font-sm); color: var(--color-text-secondary); }
+.sales-period-frame { display: flex; align-items: flex-start; min-width: 0; }
+.sales-period-axis { display: block; flex-shrink: 0; }
+.sales-period-axis text { fill: var(--color-text-secondary); }
+.report-chart.sales-period-chart { flex: 1; min-width: 0; }
+.report-chart.sales-period-chart svg { min-width: 0; }
 .sales-period-bar path { fill: var(--color-primary); }
 .sales-period-bar:hover path { fill: var(--color-primary-hover); }
 .sales-period-bar:hover rect { fill: var(--color-primary-soft); fill-opacity: .6; }
@@ -58,19 +66,31 @@
 .reports-session-status.is-open { color: var(--color-success); }
 .reports-session-status.is-closed { color: var(--color-text-muted); }
 .reports-session-status > span { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
-.reports-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
-.reports-summary-card { --summary-color: var(--color-primary); display: grid; align-content: start; gap: calc(var(--space-2) * .75); min-width: 0; padding: 13.5px; border: 1px solid var(--color-border); border-left: 5px solid var(--summary-color); border-radius: var(--radius-card); background: #fff; }
-.reports-summary-profit { --summary-color: var(--color-success); }
-.reports-summary-purchases { --summary-color: var(--color-warning); }
-.reports-summary-expenses { --summary-color: var(--color-danger); }
-.reports-summary-label { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-sm); }
+/* Resumen: una sola tarjeta celeste oscuro con los 4 datos, igual que el resto del sistema.
+   Cada monto y su punto conservan el tono de su línea en la gráfica (en versión clara para leerse sobre el celeste). */
+.reports-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); padding: 16px 20px;
+  border-radius: var(--radius-card); background: var(--color-info); color: var(--color-surface); }
+.reports-summary-card { --summary-color: var(--color-surface); display: grid; align-content: start; gap: calc(var(--space-2) * .75); min-width: 0; }
+.reports-summary-profit { --summary-color: var(--color-success-on-info); }
+.reports-summary-purchases { --summary-color: var(--color-warning-on-info); }
+.reports-summary-expenses { --summary-color: var(--color-danger-on-info); }
+.reports-summary-label { display: flex; align-items: center; gap: var(--space-2); color: var(--color-surface); font-size: var(--font-sm); opacity: .9; }
 .reports-summary-label i { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; background: var(--summary-color); }
-.reports-summary-card strong { font-size: clamp(1.1rem, 4.8vw, 1.5rem); color: var(--color-text); overflow-wrap: anywhere; }
-.reports-summary-card small { font-size: var(--font-xs); color: var(--color-text-secondary); }
+.reports-summary-card strong { font-size: clamp(1.1rem, 4.8vw, 1.5rem); color: var(--summary-color); overflow-wrap: anywhere; }
+.reports-summary-card small { font-size: var(--font-xs); color: var(--color-surface); opacity: .85; }
+/* Separadores: PC (4 en fila) línea entre cada dato; teléfono (2×2) a la izquierda de la 2.ª columna y arriba de la 2.ª fila. */
+.reports-summary-card + .reports-summary-card { padding-left: var(--space-4); border-left: 1px solid rgb(255 255 255 / .3); }
+@media (max-width: 800px) {
+  .reports-summary-card:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .reports-summary-card:nth-child(n+3) { padding-top: var(--space-3); border-top: 1px solid rgb(255 255 255 / .3); }
+}
+/* Recuadro del punto de la gráfica: celeste con texto blanco (el punto conserva el color de su línea). */
+.report-chart g[aria-hidden="true"] > g > rect { fill: var(--color-info); }
+.report-point-info { background: var(--color-info); color: var(--color-surface); }
 @media (max-width: 800px) {
   .reports-panel { background: var(--color-bg); }
-  .reports-summary-grid { gap: var(--space-3); }
-  .reports-summary-card { padding: 12px 9px; }
+  .reports-summary-grid { padding: 14px 12px; gap: var(--space-3); }
+  .reports-summary-card:nth-child(even) { padding-left: var(--space-3); }
 }
 /* El selector respeta el ancho del panel incluso con nombres largos. */
 .reports-panel { box-sizing: border-box; width: 100%; max-width: 100%; }

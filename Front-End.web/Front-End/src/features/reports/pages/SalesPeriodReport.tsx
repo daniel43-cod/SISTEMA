@@ -30,21 +30,25 @@ function SalesPeriodChart({ periods, monthly, today }: { periods: PeriodSales[];
 
   const totals = periods.map(period => period.total)
   const month = monthLong.format(new Date(`${today}T00:00:00Z`))
-  const width = Math.max(availableWidth, 500, 106 + totals.length * (monthly ? 46 : 28))
   const periodLabel = monthly ? 'Mes del año' : 'Día del mes'
   const label = (index: number) => monthly ? monthLong.format(monthDate(index)) : String(index + 1)
   const fullLabel = (index: number) => monthly ? label(index) : `${index + 1} de ${month}`
-  const left = 94
-  const top = 28
-  const bottom = 256
-  const plotWidth = width - left - 12
-  const barSpace = plotWidth / totals.length
-  const barWidth = Math.min(barSpace * .7, 48)
+  const top = 12
+  const bottom = 240
   const intervals = Math.max(1, Math.ceil(Math.max(...totals) / 500))
   const step = Math.max(1, Math.ceil(intervals / 8))
   const tickCount = Math.ceil(intervals / step)
   const max = tickCount * step * 500
   const y = (amount: number) => bottom - amount / max * (bottom - top)
+  const ticks = Array.from({ length: tickCount + 1 }, (_, index) => index * step * 500)
+  // Eje de montos en su propia columna fija (no se desplaza): ancho según el número más largo.
+  const axisWidth = Math.max(...ticks.map(amount => axisMoney.format(amount).length)) * 8.5 + 10
+  const height = bottom + 48
+  // Solo las barras se desplazan de lado; ocupan el ancho disponible o más si hay muchos días.
+  const width = Math.max(availableWidth, 120, 12 + totals.length * (monthly ? 46 : 28))
+  const plotWidth = width - 12
+  const barSpace = plotWidth / totals.length
+  const barWidth = Math.min(barSpace * .7, 48)
 
   const table = <div className="report-data-scroll" tabIndex={0} role="region" aria-label={`Totales por ${monthly ? 'mes' : 'día'}`}>
     <table>
@@ -54,29 +58,31 @@ function SalesPeriodChart({ periods, monthly, today }: { periods: PeriodSales[];
   </div>
 
   return <div className="daily-sales-layout">
-    <div ref={chart} className="report-chart sales-period-chart" tabIndex={0} aria-label={`Gráfico de ventas por ${monthly ? 'mes' : 'día'}`}>
-      <svg viewBox={`0 0 ${width} ${bottom + 48}`} style={{ width }} role="img" aria-label={`Total vendido por ${monthly ? 'mes del año' : 'día del mes'}, en quetzales`}>
-        <text x={left} y="16">Total vendido (Q)</text>
-        {Array.from({ length: tickCount + 1 }, (_, index) => {
-          const amount = index * step * 500
-          return <g key={amount}>
-            <line x1={left} x2={width - 12} y1={y(amount)} y2={y(amount)} stroke="var(--color-border)" />
-            <text x={left - 8} y={y(amount)} dominantBaseline="middle" textAnchor="end">{axisMoney.format(amount)}</text>
-          </g>
-        })}
-        {periods.map((period, index) => {
-          const x = left + (index + .5) * barSpace
-          return <g key={index} className="sales-period-bar">
-            <title>{fullLabel(index)} · {money.format(period.total)} · {period.cantidad} {period.cantidad === 1 ? 'venta' : 'ventas'}</title>
-            {/* Zona transparente para que el detalle aparezca también en los días sin ventas. */}
-            <rect x={left + index * barSpace} y={top} width={barSpace} height={bottom - top} fill="transparent" />
-            {period.total > 0 && <path d={barPath(x - barWidth / 2, y(period.total), barWidth, bottom)} />}
-            <text x={x} y={bottom + 19} textAnchor="middle">{monthly ? monthShort.format(monthDate(index)) : index + 1}</text>
-          </g>
-        })}
-        <text x={left + plotWidth / 2} y={bottom + 40} textAnchor="middle">{periodLabel}</text>
-      </svg>
-    </div>
+    <figure className="sales-period-figure" role="img" aria-label={`Total vendido por ${monthly ? 'mes del año' : 'día del mes'}, en quetzales`}>
+      <figcaption className="sales-period-axis-title">Total vendido (Q)</figcaption>
+      <div className="sales-period-frame">
+        {/* Eje de montos: columna fija pegada al borde; no se oculta al desplazar las barras. */}
+        <svg className="sales-period-axis" viewBox={`0 0 ${axisWidth} ${height}`} style={{ width: axisWidth }} aria-hidden="true">
+          {ticks.map(amount => <text key={amount} x={axisWidth - 6} y={y(amount)} dominantBaseline="middle" textAnchor="end">{axisMoney.format(amount)}</text>)}
+        </svg>
+        <div ref={chart} className="report-chart sales-period-chart" tabIndex={0} aria-label={`Gráfico de ventas por ${monthly ? 'mes' : 'día'}; desliza de lado para ver todos`}>
+          <svg viewBox={`0 0 ${width} ${height}`} style={{ width }} aria-hidden="true">
+            {ticks.map(amount => <line key={amount} x1={0} x2={width - 12} y1={y(amount)} y2={y(amount)} stroke="var(--color-border)" />)}
+            {periods.map((period, index) => {
+              const x = (index + .5) * barSpace
+              return <g key={index} className="sales-period-bar">
+                <title>{fullLabel(index)} · {money.format(period.total)} · {period.cantidad} {period.cantidad === 1 ? 'venta' : 'ventas'}</title>
+                {/* Zona transparente para que el detalle aparezca también en los días sin ventas. */}
+                <rect x={index * barSpace} y={top} width={barSpace} height={bottom - top} fill="transparent" />
+                {period.total > 0 && <path d={barPath(x - barWidth / 2, y(period.total), barWidth, bottom)} />}
+                <text x={x} y={bottom + 19} textAnchor="middle">{monthly ? monthShort.format(monthDate(index)) : index + 1}</text>
+              </g>
+            })}
+            <text x={plotWidth / 2} y={bottom + 40} textAnchor="middle">{periodLabel}</text>
+          </svg>
+        </div>
+      </div>
+    </figure>
     <div className="daily-sales-totals">
       <h3>Totales por {monthly ? 'mes' : 'día'}</h3>
       {table}

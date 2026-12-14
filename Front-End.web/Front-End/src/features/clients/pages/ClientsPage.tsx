@@ -21,6 +21,8 @@ function Pages({ page, more, loading, onChange }: { page: number; more: boolean;
   </nav> : null
 }
 const moneyFormat = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
+// Iniciales para el círculo de la tarjeta (teléfono): primera letra de las dos primeras palabras.
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map(word => word[0] ?? '').join('').toUpperCase() || '?'
 
 export function ClientsPage({ onOpenAccounts }: { onOpenAccounts?: () => void } = {}) {
   const { session, logout } = useAuth()
@@ -82,10 +84,10 @@ export function ClientsPage({ onOpenAccounts }: { onOpenAccounts?: () => void } 
         <RefreshButton label="Actualizar clientes" loading={loading} onClick={() => setRevision(v => v + 1)} />
       </div>
     </header>
-    <div className="clients-summary" aria-label="Resumen de clientes">
+    <div className="clients-summary clients-summary-list" aria-label="Resumen de clientes">
       <article><span>Clientes</span>
         <strong>{filter.search && data ? data.totalRegistros.toLocaleString('es-GT') : allClients === null ? '—' : allClients.toLocaleString('es-GT')}</strong>
-        <small>{filter.search && data && allClients !== null ? `de ${allClients.toLocaleString('es-GT')} registrados` : 'registrados'}</small></article>
+        {filter.search && data && allClients !== null && <small>de {allClients.toLocaleString('es-GT')}</small>}</article>
       {receivable && <>
         <article><span>Ventas con saldo</span><strong>{receivable.sales.toLocaleString('es-GT')}</strong><small>pendientes de pago</small></article>
         <article className="is-due"><span>Total por cobrar</span><strong>{moneyFormat.format(receivable.total)}</strong>
@@ -96,7 +98,12 @@ export function ClientsPage({ onOpenAccounts }: { onOpenAccounts?: () => void } 
     {loading ? <p role="status">Cargando clientes…</p> : data && <>
       {data.items.length === 0 ? <p>No hay clientes que coincidan con la búsqueda.</p> : <div className="clients-table-scroll"><table>
         <thead><tr><th>Cliente</th><th>NIT</th><th>Teléfono</th><th>Dirección</th></tr></thead>
-        <tbody>{data.items.map(c => <tr key={c.idCliente} className="clients-row" onClick={() => setSelected(c.idCliente)}><td data-label="Cliente"><button type="button" className="clients-name" onClick={event => { event.stopPropagation(); setSelected(c.idCliente) }}>{c.nombre}</button></td>
+        <tbody>{data.items.map(c => <tr key={c.idCliente} className="clients-row" onClick={() => setSelected(c.idCliente)}><td data-label="Cliente" className="clients-card-main">
+          <span className="clients-avatar" aria-hidden="true">{initials(c.nombre)}</span>
+          <span className="clients-card-text"><button type="button" className="clients-name" onClick={event => { event.stopPropagation(); setSelected(c.idCliente) }}>{c.nombre}</button>
+            {/* Teléfono: contacto en una sola línea, sin etiquetas. */}
+            <span className="clients-card-meta">{[c.telefono, c.direccion].filter(Boolean).join(' · ') || 'Sin datos de contacto'}</span></span>
+          <span className="clients-card-chevron" aria-hidden="true">›</span></td>
           <td className="clients-list-nit clients-muted" data-label="NIT">{c.nit || '—'}</td><td data-label="Teléfono" className="clients-muted">{c.telefono || '—'}</td><td data-label="Dirección" className="clients-secondary">{c.direccion || '—'}</td>
 </tr>)}</tbody>
       </table></div>}
@@ -133,9 +140,9 @@ function ClientDetails({ id, token, fail, onBack }: { id: number; token: string;
     {loading && <p role="status">Cargando historial…</p>}
     {summary && c && <>
       <dl className="clients-personal">{[['NIT', c.nit], ['DPI', c.dpi], ['Teléfono', c.telefono], ['Correo', c.correo_electronico], ['Dirección', c.direccion], ['Estado', summary.estado ? 'Activo' : 'Inactivo']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}</dl>
-      <div className="clients-summary"><article><span>Total comprado</span><strong>{money.format(summary.totalComprado)}</strong><small>{summary.cantidadVentas} ventas</small></article>
-        <article><span>Total pagado</span><strong>{money.format(summary.totalPagado)}</strong></article>
-        <article><span>Saldo pendiente</span><strong>{money.format(summary.saldoPendiente)}</strong></article></div>
+      <div className="clients-summary clients-summary-detail"><article><span>Total comprado</span><strong>{money.format(summary.totalComprado)}</strong><small>{summary.cantidadVentas} ventas</small></article>
+        <article className="is-paid"><span>Total pagado</span><strong>{money.format(summary.totalPagado)}</strong></article>
+        <article className="is-due"><span>Saldo pendiente</span><strong>{money.format(summary.saldoPendiente)}</strong></article></div>
     </>}
     <div className="clients-history-toolbar"><div className="clients-history-title"><h3><span className="clients-history-desktop-title">Historial de ventas</span><span className="clients-history-mobile-title">Historial</span></h3>{!selectedDate && <span className="clients-history-period">últimos 30 días</span>}</div><label className="clients-history-date" title={selectedDate || 'Filtrar por fecha'}><span className="clients-history-date-label">Fecha</span><svg className="clients-history-calendar-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></svg><input type="date" aria-label="Filtrar ventas del cliente por fecha" onClick={e => { if (window.matchMedia('(max-width: 800px)').matches) { try { e.currentTarget.showPicker?.() } catch { /* El control nativo sigue disponible. */ } } }} value={selectedDate} max={today} onChange={e => { const value = e.target.value; if (value && value > today) return; setSelectedDate(value); setPage(1); setSelectedSale(null) }} /></label></div>
 

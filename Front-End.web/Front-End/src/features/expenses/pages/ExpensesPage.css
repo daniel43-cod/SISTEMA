@@ -173,3 +173,12 @@
 @media (max-width: 800px) {
   .expense-panel > .expense-pagination { padding-right: 72px; gap: var(--space-2); font-size: var(--font-xs); }
 }
+/* Tarjeta de total (solo teléfono): celeste oscuro con texto y botones en blanco, igual que Ventas, Caja, Inventario y Compras. */
+.expense-panel .expense-total-card { background: var(--color-info); border-color: var(--color-info); color: var(--color-surface); }
+.expense-panel .expense-total-card span { color: var(--color-surface); opacity: .85; }
+.expense-panel .expense-total-card strong { color: var(--color-surface); }
+.expense-panel .expense-total-card button:where(:not(.btn)), .expense-panel .expense-total-card .refresh-button { color: var(--color-surface); background: transparent; }
+.expense-panel .expense-total-card .expense-filter-button, .expense-panel .expense-total-card .refresh-button { border-color: rgb(255 255 255 / .5); }
+.expense-panel .expense-total-card .refresh-button:hover:not(:disabled) { background: rgb(255 255 255 / .15); }
+.expense-panel .expense-total-card button:focus-visible { outline-color: var(--color-surface); }
+.expense-panel .expense-total-card .expense-filter-button span { background: var(--color-surface); color: var(--color-info); opacity: 1; }
