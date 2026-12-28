@@ -214,9 +214,6 @@
   .sales-mobile-cart h3 { font-size: var(--font-md); margin: 0 0 14px; }
   .sales-cart-items { display: grid; gap: var(--space-3); list-style: none; padding: 0; margin: 0 0 14px; }
   .sales-cart-item { padding: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--surface); }
-  .sales-cart-item-heading { display: flex; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-1); }
-  .sales-cart-item-heading > strong:first-child { overflow-wrap: anywhere; min-width: 0; }
-  .sales-cart-item-heading > strong:last-child { white-space: nowrap; }
   .sales-cart-item > small { display: block; color: var(--text-muted); }
   .sales-cart-item-actions { display: flex; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
   .sales-cart-quantity { display: flex; align-items: center; gap: var(--space-4); }

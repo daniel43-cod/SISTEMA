@@ -1,0 +1,78 @@
+/* Nueva venta en el teléfono: carrito (rediseño móvil, pantalla 1 de la maqueta).
+   Solo estilos: la lógica sigue en SalesPage y MobileSaleCart. La PC no usa estas reglas. */
+
+@media (max-width: 800px) {
+  /* Sin panel exterior; la cabecera solo muestra "Ver cliente". */
+  .staff-shell-sales .staff-content .sales-card:has(.sales-cart-open) { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; }
+  .staff-shell-sales .sales-page .sales-card:has(.sales-cart-open) > .sales-heading { min-height: 0; margin: 0; padding-right: 0; }
+  .staff-shell-sales .sales-page .sales-entry.sales-cart-open { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+  /* Cabecera azul con el buscador a la par del botón de menú (☰). El buscador llega por el hueco
+     .staff-sales-search de StaffLayout; sin carrito (datos del cliente) la cabecera queda como siempre. */
+  .staff-sales-search:not(:has(.sales-cart-search)) { display: none; }
+  .staff-sales-search { min-width: 0; }
+  .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) {
+    grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2);
+    padding-inline: var(--space-2) var(--space-3); border-bottom: 0; box-shadow: none; background: var(--color-primary); color: #ffffff;
+  }
+  .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) .staff-menu-toggle { color: #ffffff; }
+  /* En el carrito no va la campana de avisos: el buscador usa ese espacio. */
+  .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) .cost-bell { display: none; }
+  .staff-sales-search .sales-cart-search { position: relative; margin: 0; padding: 0; background: transparent; }
+
+  /* Buscador blanco (en la cabecera, o arriba del carrito al preparar un pedido). */
+  :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input { flex: 1; width: auto; min-width: 0; min-height: 48px; padding: 0 52px 0 14px; border: 0; border-radius: var(--radius-card); background: var(--color-surface); font-size: var(--font-md); color: var(--color-text); }
+  .sales-page .sales-cart-open .sales-cart-search > input { border: 1px solid var(--color-border-input); }
+  :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0; }
+  /* Escanear: dentro del buscador, al extremo derecho (margen negativo: se monta sobre el campo).
+     Desaparece mientras hay texto escrito y vuelve al borrarlo. */
+  :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > .sales-cart-scan { position: relative; z-index: 1; flex: none; width: 40px; height: 40px; margin: 0 4px 0 calc(-44px - var(--space-2)); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-primary); }
+  :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input:not(:placeholder-shown) ~ .sales-cart-scan { display: none; }
+  /* Presentaciones visibles: botón blanco semitransparente sobre la cabecera azul. */
+  .staff-sales-search .sales-presentation-cart > summary { display: grid; place-items: center; width: 44px; height: 48px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-card); background: rgb(255 255 255 / .14); color: #ffffff; list-style: none; cursor: pointer; }
+  .staff-sales-search .sales-presentation-cart[open] > summary { background: var(--color-surface); color: var(--color-primary); }
+  .staff-sales-search .sales-presentation-cart > fieldset { color: var(--color-text); }
+
+
+  /* Título "CARRITO (3)" y el enlace "Ver catálogo". */
+  .sales-mobile-cart .sales-cart-title-row { margin-block: 0 var(--space-3); }
+  .sales-mobile-cart .sales-cart-title-row h3 { margin: 0; font-size: var(--font-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+  .sales-page .sales-mobile-cart button.sales-cart-catalog-button { min-height: 44px; padding: 0 var(--space-1); border: 0; background: transparent; color: var(--color-primary); font-size: var(--font-sm); font-weight: 600; box-shadow: none; }
+  .sales-mobile-cart > p { color: var(--color-text-muted); font-size: var(--font-sm); }
+
+  /* Productos: tarjetas. Arriba nombre, presentación y quitar; abajo cantidad, descuento y total. */
+  .sales-mobile-cart .sales-cart-items { gap: var(--space-3); margin: 0; }
+  .sales-mobile-cart .sales-cart-item { display: grid; gap: var(--space-3); padding: 14px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+  .sales-cart-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); }
+  .sales-cart-item-info { display: grid; gap: var(--space-1); min-width: 0; }
+  .sales-cart-item-name { font-size: var(--font-md); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .sales-cart-item-info > small { font-size: var(--font-sm); color: var(--color-text-secondary); }
+  .sales-page .sales-mobile-cart .sales-cart-remove { flex: none; width: 36px; height: 36px; margin: -6px -6px 0 0; padding: 0; border-radius: var(--radius-control); color: var(--color-text-muted); }
+  .sales-mobile-cart .sales-cart-item-actions { flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; }
+
+  /* Cantidad: un solo control "− 4 +". */
+  .sales-mobile-cart .sales-cart-quantity { flex: none; gap: 0; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); overflow: hidden; }
+  .sales-page .sales-mobile-cart .sales-cart-quantity > button.stepper-btn.stepper-btn { width: 44px; min-height: 44px; height: 44px; padding: 0; border: 0; border-radius: 0; background: var(--color-bg-subtle); color: var(--color-primary); font-size: var(--font-xl); }
+  .sales-mobile-cart .sales-cart-quantity > span { min-width: 44px; text-align: center; font-size: var(--font-md); font-weight: 700; }
+
+  /* A la derecha: total y, debajo, el descuento como texto ("Agregar descuento" / "Descuento Q 5.00").
+     Al tocarlo aparece el campo en el mismo lugar. */
+  .sales-cart-item-amounts { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); margin-left: auto; min-width: 0; }
+  .sales-cart-item-total { font-size: var(--font-md); font-weight: 700; white-space: nowrap; }
+  .sales-page .sales-mobile-cart button.sales-cart-discount-link { min-height: 32px; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: var(--font-xs); font-weight: 600; cursor: pointer; }
+  .sales-page .sales-mobile-cart button.sales-cart-discount-link.has-discount { color: var(--color-success); }
+  .sales-page .sales-mobile-cart .sales-cart-discount { display: flex; align-items: center; gap: var(--space-2); width: auto; margin: 0; font-size: var(--font-xs); color: var(--color-text-secondary); }
+  .sales-page .sales-mobile-cart .sales-cart-discount input { width: 84px; min-height: 36px; padding: 0 var(--space-2); border-color: var(--color-border-input); border-radius: var(--radius-control); text-align: right; }
+  .sales-mobile-cart .sales-cart-item > .sales-cart-stock { margin: 0 0 0 auto; }
+  .sales-mobile-cart .sales-cart-item > .sale-discount-error { margin: 0; }
+
+  /* Total y "Cobrar": barra fija abajo, sobre el menú del teléfono. */
+  .staff-shell-sales .sales-page .sales-fields:has(> .sales-entry.sales-cart-open) > .sales-mobile-summary {
+    position: fixed; top: auto; left: 0; right: 0; bottom: var(--staff-mobile-nav-height, 0px); z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); max-width: none; min-height: 0;
+    padding: var(--space-3) var(--space-4); border-top: 1px solid var(--color-border); background: var(--color-surface);
+  }
+  .staff-shell-sales .sales-page .sales-fields:has(> .sales-entry.sales-cart-open) > .sales-mobile-summary p { display: grid; gap: var(--space-1); margin: 0; font-size: var(--font-sm); color: var(--color-text-secondary); white-space: nowrap; }
+  .staff-shell-sales .sales-page .sales-fields:has(> .sales-entry.sales-cart-open) > .sales-mobile-summary strong { margin: 0; font-size: var(--font-xl); font-weight: 700; letter-spacing: -.01em; color: var(--color-text); }
+  .staff-shell-sales .sales-page .sales-fields:has(> .sales-entry.sales-cart-open) > .sales-mobile-summary button.sales-mobile-register-sale { min-height: 52px; padding: 0 var(--space-8); border-radius: var(--radius-card); font-size: var(--font-md); font-weight: 600; }
+}

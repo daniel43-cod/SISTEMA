@@ -20,9 +20,13 @@ type Props = {
   onRemove: (key: number) => void; onDiscount: (key: number, value: string) => void
   /** Control extra a la par del buscador (p. ej. "Presentaciones visibles"). */
   searchAction?: ReactNode
+  /** Si llega, el buscador se muestra ahí (cabecera del teléfono) en lugar de arriba del carrito. */
+  searchTarget?: HTMLElement | null
 }
-export function MobileSaleCart({ rows, options, isPresentationVisible, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido, searchAction }: Props) {
+export function MobileSaleCart({ rows, options, isPresentationVisible, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido, searchAction, searchTarget }: Props) {
   const [query, setQuery] = useState('')
+  /** Fila cuyo campo de descuento está abierto (solo pantalla). */
+  const [discountEditing, setDiscountEditing] = useState<number | null>(null)
   const [editor, setEditor] = useState<{ option: SaleOption; quantity: string; discount: string } | null>(null)
   const quantityInput = useRef<HTMLInputElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
@@ -103,7 +107,7 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
     }
   }
 
-  return <div className="sales-mobile-cart">
+  const searchBox = (
     <div className="sales-cart-search">
       <label className="sr-only" htmlFor={id}>Buscar producto o código</label>
       <input ref={searchInput} data-mobile-cart-search id={id} type="search" placeholder="Buscar producto o código" autoComplete="off"
@@ -141,6 +145,10 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
         </li>)}
       </ul>}
     </div>
+  )
+
+  return <div className="sales-mobile-cart">
+    {searchTarget ? createPortal(searchBox, searchTarget) : searchBox}
     {pending && <p role="status">Buscando código…</p>}
     {error && <p role="alert" className="sales-error">{error}</p>}
     {query.trim() && !matches.length && !pending && <Button variant="secondary" disabled={disabled} onClick={() => void searchCode()}>Buscar código</Button>}
@@ -178,7 +186,7 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
         }}>Listo</Button>
       </div>
     </fieldset></dialog>, document.body)}
-    <div className="sales-cart-title-row"><h3>Carrito ({selectedRows.length})</h3><Button variant="secondary" size="sm" className="sales-cart-catalog-button" disabled={disabled} onClick={onOpenCatalog}>Catálogo</Button></div>
+    <div className="sales-cart-title-row"><h3>Carrito ({selectedRows.length})</h3><Button variant="secondary" size="sm" className="sales-cart-catalog-button" disabled={disabled} onClick={onOpenCatalog}>Ver catálogo</Button></div>
     {!selectedRows.length && <p>Busca un producto para agregarlo.</p>}
     <ul className="sales-cart-items">
       {selectedRows.map(row => {
@@ -191,24 +199,37 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
           : item.selection!.product.id_producto === line.product.id_producto ? (Number(item.selection!.quantity) || 0) * item.selection!.presentation.unidades_equivalentes : 0), 0)
         const remaining = Math.max(0, line.product.stock - usedUnits)
         return <li key={row.key} className="sales-cart-item">
-          <SaleSurtidoBreakdown line={line}><div className="sales-cart-item-heading"><strong>{line.product.nombre}</strong><strong>{total === null ? 'Revisar' : money(total)}</strong></div></SaleSurtidoBreakdown>
-          <small>{line.presentation.presentacion} · {money(line.presentation.precio)} c/u</small>
+          <div className="sales-cart-item-top">
+            <div className="sales-cart-item-info">
+              <SaleSurtidoBreakdown line={line}><strong className="sales-cart-item-name">{line.product.nombre}</strong></SaleSurtidoBreakdown>
+              <small>{line.presentation.presentacion} · {money(line.presentation.precio)} c/u</small>
+            </div>
+            <button type="button" className="sales-cart-remove" disabled={disabled} aria-label={`Quitar ${line.product.nombre}`} onClick={() => onRemove(row.key)}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
+            </button>
+          </div>
           <div className="sales-cart-item-actions">
             <div className="sales-cart-quantity">
               <button className="stepper-btn" type="button" disabled={disabled || Number(line.quantity) <= 1} aria-label={`Reducir cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) - 1)}>−</button>
               <span aria-label="Cantidad">{line.quantity}</span>
               <button className="stepper-btn" type="button" disabled={disabled} aria-label={`Aumentar cantidad de ${line.product.nombre}`} onClick={() => onQuantity(row.key, Number(line.quantity) + 1)}>+</button>
             </div>
-            <label className="sales-cart-discount">Descuento (Q)
-              <input type="text" inputMode="decimal" value={line.discount ?? '0.00'} placeholder="0.00"
-                disabled={disabled} aria-label={`Descuento en quetzales de ${line.product.nombre}`}
-                aria-invalid={!!lineError} aria-describedby={lineError ? `${id}-discount-${row.key}` : undefined}
-                onChange={event => onDiscount(row.key, event.target.value)}
-                onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
-            </label>
-            <button type="button" className="sales-cart-remove" disabled={disabled} aria-label={`Quitar ${line.product.nombre}`} onClick={() => onRemove(row.key)}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
-            </button>
+            <div className="sales-cart-item-amounts">
+              <strong className="sales-cart-item-total">{total === null ? 'Revisar' : money(total)}</strong>
+              {/* Descuento como texto ("Agregar descuento" / "Descuento Q 5.00"); al tocarlo aparece el mismo campo de siempre. */}
+              {discountEditing === row.key || lineError ? <label className="sales-cart-discount">Descuento (Q)
+                <input type="text" inputMode="decimal" value={line.discount ?? '0.00'} placeholder="0.00" autoFocus={discountEditing === row.key}
+                  disabled={disabled} aria-label={`Descuento en quetzales de ${line.product.nombre}`}
+                  aria-invalid={!!lineError} aria-describedby={lineError ? `${id}-discount-${row.key}` : undefined}
+                  onChange={event => onDiscount(row.key, event.target.value)}
+                  onBlur={() => setDiscountEditing(current => current === row.key ? null : current)}
+                  onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() } }} />
+              </label> : <button type="button" className={`sales-cart-discount-link${Number(line.discount) > 0 ? ' has-discount' : ''}`} disabled={disabled}
+                aria-label={Number(line.discount) > 0 ? `Cambiar descuento de ${line.product.nombre}` : `Agregar descuento a ${line.product.nombre}`}
+                onClick={() => setDiscountEditing(row.key)}>
+                {Number(line.discount) > 0 ? `Descuento ${money(Number(line.discount))}` : 'Agregar descuento'}
+              </button>}
+            </div>
           </div>
           {lineError && <small id={`${id}-discount-${row.key}`} className="sale-discount-error" role="alert">{lineError}</small>}
           {!line.product.id_surtido && remaining <= line.presentation.unidades_equivalentes * 3 && <small className="sales-cart-stock">Quedan {remaining} uds</small>}

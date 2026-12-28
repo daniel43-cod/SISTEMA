@@ -71,6 +71,7 @@ export function StaffLayout() {
   const accountPanelId = useId()
   const [cashHeaderTarget, setCashHeaderTarget] = useState<HTMLDivElement | null>(null)
   const [saleToolbarTarget, setSaleToolbarTarget] = useState<HTMLDivElement | null>(null)
+  const [salesSearchTarget, setSalesSearchTarget] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!accountOpen) return
@@ -188,6 +189,7 @@ export function StaffLayout() {
           </div>}
           {current.id === 'listado-ventas' && <div className="staff-sale-mobile-toolbar" ref={setSaleToolbarTarget} />}
           {current.id === 'caja' && <div className="cash-header-data" ref={setCashHeaderTarget} />}
+          {current.id === 'ventas' && <div className="staff-sales-search" ref={setSalesSearchTarget} hidden={menuOpen} />}
           <div id="staff-inventory-search" hidden={current.id !== 'inventario' || menuOpen} />
           <div id="staff-product-search" hidden={current.id !== 'productos' || menuOpen} />
           {!desktop && costBell}
@@ -196,7 +198,7 @@ export function StaffLayout() {
 
           {items.filter(item => visited.includes(item.id) || item.id === current.id).map(item => (
             <Activity key={session.user.id + ':' + session.user.role + ':' + item.id} mode={item.id === current.id ? 'visible' : 'hidden'}>
-              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
+              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} searchTarget={desktop ? null : salesSearchTarget} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
             <span className="staff-empty-icon"><NavigationIcon section={item.id} /></span>
             <h2 id="staff-empty-title">{item.label} estará disponible próximamente</h2>
             <p>Por ahora, las operaciones de esta sección aún no están habilitadas.</p>

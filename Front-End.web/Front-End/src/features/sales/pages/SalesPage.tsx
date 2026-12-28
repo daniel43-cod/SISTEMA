@@ -22,6 +22,7 @@ import { cashCents, saleLineTotal, saleTotals } from '../utils/saleValidation'
 import type { SaleLine, SaleProduct } from '../utils/saleValidation'
 import './SalesPage.css'
 import './SaleCustomerMobile.css'
+import './SaleCartMobile.css'
 import type { OrderDetail } from '../../orders/api/ordersApi'
 import { confirmOrderSale } from '../../orders/api/ordersApi'
 import { createOperationId } from '../utils/operationId'
@@ -35,8 +36,10 @@ function formatSalePhone(value: string): string {
   return digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits
 }
 
-export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
+export function SalesPage({ order, onCancelOrder, onOrderConfirmed, searchTarget }: {
   order?: OrderDetail; onCancelOrder?: () => void; onOrderConfirmed?: () => void
+  /** Hueco de la cabecera (teléfono): el buscador del carrito va a la par del botón de menú. */
+  searchTarget?: HTMLDivElement | null
 } = {}) {
   const seeded = useRef(false)
   const paymentDialogRef = useRef<HTMLDialogElement>(null)
@@ -235,7 +238,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     setMobileCartVisible(true)
     requestAnimationFrame(() => {
       entryRef.current?.scrollTo({ top: 0 })
-      entryRef.current?.querySelector<HTMLInputElement>('[data-mobile-cart-search]')?.focus()
+      // El buscador puede estar en la cabecera (teléfono), fuera del carrito.
+      document.querySelector<HTMLInputElement>('[data-mobile-cart-search]')?.focus()
     })
   }
   function chooseCartProduct(option: SaleOption, quantity: string, discount: string) {
@@ -499,6 +503,13 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           </fieldset>
   )
   const customerStep = !mobileCartVisible && mobileProductKey === null && !order
+  function showCustomerStep() {
+    setMobileCartVisible(false)
+    setMobileProductKey(null)
+    setCustomerCollapsed(false)
+    productsInView.current = false
+    entryRef.current?.scrollTo({ top: 0 })
+  }
   const presentationPreferences = (className: string, compact = false) => <details className={`sales-presentation-preferences ${className}`}>
     <summary title={compact ? 'Presentaciones visibles' : undefined}>{compact
       ? <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg><span className="sr-only">Presentaciones visibles</span></>
@@ -531,13 +542,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     <section className="sales-card" aria-labelledby="sale-title">
       <div className="sales-heading"><h2 id="sale-title">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</h2>
         {!customerStep && <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
-          disabled={pending} onClick={() => {
-            setMobileCartVisible(false)
-            setMobileProductKey(null)
-            setCustomerCollapsed(false)
-            productsInView.current = false
-            entryRef.current?.scrollTo({ top: 0 })
-          }}>Ver cliente</Button>}
+          disabled={pending} onClick={showCustomerStep}>Ver cliente</Button>}
         {order && <Button variant="secondary" disabled={pending} onClick={onCancelOrder}>Volver a pedidos</Button>}<div className="sales-heading-actions"><div className="sales-catalog-access"><Button variant="secondary" disabled={blocked || productPending}
             aria-expanded={catalogOpen} onClick={() => setCatalogOpen(true)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" /></svg>
@@ -574,6 +579,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
               onOpenCatalog={() => setCatalogOpen(true)} onChoose={chooseCartProduct}
               onQuantity={changeCartQuantity} onRemove={removeRow} onDiscount={changeCartDiscount}
               searchAction={!order && presentationNames.length > 0 ? presentationPreferences('sales-presentation-cart', true) : undefined}
+              searchTarget={!order && mobileCartVisible && mobileProductKey === null && !catalogOpen ? searchTarget : null}
               />
 
           </div>
