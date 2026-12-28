@@ -3,7 +3,8 @@
 
 @media (max-width: 800px) {
   /* Barra de arriba: la misma (☰, «Ventas», buscar y filtros), solo con fondo azul y todo en blanco. */
-  .staff-shell-sale-list .staff-header { background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  /* .staff-shell doble: en el paquete de producción StaffLayout.css va después y lo dejaba transparente. */
+  .staff-shell.staff-shell-sale-list .staff-header { background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
   .staff-shell-sale-list .staff-header .staff-menu-toggle { color: #ffffff; }
   .staff-shell-sale-list .staff-header .sale-mobile-toolbar h2 { color: #ffffff; }
   .staff-shell-sale-list .staff-header .sale-mobile-toolbar button.sale-mobile-icon { color: #ffffff; }
@@ -131,4 +132,10 @@
   .sales-page.sale-view-dialog .sale-detail-title-row button.sale-mobile-detail-share-icon { display: grid; place-items: center; flex: none; width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: 0; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-success); color: #ffffff; }
   .sales-page.sale-view-dialog .sale-detail-title-row button.sale-mobile-detail-share-icon svg { width: 22px; height: 22px; }
   .sales-page.sale-view-dialog .sale-detail-title-row button.sale-mobile-detail-share-icon:focus-visible { outline: 2px solid var(--color-success); outline-offset: 2px; }
+}
+
+/* Campana de avisos en blanco sobre las barras azules (Ventas y Nueva venta); su CSS la pone gris. */
+@media (max-width: 800px) {
+  .staff-shell:is(.staff-shell-sale-list, .staff-shell-sales) .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell:is(.staff-shell-sale-list, .staff-shell-sales) .staff-header .cost-bell:focus-visible { outline-color: #ffffff; }
 }
