@@ -97,13 +97,14 @@ export function ClientSaleDetails({ sale, clientName, token, fail, onClose }: { 
     </section>
   </dialog>
     {sharing && <WhatsAppReceiptDialog saleId={sale.idVenta} mode="historial" showCertification={false} onClose={() => setSharing(false)} />}
-    {paymentsOpen && <ClientPayments saleId={sale.idVenta} clientName={clientName} onClose={() => setPaymentsOpen(false)} />}
+    {paymentsOpen && <ClientPayments sale={sale} desktop={desktop} clientName={clientName} onClose={() => setPaymentsOpen(false)} />}
     {printing && <TicketPosDialog saleId={sale.idVenta} token={token} onClose={() => setPrinting(false)} onUnauthorized={() => { fail(new ApiError('La sesión ya no es válida.', 401)); setPrinting(false) }} />}
   </>, document.body)
 }
 
-function ClientPayments({ saleId, clientName, onClose }: { saleId: number; clientName: string; onClose: () => void }) {
+function ClientPayments({ sale, desktop, clientName, onClose }: { sale: ClientSale; desktop: boolean; clientName: string; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const [shareTarget, setShareTarget] = useState<HTMLSpanElement | null>(null)
   useEffect(() => {
     const previous = document.activeElement
     const panel = dialog.current
@@ -112,8 +113,12 @@ function ClientPayments({ saleId, clientName, onClose }: { saleId: number; clien
   }, [])
   return <dialog ref={dialog} className="sales-page sale-list-page sale-payment-dialog sale-abono-dialog" aria-labelledby="client-payments-title" onCancel={onClose}>
     <section className="sales-card sale-payment">
-      <div className="sale-detail-title-row"><h2 id="client-payments-title">{clientName}</h2><button type="button" className="sale-detail-close icon-btn" aria-label="Cerrar pagos" onClick={onClose}>×</button></div>
-      <SalePaymentsHistory saleId={saleId} />
+      {/* Teléfono: la misma hoja de Pagos que en Ventas (sin abonar, como antes). La PC no cambia. */}
+      {!desktop && <span className="sale-detail-handle" aria-hidden="true" />}
+      <div className="sale-detail-title-row"><h2 id="client-payments-title">{desktop ? clientName : <>Pagos<span className="sale-abono-mobile-client">{clientName}</span></>}</h2>
+        {!desktop && <span className="sale-payments-header-share" ref={setShareTarget} />}
+        <button type="button" className="sale-detail-close icon-btn" aria-label="Cerrar pagos" onClick={onClose}>×</button></div>
+      <SalePaymentsHistory saleId={sale.idVenta} mobileShareTarget={!desktop ? shareTarget : null} mobileSummary={{ total: sale.total, pagado: sale.pagado, saldo: sale.saldo }} />
     </section>
   </dialog>
 }

@@ -1,0 +1,76 @@
+/* Pagos y abono en el teléfono (Ventas, Cuentas y Clientes). La PC no cambia.
+   Pagos: hoja inferior, resumen con barra de avance, pagos compactos y botón abajo.
+   Abono: sin tarjeta interna, saldo grande, «Pagar todo» y aviso de lo que quedará. */
+.sale-abono-mobile-client, .sale-abono-mobile-helpers { display: none; }
+@media (max-width: 800px) {
+  /* Hoja inferior. */
+  dialog.sale-payment-dialog.sale-abono-dialog { inset: auto 0 0 0; width: 100vw; max-width: 100vw; max-height: calc(100dvh - 48px); margin: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 32px #0f172a33; }
+  dialog.sale-payment-dialog.sale-abono-dialog[open] { display: flex; flex-direction: column; overflow: hidden; }
+  .sale-abono-dialog > .sale-payment { display: flex; flex-direction: column; min-height: 0; max-height: calc(100dvh - 48px); margin: 0; padding: var(--space-2) var(--space-6) 0; border: 0; border-radius: 20px 20px 0 0; box-sizing: border-box; overflow: hidden; }
+  .sale-abono-dialog > .sale-payment > .sale-detail-handle { display: block; flex-shrink: 0; width: 40px; height: 4px; margin: 0 auto var(--space-4); border-radius: 2px; background: var(--color-border-strong); }
+
+  /* Encabezado: «Pagos» grande, cliente debajo; WhatsApp en círculo verde y × en círculo gris. */
+  .sale-abono-dialog .sale-payment > .sale-detail-title-row { flex-shrink: 0; padding-right: 100px; margin-bottom: var(--space-4); }
+  .sale-abono-dialog .sale-payment > .sale-detail-title-row #sale-abono-title,
+  .sale-abono-dialog .sale-payment > .sale-detail-title-row #client-payments-title { display: grid; gap: var(--space-1); margin: 0; font-size: var(--font-xl); font-weight: 700; line-height: 1.25; color: var(--color-text); }
+  .sale-abono-dialog .sale-abono-mobile-client { display: block; font-size: var(--font-sm); font-weight: 400; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+  .sales-page.sale-abono-dialog .sale-payment > .sale-detail-title-row button.sale-detail-close { width: 40px; min-height: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-xl); }
+  .sale-abono-dialog .sale-payments-header-share { right: 48px; }
+  .sales-page.sale-abono-dialog .sale-payments-header-share .wa-send-button { width: 40px; min-width: 40px; height: 40px; min-height: 40px; border-radius: var(--radius-pill); background: var(--color-success); color: #ffffff; }
+  .sales-page.sale-abono-dialog .sale-payments-header-share .wa-send-button:disabled { opacity: .45; }
+  .sales-page.sale-abono-dialog .sale-payments-header-share .wa-send-button svg { width: 22px; height: 22px; }
+
+  /* El formulario no se muestra dentro de Pagos: se abre con «Registrar abono». */
+  .sale-abono-dialog .sale-abono-form:not(.is-mobile-payment-open) { display: none; }
+
+  /* Historial: ocupa el espacio y solo la lista se desplaza; también se ve sin pagos. */
+  .sale-payments-history.is-mobile-sheet { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+  .sale-payments-history.is-mobile-sheet.is-empty { display: flex; }
+  .sale-payments-history.is-mobile-sheet > * { flex-shrink: 0; }
+
+  /* Resumen: Total, Pagado y Saldo con barra de avance. */
+  .payment-mobile-summary { display: grid; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-4); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-bg); }
+  .payment-mobile-summary dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+  .payment-mobile-summary dl > div { display: grid; gap: var(--space-1); min-width: 0; }
+  .payment-mobile-summary dl > div + div { padding-left: var(--space-3); border-left: 1px solid var(--color-border); }
+  .payment-mobile-summary dt { font-size: var(--font-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+  .payment-mobile-summary dd { margin: 0; font-size: var(--font-md); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-text); overflow-wrap: anywhere; }
+  .payment-mobile-summary .is-paid dd, .payment-mobile-summary .is-clear dd { color: var(--color-success); }
+  .payment-mobile-summary .is-due dd { color: var(--color-warning); }
+  .payment-mobile-progress { height: 8px; overflow: hidden; border-radius: 4px; background: var(--color-border); }
+  .payment-mobile-progress > span { display: block; height: 100%; border-radius: 4px; background: var(--color-success); }
+
+  /* Encabezado de la lista en pequeño, como «Productos» en el detalle. */
+  .sale-payments-history.is-mobile-sheet .payment-history-heading { display: flex; justify-content: space-between; gap: var(--space-3); margin: 0 0 var(--space-1); }
+  .sale-payments-history.is-mobile-sheet .payment-history-heading h3,
+  .sale-payments-history.is-mobile-sheet .payment-history-count { margin: 0; font-size: var(--font-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+  .sale-payments-history.is-mobile-sheet .payment-history-empty { margin: var(--space-3) 0 var(--space-4); color: var(--color-text-muted); font-size: var(--font-sm); }
+
+  /* Un pago por fila: fecha, método · usuario y observación; monto en verde a la derecha. */
+  .payment-mobile-list { flex: 1 1 auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior-y: contain; list-style: none; }
+  .payment-mobile-list > li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+  .payment-mobile-list > li:last-child { border-bottom: 0; }
+  .payment-mobile-text { display: grid; gap: var(--space-1); min-width: 0; }
+  .payment-mobile-text > strong { font-size: var(--font-md); font-weight: 600; color: var(--color-text); }
+  .payment-mobile-text > span { font-size: var(--font-sm); color: var(--color-text-secondary); }
+  .payment-mobile-text > small { font-size: var(--font-sm); color: var(--color-text-muted); overflow-wrap: anywhere; }
+  .payment-mobile-amount { flex: none; font-size: var(--font-md); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-success); white-space: nowrap; }
+
+  /* Abajo: «Registrar abono» a todo lo ancho, o «✓ Pagada». */
+  .payment-mobile-footer { margin: 0 calc(-1 * var(--space-6)); padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .sales-page .payment-mobile-footer button.btn.payment-mobile-register { width: 100%; min-height: 52px; margin: 0; border-radius: var(--radius-card); font-size: var(--font-md); font-weight: 600; }
+  .payment-mobile-paid { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 0; border: 1px solid var(--color-success-border); border-radius: var(--radius-card); background: var(--color-success-soft); color: var(--color-success); font-size: var(--font-md); font-weight: 600; }
+
+  /* Ventana de abono: sin tarjeta dentro de la tarjeta; saldo grande arriba. */
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-form { padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-mobile-form-heading { display: grid; gap: var(--space-1); line-height: 1.3; }
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-mobile-form-heading > strong { font-size: var(--font-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-mobile-form-heading .sale-abono-mobile-balance { justify-self: start; padding: 0; border-radius: 0; background: transparent; color: var(--color-text-secondary); font-size: var(--font-sm); font-weight: 400; }
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-mobile-form-heading .sale-abono-mobile-balance strong { font-size: 32px; font-weight: 800; color: var(--color-warning); }
+  /* Monto más grande. */
+  .mobile-abono-overlay.sale-abono-overlay .sale-payment-fields label:first-child input { min-height: 56px; font-size: var(--font-xl); font-weight: 700; font-variant-numeric: tabular-nums; }
+  /* «Pagar todo» y lo que quedará. */
+  .mobile-abono-overlay.sale-abono-overlay .sale-abono-mobile-helpers { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin-top: calc(-1 * var(--space-2)); }
+  .sales-page.sale-abono-overlay button.sale-abono-fill { min-height: 40px; margin: 0; padding: 0 var(--space-3); border: 1px solid var(--color-primary-border); border-radius: var(--radius-pill); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--font-sm); font-weight: 600; }
+  .sale-abono-remaining { margin: 0; font-size: var(--font-sm); font-weight: 600; color: var(--color-text-secondary); }
+}

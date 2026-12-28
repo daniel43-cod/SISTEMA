@@ -4,6 +4,7 @@ import { salePaymentIssues } from '../utils/salePaymentValidation'
 import { MobileAbonoDialog } from '../../../shared/ui/MobileAbonoDialog'
 import { TicketPosDialog } from '../components/TicketPosDialog'
 import { SalePaymentsHistory } from '../components/SalePaymentsHistory'
+import './SalePaymentsMobile.css'
 import { SaleDetailSurtido } from '../components/SaleDetailSurtido'
 import { createPortal } from 'react-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -83,6 +84,10 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const [paymentAttempted, setPaymentAttempted] = useState(false)
+  // Teléfono: solo muestra cuánto quedaría con el monto escrito; la validación y el registro no cambian.
+  const typedCents = /^\d+(?:[.,]\d{1,2})?$/.test(amount.trim()) ? Math.round(Number(amount.trim().replace(',', '.')) * 100) : 0
+  const balanceCents = Math.round(sale.saldo_pendiente * 100)
+  const remainingText = typedCents > 0 && typedCents <= balanceCents ? (typedCents === balanceCents ? 'Queda pagada' : `Quedará: ${money.format((balanceCents - typedCents) / 100)}`) : ''
   const paymentIssues = paymentAttempted && !pendingPayment.current ? salePaymentIssues(amount, note, sale.saldo_pendiente) : {}
   const [uncertain, setUncertain] = useState(!!pending)
   useEffect(() => {
@@ -275,17 +280,24 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
   {paymentOpen && <dialog ref={paymentDialog} className="sales-page sale-list-page sale-payment-dialog sale-abono-dialog"
     aria-labelledby="sale-abono-title" onCancel={event => { event.preventDefault(); if (!busy.current) setPaymentOpen(false) }}>
     <section className="sales-card sale-payment">
-      <div className="sale-detail-title-row"><h2 id="sale-abono-title" ref={paymentHeading} tabIndex={-1}><span className="sale-abono-title-prefix">{sale.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'} · </span>{sale.cliente}</h2>
+      {/* Teléfono: hoja inferior con «Pagos» y el cliente debajo; el saldo va en la tarjeta de resumen. La PC no cambia. */}
+      {!desktopView && <span className="sale-detail-handle" aria-hidden="true" />}
+      <div className="sale-detail-title-row"><h2 id="sale-abono-title" ref={paymentHeading} tabIndex={-1}>{desktopView ? <><span className="sale-abono-title-prefix">{sale.saldo_pendiente > 0 ? 'Abonar' : 'Pagos'} · </span>{sale.cliente}</> : <>Pagos<span className="sale-abono-mobile-client">{sale.cliente}</span></>}</h2>
         {!desktopView && <span className="sale-payments-header-share" ref={setPaymentShareTarget} />}
         <button type="button" className="sale-detail-close icon-btn" disabled={saving} onClick={() => setPaymentOpen(false)} aria-label="Cerrar pagos">×</button>
       </div>
-      <p>Saldo pendiente: <strong>{money.format(sale.saldo_pendiente)}</strong></p>
+      {desktopView && <p>Saldo pendiente: <strong>{money.format(sale.saldo_pendiente)}</strong></p>}
     <SalePaymentsHistory saleId={sale.id_ventas} onHasPaymentsChange={setHasPayments} mobileShareTarget={!desktopView ? paymentShareTarget : null}
-      mobileAction={(sale.saldo_pendiente > 0 || uncertain) && <Button variant="primary" disabled={saving || (!uncertain && (loading || !!detailError))} onClick={() => setMobilePaymentOpen(true)}>Pagar</Button>} />
-    {(sale.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={sale.cliente} busy={saving} className="sales-page sale-list-page" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form noValidate id={`sale-abono-form-${sale.id_ventas}`} className={`sale-abono-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
+      mobileSummary={{ total: sale.total, pagado: Math.max(0, Math.round((sale.total - sale.saldo_pendiente) * 100) / 100), saldo: sale.saldo_pendiente }}
+      mobileAction={(sale.saldo_pendiente > 0 || uncertain) && <Button variant="primary" className="payment-mobile-register" disabled={saving || (!uncertain && (loading || !!detailError))} onClick={() => setMobilePaymentOpen(true)}>Registrar abono</Button>} />
+    {(sale.saldo_pendiente > 0 || uncertain) && <MobileAbonoDialog active={mobilePaymentOpen} title={sale.cliente} busy={saving} className="sales-page sale-list-page sale-abono-overlay" onClose={() => { if (!busy.current) setMobilePaymentOpen(false) }}><form noValidate id={`sale-abono-form-${sale.id_ventas}`} className={`sale-abono-form${hasPayments ? ' payment-form-has-history' : ''}${mobilePaymentOpen ? ' is-mobile-payment-open' : ''}`} onSubmit={submit}>
       <fieldset className="sales-fields" disabled={saving || uncertain || loading || !!detailError}>
         <legend className="sale-abono-form-legend">Registrar abono en efectivo</legend><div className="sale-abono-mobile-form-heading"><strong>Registrar abono</strong><span className="sale-abono-mobile-balance">Saldo: <strong>{money.format(sale.saldo_pendiente)}</strong></span></div><div className="sale-payment-fields">
           <label>Monto (Q)<input ref={paymentAmount} inputMode="decimal" value={amount} aria-invalid={!!paymentIssues.amount} aria-describedby={paymentIssues.amount ? `sale-abono-amount-error-${sale.id_ventas}` : undefined} onChange={event => setAmount(event.target.value)} required maxLength={12} placeholder="0.00" />{paymentIssues.amount && <span className="sale-payment-field-error" id={`sale-abono-amount-error-${sale.id_ventas}`} role="alert">{paymentIssues.amount}</span>}</label>
+          {!desktopView && <div className="sale-abono-mobile-helpers">
+            <button type="button" className="sale-abono-fill" onClick={() => setAmount(sale.saldo_pendiente.toFixed(2))}>Pagar todo ({money.format(sale.saldo_pendiente)})</button>
+            {remainingText && <p className="sale-abono-remaining" aria-live="polite">{remainingText}</p>}
+          </div>}
           <label>Observación<input ref={paymentNote} value={note} aria-invalid={!!paymentIssues.note} aria-describedby={paymentIssues.note ? `sale-abono-note-error-${sale.id_ventas}` : undefined} onChange={event => setNote(event.target.value)} maxLength={100} />{paymentIssues.note && <span className="sale-payment-field-error" id={`sale-abono-note-error-${sale.id_ventas}`} role="alert">{paymentIssues.note}</span>}</label>
         </div><Button variant="primary" className="payment-inline-submit" type="submit">{saving ? 'Registrando abono…' : 'Registrar abono'}</Button>
       </fieldset>
