@@ -30,6 +30,9 @@ public sealed class ProductoInventarioService(SistemaDbContext context)
             consulta = consulta.Where(p => p.Stock > 0 && p.StockMinimo.HasValue && p.Stock < p.StockMinimo.Value);
         if (filtro.EstadoStock == "agotado")
             consulta = consulta.Where(p => (p.Stock ?? 0) == 0);
+        // Por reponer: los agotados y los de stock bajo juntos (para armar la lista de compra).
+        if (filtro.EstadoStock == "reponer")
+            consulta = consulta.Where(p => (p.Stock ?? 0) == 0 || (p.Stock > 0 && p.StockMinimo.HasValue && p.Stock < p.StockMinimo.Value));
 
         // Resume todos los productos filtrados, antes de Skip/Take.
         var resumen = await consulta.GroupBy(_ => 1).Select(g => new

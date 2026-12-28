@@ -51,7 +51,7 @@ namespace API_SISTEMA.Controllers
             [FromQuery, StringLength(100)] string? texto = null,
             [FromQuery, Range(1, int.MaxValue)] int? idMarca = null,
             [FromQuery, Range(1, int.MaxValue)] int? idCategoria = null,
-            [FromQuery, RegularExpression("^(bajo|agotado)$")] string? estadoStock = null,
+            [FromQuery, RegularExpression("^(bajo|agotado|reponer)$")] string? estadoStock = null,
             CancellationToken cancellationToken = default)
         {
             var filtro = new ProductoConsultaDto

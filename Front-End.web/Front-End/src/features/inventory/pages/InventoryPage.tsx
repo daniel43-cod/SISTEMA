@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom'
 import { loadCatalogLookups } from '../../catalog-lookups/api/catalogLookupsApi'
 import type { CatalogLookups } from '../../catalog-lookups/api/catalogLookupsApi'
 import { clearCatalogLookupCache } from '../../../shared/cache/catalogLookupCache'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
@@ -11,11 +11,14 @@ import { filterProductNames } from '../../products/api/searchProducts'
 import { listInventory } from '../api/inventoryApi'
 import type { InventoryPageData } from '../api/inventoryApi'
 import './InventoryPage.css'
+import { RestockListDialog } from '../components/RestockListDialog'
 import { Button } from '../../../shared/ui/Button'
 
 const totalMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 6 })
 const desktopUnitMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 4 })
+
+type StockFilter = '' | 'bajo' | 'agotado' | 'reponer'
 
 // Pedido externo (aviso de stock) para abrir Inventario buscando un producto; key distingue clics repetidos.
 export type InventorySearchRequest = { text: string; key: number }
@@ -23,7 +26,9 @@ export type InventorySearchRequest = { text: string; key: number }
 export function InventoryPage({ searchRequest }: { searchRequest?: InventorySearchRequest | null }) {
   const { session, logout } = useAuth()
   const [totalVisible, setTotalVisible] = useState(false)
-  const [stockFilter, setStockFilter] = useState<'' | 'bajo' | 'agotado'>('')
+  const [stockFilter, setStockFilter] = useState<StockFilter>('')
+  const [restockOpen, setRestockOpen] = useState(false)
+  const [draftStock, setDraftStock] = useState<StockFilter>('')
   const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 800px)').matches)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [draftCategory, setDraftCategory] = useState('')
@@ -82,7 +87,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
     if (!token || !allowed) return
     const controller = new AbortController()
     setLoading(true); setError(''); setData(null)
-    void listInventory(page, text, token, controller.signal, { idCategoria: categoryId, idMarca: brandId, estadoStock: isMobile ? undefined : stockFilter }).then(result => {
+    void listInventory(page, text, token, controller.signal, { idCategoria: categoryId, idMarca: brandId, estadoStock: stockFilter || undefined }).then(result => {
       if (!controller.signal.aborted) setData(result)
     }).catch(failure => {
       if (controller.signal.aborted) return
@@ -90,7 +95,8 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
       else setError(failure instanceof Error ? failure.message : 'No se pudo cargar el inventario.')
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [token, allowed, page, text, categoryId, brandId, revision, logout, stockFilter, isMobile])
+  }, [token, allowed, page, text, categoryId, brandId, revision, logout, stockFilter])
+  const restockUnauthorized = useCallback(() => { setRestockOpen(false); logout('La sesión ya no es válida.') }, [logout])
 
   // Cada pedido se aplica una sola vez. Se quitan los demás filtros para que el producto buscado no quede oculto.
   const [appliedSearch, setAppliedSearch] = useState<number>()
@@ -143,19 +149,20 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
           <option value="">Todas</option>{lookups.brands.filter(b => !categoryId || b.idCategoria === categoryId).map(b => <option key={b.idMarca} value={b.idMarca}>{b.nombre}</option>)}</select></label>
       </>}
       {!isMobile && <label>Existencia<select value={stockFilter} onChange={e => {
-        setStockFilter(e.target.value as '' | 'bajo' | 'agotado'); setPage(1)
+        setStockFilter(e.target.value as StockFilter); setPage(1)
       }}>
         <option value="">Todos</option>
         <option value="bajo">Stock bajo</option>
         <option value="agotado">Agotados</option>
+        <option value="reponer">Por reponer</option>
       </select></label>}
       {!isMobile && <RefreshButton loading={loading || names.loading || lookupLoading} label="Actualizar inventario"
         onClick={() => { clearCatalogLookupCache(); setRevision(value => value + 1) }} />}
       {isMobile && <button type="button" className="inventory-filter-button" aria-label="Abrir filtros de inventario" aria-haspopup="dialog" onClick={() => {
-        setDraftCategory(categoryId ? String(categoryId) : ''); setDraftBrand(brandId ? String(brandId) : ''); setFiltersOpen(true)
+        setDraftCategory(categoryId ? String(categoryId) : ''); setDraftBrand(brandId ? String(brandId) : ''); setDraftStock(stockFilter); setFiltersOpen(true)
       }}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 5h18M6 11h12M9 17h6" /></svg>
-        <span>{Number(!!categoryId) + Number(!!brandId)}</span>
+        <span>{Number(!!categoryId) + Number(!!brandId) + Number(!!stockFilter)}</span>
       </button>}    </div>
   )
   const pagination = <nav className="inventory-pagination" aria-label="Páginas de inventario">
@@ -176,12 +183,15 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
         if (draftBrand && event.target.value && !lookups.brands.some(brand => brand.idMarca === Number(draftBrand) && brand.idCategoria === Number(event.target.value))) setDraftBrand('')
       }}><option value="">Todas</option>{lookups.categories.map(category => <option key={category.idCategoria} value={category.idCategoria}>{category.nombre}</option>)}</select></label>
       <label>Marca<select value={draftBrand} disabled={lookupLoading || !!lookupError} onChange={event => setDraftBrand(event.target.value)}><option value="">Todas</option>{lookups.brands.filter(brand => !draftCategory || brand.idCategoria === Number(draftCategory)).map(brand => <option key={brand.idMarca} value={brand.idMarca}>{brand.nombre}</option>)}</select></label>
-      <div className="inventory-filter-actions"><Button variant="secondary" onClick={() => { setDraftCategory(''); setDraftBrand('') }}>Limpiar</Button><Button variant="primary" disabled={lookupLoading || !!lookupError} onClick={() => {
-        setCategoryId(draftCategory ? Number(draftCategory) : undefined); setBrandId(draftBrand ? Number(draftBrand) : undefined)
+      <label>Existencia<select value={draftStock} onChange={event => setDraftStock(event.target.value as StockFilter)}>
+        <option value="">Todos</option><option value="bajo">Stock bajo</option><option value="agotado">Agotados</option><option value="reponer">Por reponer</option></select></label>
+      <div className="inventory-filter-actions"><Button variant="secondary" onClick={() => { setDraftCategory(''); setDraftBrand(''); setDraftStock('') }}>Limpiar</Button><Button variant="primary" disabled={lookupLoading || !!lookupError} onClick={() => {
+        setCategoryId(draftCategory ? Number(draftCategory) : undefined); setBrandId(draftBrand ? Number(draftBrand) : undefined); setStockFilter(draftStock)
         setPage(1); setFiltersOpen(false)
       }}>Aplicar</Button></div>
     </dialog>, document.body)}
     {toolbar}
+    {restockOpen && token && <RestockListDialog token={token} filters={{ texto: text, idCategoria: categoryId, idMarca: brandId }} onClose={() => setRestockOpen(false)} onUnauthorized={restockUnauthorized} />}
     {loading ? <p role="status">Cargando inventario…</p> : error ? <div role="alert">
       <p>{error}</p><Button variant="secondary" onClick={() => setRevision(value => value + 1)}>Reintentar</Button>
     </div> : data && <>
@@ -224,6 +234,12 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
         </div>
       </div>
       </div>
+      {/* Por reponer (stock bajo y agotados): botón para armar y compartir la lista de compra. */}
+      {stockFilter === 'reponer' && data.total > 0 && <div className="inventory-restock-bar">
+        <p><strong>{data.total}</strong> {data.total === 1 ? 'producto por reponer' : 'productos por reponer'}</p>
+        <button type="button" className="inventory-restock-open" aria-haspopup="dialog" onClick={() => setRestockOpen(true)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 5h10M9 12h10M9 19h10M4 5h.01M4 12h.01M4 19h.01" /></svg>Lista de compra</button>
+      </div>}
       {data.items.length ? <div className="inventory-table-scroll" role="region" aria-label="Tabla de inventario" tabIndex={0}>
         <table>
           <caption className="sr-only">Existencias, costo promedio y valor del inventario por producto</caption>

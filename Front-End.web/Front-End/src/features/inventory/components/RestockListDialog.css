@@ -1,0 +1,54 @@
+/* Lista de compra (Inventario › Por reponer). PC: ventana centrada. Teléfono: hoja inferior. */
+dialog.restock-dialog { display: flex; flex-direction: column; box-sizing: border-box; width: min(600px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); margin: auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); box-shadow: 0 24px 64px #0f172a40; }
+dialog.restock-dialog:not([open]) { display: none; }
+.restock-dialog::backdrop { background: #0f172a66; }
+.restock-grip { display: none; }
+
+.restock-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); flex-shrink: 0; padding: var(--space-6) var(--space-6) var(--space-4); border-bottom: 1px solid var(--color-border); }
+.restock-header h2 { margin: 0; font-size: var(--font-xl); font-weight: 700; }
+.restock-header p { margin: var(--space-1) 0 0; font-size: var(--font-sm); color: var(--color-text-secondary); }
+.restock-dialog button.restock-close { display: grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-xl); cursor: pointer; }
+
+.restock-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 0 var(--space-6); }
+.restock-status { margin: var(--space-6) 0; color: var(--color-text-muted); }
+.restock-error { display: grid; justify-items: start; gap: var(--space-3); margin: var(--space-6) 0; }
+.restock-error p { margin: 0; }
+
+/* Cada producto: nombre y existencia, quitar a la derecha; debajo cantidad + presentación. */
+.restock-list { margin: 0; padding: 0; list-style: none; }
+.restock-list > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-2) var(--space-3); padding: var(--space-4) 0; border-bottom: 1px solid var(--color-border); }
+.restock-list > li:last-child { border-bottom: 0; }
+.restock-product { display: grid; gap: var(--space-1); min-width: 0; }
+.restock-product > strong { font-size: var(--font-md); font-weight: 600; overflow-wrap: anywhere; }
+.restock-stock { font-size: var(--font-sm); color: var(--color-warning); }
+.restock-stock.is-empty { color: var(--color-danger); font-weight: 600; }
+.restock-dialog button.restock-remove { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface); color: var(--color-text-muted); cursor: pointer; }
+.restock-dialog button.restock-remove:hover { border-color: var(--color-danger); color: var(--color-danger); }
+.restock-quantity { grid-column: 1 / -1; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: var(--space-2); }
+.restock-quantity input, .restock-quantity select { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-border-input); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-text); font: inherit; }
+.restock-quantity input { font-size: var(--font-md); font-weight: 700; font-variant-numeric: tabular-nums; text-align: center; }
+.restock-quantity input[aria-invalid='true'] { border-color: var(--color-danger); }
+.restock-loading { font-size: var(--font-sm); color: var(--color-text-muted); }
+.restock-dialog :is(input, select, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+
+/* Abajo: aviso y botones Copiar y WhatsApp. */
+.restock-actions { flex-shrink: 0; display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-6) calc(var(--space-4) + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.restock-hint { margin: 0; font-size: var(--font-xs); color: var(--color-text-muted); }
+.restock-actions > div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+.restock-actions button { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 48px; margin: 0; padding: 0 var(--space-3); border: 1px solid var(--color-border-input); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); font: inherit; font-weight: 600; cursor: pointer; }
+.restock-actions button.restock-whatsapp { border-color: var(--color-success); background: var(--color-success); color: #ffffff; }
+.restock-actions button:disabled { opacity: .5; cursor: default; }
+.restock-actions button svg { width: 20px; height: 20px; }
+
+@media (max-width: 800px) {
+  dialog.restock-dialog { inset: auto 0 0 0; width: 100vw; max-width: 100vw; max-height: calc(100dvh - 48px); margin: 0; border-radius: 20px 20px 0 0; box-shadow: 0 -8px 32px #0f172a33; }
+  .restock-grip { display: block; flex-shrink: 0; width: 40px; height: 4px; margin: var(--space-2) auto 0; border-radius: 2px; background: var(--color-border-strong); }
+  .restock-header { padding: var(--space-4) var(--space-6) var(--space-3); }
+}
+
+/* Barra «Por reponer» encima de la lista de Inventario, con el botón para armar la lista. */
+.inventory-restock-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-3); margin: 0 0 var(--space-4); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-warning-border); border-radius: var(--radius-card); background: var(--color-warning-soft); }
+.inventory-restock-bar p { margin: 0; font-size: var(--font-sm); color: var(--color-text); }
+.inventory-restock-bar p strong { color: var(--color-warning); }
+.inventory-page button.inventory-restock-open { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; margin: 0; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: #ffffff; font: inherit; font-weight: 600; cursor: pointer; }
+.inventory-page button.inventory-restock-open:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

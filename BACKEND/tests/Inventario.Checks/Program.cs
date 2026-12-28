@@ -32,6 +32,9 @@ Check(low.Total == 1 && low.ValorInventarioTotal == 500 && low.Items.Single().Id
     "Stock bajo excluye agotados y productos al mínimo; filtra antes de sumar");
 var empty = await service.Listar(new() { EstadoStock = "agotado" });
 Check(empty.Total == 1 && empty.Items.Single().IdProducto == 2 && empty.ValorInventarioTotal == 0, "Agotados con existencia cero");
+var restock = await service.Listar(new() { EstadoStock = "reponer" });
+Check(restock.Total == 2 && restock.Items.Select(i => i.IdProducto).Order().SequenceEqual(new[] { 1, 2 }) && restock.ValorInventarioTotal == 500,
+    "Por reponer junta stock bajo y agotados, sin los que están al mínimo o arriba");
 var filtered = await service.Listar(new() { Texto = "C", IdMarca = 1, IdCategoria = 1 });
 Check(filtered.TotalProductos == 1 && filtered.ProductosStockBajo == 0 && filtered.ProductosAgotados == 0 && filtered.ValorInventarioTotal == 40,
     "Tarjetas y barras respetan búsqueda, categoría y marca");
@@ -39,11 +42,11 @@ try { await service.Listar(new() { EstadoStock = "inventado" }); throw new Excep
 catch (ValidationException) { Console.WriteLine("OK Rechaza estados inválidos"); }
 var controller = new API_SISTEMA.Controllers.ProductosController(null!, null!, null!, null!,
     Microsoft.Extensions.Logging.Abstractions.NullLogger<API_SISTEMA.Controllers.ProductosController>.Instance);
-foreach (var estado in new[] { "agotado", "bajo" })
+foreach (var estado in new[] { "agotado", "bajo", "reponer" })
 {
     var response = await controller.ListarInventario(service, estadoStock: estado);
     var result = (response.Result as Microsoft.AspNetCore.Mvc.OkObjectResult)?.Value as API_SISTEMA.Dtos.Productos.ProductoInventarioPaginaDto;
-    Check(result?.Total == 1 && result.Items.Single().IdProducto == (estado == "agotado" ? 2 : 1),
+    Check(estado == "reponer" ? result?.Total == 2 : result?.Total == 1 && result.Items.Single().IdProducto == (estado == "agotado" ? 2 : 1),
         "Controlador recibe y reenvía estadoStock=" + estado);
 }
 var allResponse = await controller.ListarInventario(service);
@@ -51,7 +54,7 @@ Check(((allResponse.Result as Microsoft.AspNetCore.Mvc.OkObjectResult)?.Value as
     "Controlador sin estadoStock conserva todos los productos");
 var invalidResponse = await controller.ListarInventario(service, estadoStock: "invalido");
 Check(invalidResponse.Result is Microsoft.AspNetCore.Mvc.BadRequestObjectResult, "Controlador rechaza un estado desconocido");
-Console.WriteLine("11 comprobaciones de inventario aprobadas; SQLite temporal.");
+Console.WriteLine("12 comprobaciones de inventario aprobadas; SQLite temporal.");
 sealed class InventoryDb(DbContextOptions<SistemaDbContext> options) : SistemaDbContext(options)
 {
     protected override void OnModelCreating(ModelBuilder b)
