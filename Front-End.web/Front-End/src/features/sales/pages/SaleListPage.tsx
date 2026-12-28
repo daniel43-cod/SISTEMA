@@ -17,6 +17,7 @@ import type { SaleHistory } from '../api/salesApi'
 
 import './SalesPage.css'
 import './SaleListPage.css'
+import './SaleListMobile.css'
 import { Button } from '../../../shared/ui/Button'
 import { titleCase } from '../../../shared/text/titleCase'
 import { FEL_HABILITADO } from '../../../shared/config/features'
@@ -35,6 +36,8 @@ function SaleFelMark({ status, loading }: { status?: FelListStatus; loading: boo
 }
 const timeFormat = new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: true })
 const saleTime = (value: string) => Number.isNaN(Date.parse(value)) ? '—' : timeFormat.format(new Date(value))
+/** Iniciales del cliente para el círculo de las tarjetas del teléfono (solo pantalla). */
+const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]!.toUpperCase()).join('') || '?'
 
 function SaleReceiptActions({saleId,disabled,onPrint,onShare}:{saleId:number;disabled:boolean;onPrint:(id:number)=>void;onShare:(id:number)=>void}) {
   return <div className="sale-receipt-direct-actions" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
@@ -188,6 +191,10 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
       </button>
     </div>
   }
+  // Ícono del mensaje de lista vacía (solo se ve en el teléfono).
+  const emptyIcon = <svg className="sale-list-empty-icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2Z" /><path d="M9 7h6M9 11h6M9 15h3" />
+  </svg>
   const mobileToolbar = (
 <div className="sale-mobile-toolbar">
         <h2>Ventas</h2>
@@ -288,9 +295,14 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
       {isAdmin && <div className="sale-mobile-summary-card">
         <div><span>Total de ventas</span><strong>{salesVisible ? (salesTotal === null ? '—' : money.format(salesTotal)) : 'Q ••••••'}</strong></div>
         <div><span>Ganancia</span><strong>{profitVisible ? (profitTotal === null ? '—' : money.format(profitTotal)) : 'Q ••••••'}</strong></div>
-        <button type="button" className="sale-mobile-icon" aria-label={salesVisible && profitVisible ? 'Ocultar importes' : 'Mostrar importes'} aria-pressed={salesVisible && profitVisible} onClick={() => { const visible = !(salesVisible && profitVisible); setSalesVisible(visible); setProfitVisible(visible) }}>
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!(salesVisible && profitVisible) && <path d="m3 3 18 18" />}</svg>
+        <button type="button" className="sale-mobile-icon" aria-label={salesVisible && profitVisible && receivableVisible ? 'Ocultar importes' : 'Mostrar importes'} aria-pressed={salesVisible && profitVisible && receivableVisible} onClick={() => { const visible = !(salesVisible && profitVisible && receivableVisible); setSalesVisible(visible); setProfitVisible(visible); setReceivableVisible(visible) }}>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" />{!(salesVisible && profitVisible && receivableVisible) && <path d="m3 3 18 18" />}</svg>
         </button>
+        {/* Por cobrar abajo, con la cantidad de ventas con saldo. */}
+        <p className="sale-mobile-receivable"><span>Por cobrar</span>
+          <strong>{receivableVisible ? (receivable === null ? '—' : money.format(receivable)) : 'Q ••••••'}</strong>
+          {pendingCount !== null && <small>· {pendingCount} {pendingCount === 1 ? 'venta' : 'ventas'}</small>}
+        </p>
       </div>}
       {/* Filtros debajo del resumen: primero los totales, luego qué ventas ver. */}
       <div className="sale-mobile-tabs">
@@ -299,34 +311,33 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
           <button type="button" aria-pressed={mobileStatus === 'pending'} onClick={() => setMobileStatus('pending')}>Pendientes ({rows.filter(sale => sale.saldo_pendiente > 0).length})</button>
           <button type="button" aria-pressed={mobileStatus === 'paid'} onClick={() => setMobileStatus('paid')}>Pagadas ({rows.filter(sale => sale.saldo_pendiente === 0).length})</button>
         </div>
-        <small>Ventas de la página {page}</small>
       </div>
       {error && <div role="alert" className="sale-list-error"><p>{error}</p><Button variant="secondary" onClick={() => setRevision(v => v + 1)}>Reintentar</Button></div>}
       {felStatusesError && <p className="sale-fel-status-error" role="status">No se pudo consultar la certificación. <Button variant="secondary" size="sm" onClick={() => setFelRevision(value => value + 1)}>Reintentar estados FEL</Button></p>}
       <div className="sale-list-body" aria-busy={loading}>
         {loading ? <p role="status">Cargando ventas…</p> : !error && rows.length === 0 ?
-          <p role="status">{isAdmin && range ? 'No hay ventas para los filtros de esa fecha.' : 'No hay ventas para mostrar. La caja puede estar cerrada o aún no tener ventas.'}</p> : !error && <>
-            {!mobileRows.length && <p className="sale-mobile-empty" role="status">No hay ventas que coincidan en esta página.</p>}
+          <p role="status" className="sale-list-empty">{emptyIcon}<span>{isAdmin && range ? 'No hay ventas para los filtros de esa fecha.' : 'No hay ventas para mostrar. La caja puede estar cerrada o aún no tener ventas.'}</span></p> : !error && <>
+            {!mobileRows.length && <p className="sale-mobile-empty sale-list-empty" role="status">{emptyIcon}<span>No hay ventas que coincidan en esta página.</span></p>}
             <ul className="sale-mobile-cards" aria-label="Ventas">
               {mobileRows.map(sale => <li key={sale.id_ventas} className={`sale-mobile-sale${sale.saldo_pendiente > 0 ? ' is-pending' : ''}${selected?.id_ventas === sale.id_ventas ? ' is-selected' : ''}`}>
                 <button type="button" className="sale-mobile-card"
                   disabled={saving} aria-label={`Ver detalle de la venta de ${sale.cliente}`}
                   aria-expanded={selected?.id_ventas === sale.id_ventas}
                   onClick={() => { setSelected(sale); setSuccess('') }}>
-                  <span className="sale-mobile-card-top">
+                  {/* Círculo con iniciales · cliente con hora y vendedor · total con Pagada o Saldo. */}
+                  <span className="sale-mobile-card-avatar" aria-hidden="true">{initials(sale.cliente)}</span>
+                  <span className="sale-mobile-card-info">
                     <strong className="sale-mobile-card-client" title={sale.cliente}>{sale.cliente}</strong>
-                    <span className={sale.saldo_pendiente === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo_pendiente === 0 ? 'Pagada' : sale.estado}</span>
+                    <span className="sale-mobile-card-meta">{Number.isNaN(Date.parse(sale.fecha_venta)) ? 'Hora no disponible' : saleTime(sale.fecha_venta)} · {titleCase(sale.usuario)}</span>
                   </span>
-                  <span className="sale-mobile-total-row"><strong className="sale-mobile-card-total">{money.format(sale.total)}</strong>{FEL_HABILITADO && <SaleFelBadge status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} />}</span>
-                  {sale.saldo_pendiente > 0 && <span className="sale-mobile-card-balance">Saldo <strong>{money.format(sale.saldo_pendiente)}</strong></span>}
+                  <span className="sale-mobile-card-amounts">
+                    <strong className="sale-mobile-card-total">{money.format(sale.total)}</strong>
+                    {sale.saldo_pendiente === 0
+                      ? <span className="sale-mobile-card-paid">Pagada</span>
+                      : <span className="sale-mobile-card-balance">Saldo {money.format(sale.saldo_pendiente)}</span>}
+                    {FEL_HABILITADO && <SaleFelBadge status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} />}
+                  </span>
                 </button>
-                <div className="sale-mobile-card-options">
-                  <span className="sale-mobile-card-seller" title={sale.usuario}>{sale.usuario}</span>
-                  <button type="button" className="sale-more-button icon-btn" disabled={saving} aria-haspopup="dialog"
-                    aria-label={`Ver detalle y opciones de la venta de ${sale.cliente}`} title="Detalle y opciones"
-                    onClick={() => { setSelected(sale); setSuccess('') }}><span aria-hidden="true">⋮</span></button>
-                  <span className="sale-mobile-card-time">{Number.isNaN(Date.parse(sale.fecha_venta)) ? 'Hora no disponible' : new Intl.DateTimeFormat('es-GT', { hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(sale.fecha_venta))}</span>
-                </div>
               </li>)}
             </ul>
             <div className="sales-table-scroll" role="region" aria-label="Listado de ventas" tabIndex={0}>
@@ -359,9 +370,9 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
           </select>
         </label>
         {!error && (page > 1 || hasNext) && <nav className="sales-history-pagination" aria-label="Páginas de ventas">
-          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || page === 1} onClick={() => setPage(v => v - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
+          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || page === 1} onClick={() => setPage(v => v - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true" className="sale-page-arrow-desktop">←</span><span aria-hidden="true" className="sale-page-arrow-mobile">‹</span></button>
           <span>Página {page}</span>
-          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || !hasNext} onClick={() => setPage(v => v + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
+          <button className="icon-btn icon-btn-outline" type="button" disabled={loading || saving || !hasNext} onClick={() => setPage(v => v + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true" className="sale-page-arrow-desktop">→</span><span aria-hidden="true" className="sale-page-arrow-mobile">›</span></button>
         </nav>}
       </footer>
     </div>
