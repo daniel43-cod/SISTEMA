@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../../shared/api/ApiError'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
 import { currentSalesDate, loadDailySales, loadMonthlySales, summarizeSales } from '../api/salesPeriodApi'
 import type { PeriodSales } from '../api/salesPeriodApi'
+import { TopProducts } from './TopProducts'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const axisMoney = new Intl.NumberFormat('es-GT', { maximumFractionDigits: 0 })
@@ -122,6 +123,12 @@ export function SalesPeriodReport({ token, monthly, onUnauthorized }: { token: s
   const [today, setToday] = useState(currentSalesDate)
   const [revision, setRevision] = useState(0)
   const [result, setResult] = useState<{ today: string; revision: number; periods?: PeriodSales[]; error?: string }>()
+  // Mensual: top 50 del mes elegido (por defecto el actual); solo los meses del año hasta hoy.
+  const year = Number(today.slice(0, 4))
+  const currentMonth = Number(today.slice(5, 7))
+  const [chosenMonth, setChosenMonth] = useState<number | null>(null)
+  const topMonth = Math.min(chosenMonth ?? currentMonth, currentMonth)
+  const expired = useCallback(() => onUnauthorized('La sesión ya no es válida.'), [onUnauthorized])
 
   useEffect(() => {
     const update = () => setToday(currentSalesDate())
@@ -166,6 +173,16 @@ export function SalesPeriodReport({ token, monthly, onUnauthorized }: { token: s
     {current?.periods && <>
       <SalesPeriodSummary periods={current.periods} monthly={monthly} today={today} period={period} />
       <SalesPeriodChart periods={current.periods} monthly={monthly} today={today} />
+    </>}
+    {monthly && <>
+      <div className="top-products-month">
+        <h3 id="top-products-month-title">50 más vendidos</h3>
+        <label className="sr-only" htmlFor="top-products-month">Mes</label>
+        <select id="top-products-month" value={topMonth} onChange={event => setChosenMonth(Number(event.target.value))}>
+          {Array.from({ length: currentMonth }, (_, index) => <option key={index} value={index + 1}>{monthLong.format(monthDate(index))} {year}</option>)}
+        </select>
+      </div>
+      <TopProducts token={token} query={{ anio: year, mes: topMonth }} top={50} title={`50 más vendidos de ${monthLong.format(monthDate(topMonth - 1))}`} revision={revision} onUnauthorized={expired} />
     </>}
   </section>
 }

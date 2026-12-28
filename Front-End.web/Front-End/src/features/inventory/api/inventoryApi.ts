@@ -10,6 +10,8 @@ export type InventoryItem = {
   stock: number; 
   precioPromedioCompra: number | null;
   valorInventario: number | null;
+  // Último movimiento: fecha de la última venta (hora del negocio); null si nunca se vendió.
+  ultimaVenta?: string | null;
 }
 export type InventoryPageData = {
   totalProductos?: number; productosStockBajo?: number; productosAgotados?: number;
@@ -18,12 +20,13 @@ export type InventoryPageData = {
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
-export async function listInventory(page: number, text: string, token: string, signal: AbortSignal, filters: { idCategoria?: number; idMarca?: number; estadoStock?: string } = {}): Promise<InventoryPageData> {
+export async function listInventory(page: number, text: string, token: string, signal: AbortSignal, filters: { idCategoria?: number; idMarca?: number; estadoStock?: string; diasSinVenta?: 30 | 60 | 90 } = {}): Promise<InventoryPageData> {
   const params = new URLSearchParams({ pagina: String(page), tamanoPagina: '25' })
   if (text.trim()) params.set('texto', text.trim())
   if (filters.idCategoria) params.set('idCategoria', String(filters.idCategoria))
   if (filters.idMarca) params.set('idMarca', String(filters.idMarca))
   if (filters.estadoStock) params.set('estadoStock', filters.estadoStock)
+  if (filters.diasSinVenta) params.set('diasSinVenta', String(filters.diasSinVenta))
   const result = await requestJson(`/Productos/inventario?${params}`, { token, signal })
   if (!record(result) || result.pagina !== page || result.tamanoPagina !== 25 ||
     typeof result.valorInventarioTotal !== 'number' || !Number.isFinite(result.valorInventarioTotal) ||
@@ -33,6 +36,7 @@ export async function listInventory(page: number, text: string, token: string, s
     !result.items.every(item => record(item) && Number.isSafeInteger(item.idProducto) && Number(item.idProducto) > 0 &&
       (item.codigoBarra === null || typeof item.codigoBarra === 'string') &&
       typeof item.nombre === 'string' && typeof item.marca === 'string' && Number.isSafeInteger(item.stock) &&
+      (item.ultimaVenta === undefined || item.ultimaVenta === null || (typeof item.ultimaVenta === 'string' && Number.isFinite(Date.parse(item.ultimaVenta)))) &&
       (item.valorInventario === null || (typeof item.valorInventario === 'number' && Number.isFinite(item.valorInventario))) &&
       (item.precioPromedioCompra === null || (typeof item.precioPromedioCompra === 'number' &&
         Number.isFinite(item.precioPromedioCompra) && item.precioPromedioCompra >= 0))) ||

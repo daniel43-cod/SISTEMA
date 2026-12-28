@@ -187,6 +187,7 @@ builder.Services.AddScoped<HistorialVentasFechaService>();
 builder.Services.AddScoped<ResumenVentasService>();
 builder.Services.AddScoped<TotalesVentasPeriodoService>();
 builder.Services.AddScoped<ReporteVentasIntervaloService>();
+builder.Services.AddScoped<ReporteProductosVendidosService>();
 
 builder.Services.AddScoped<DetalleVentaService>();
 builder.Services.AddScoped<UsuarioService>();

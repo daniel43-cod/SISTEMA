@@ -12,6 +12,8 @@ public sealed class ProductoInventarioDto
     public int IdMarca { get; init; }
     public string Marca { get; init; } = string.Empty;
     public decimal? ValorInventario { get; init; }
+    // Último movimiento: fecha de la última venta (directa o dentro de un surtido); null si nunca se vendió.
+    public DateTime? UltimaVenta { get; set; }
 }
 
 public sealed class ProductoInventarioPaginaDto

@@ -10,6 +10,8 @@ public sealed class ProductoConsultaDto
     [StringLength(100)] public string? Texto { get; set; }
     [Range(1, int.MaxValue)] public int? IdMarca { get; set; }
     [Range(1, int.MaxValue)] public int? IdCategoria { get; set; }
+    // Sin movimiento: productos que no se han vendido en los últimos 30, 60 o 90 días (incluye los nunca vendidos).
+    [RegularExpression("^(30|60|90)$")] public int? DiasSinVenta { get; set; }
 }
 
 

@@ -18,7 +18,23 @@ const totalMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency:
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 6 })
 const desktopUnitMoney = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ', maximumFractionDigits: 4 })
 
-type StockFilter = '' | 'bajo' | 'agotado' | 'reponer'
+type StockFilter = '' | 'bajo' | 'agotado' | 'reponer' | 'sin30' | 'sin60' | 'sin90'
+// «Sin movimiento N días» va al servidor como diasSinVenta; los demás como estadoStock.
+const stockQuery = (filter: StockFilter) => filter.startsWith('sin')
+  ? { diasSinVenta: Number(filter.slice(3)) as 30 | 60 | 90 } : { estadoStock: filter || undefined }
+const stockOptions = <>
+  <option value="">Todos</option><option value="bajo">Stock bajo</option><option value="agotado">Agotados</option><option value="reponer">Por reponer</option>
+  <option value="sin30">Sin movimiento 30 días</option><option value="sin60">Sin movimiento 60 días</option><option value="sin90">Sin movimiento 90 días</option>
+</>
+const saleDate = new Intl.DateTimeFormat('es-GT', { day: '2-digit', month: '2-digit', year: 'numeric' })
+// Último movimiento: «20/12/2026 · hace 8 días», «Hoy», «Ayer» o «Sin ventas».
+function lastSaleText(value: string | null | undefined) {
+  if (!value) return 'Sin ventas'
+  const date = new Date(value)
+  const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const days = Math.max(0, Math.round((start(new Date()) - start(date)) / 86400000))
+  return `${saleDate.format(date)} · ${days === 0 ? 'hoy' : days === 1 ? 'ayer' : `hace ${days} días`}`
+}
 
 // Pedido externo (aviso de stock) para abrir Inventario buscando un producto; key distingue clics repetidos.
 export type InventorySearchRequest = { text: string; key: number }
@@ -87,7 +103,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
     if (!token || !allowed) return
     const controller = new AbortController()
     setLoading(true); setError(''); setData(null)
-    void listInventory(page, text, token, controller.signal, { idCategoria: categoryId, idMarca: brandId, estadoStock: stockFilter || undefined }).then(result => {
+    void listInventory(page, text, token, controller.signal, { idCategoria: categoryId, idMarca: brandId, ...stockQuery(stockFilter) }).then(result => {
       if (!controller.signal.aborted) setData(result)
     }).catch(failure => {
       if (controller.signal.aborted) return
@@ -151,10 +167,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
       {!isMobile && <label>Existencia<select value={stockFilter} onChange={e => {
         setStockFilter(e.target.value as StockFilter); setPage(1)
       }}>
-        <option value="">Todos</option>
-        <option value="bajo">Stock bajo</option>
-        <option value="agotado">Agotados</option>
-        <option value="reponer">Por reponer</option>
+        {stockOptions}
       </select></label>}
       {!isMobile && <RefreshButton loading={loading || names.loading || lookupLoading} label="Actualizar inventario"
         onClick={() => { clearCatalogLookupCache(); setRevision(value => value + 1) }} />}
@@ -184,7 +197,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
       }}><option value="">Todas</option>{lookups.categories.map(category => <option key={category.idCategoria} value={category.idCategoria}>{category.nombre}</option>)}</select></label>
       <label>Marca<select value={draftBrand} disabled={lookupLoading || !!lookupError} onChange={event => setDraftBrand(event.target.value)}><option value="">Todas</option>{lookups.brands.filter(brand => !draftCategory || brand.idCategoria === Number(draftCategory)).map(brand => <option key={brand.idMarca} value={brand.idMarca}>{brand.nombre}</option>)}</select></label>
       <label>Existencia<select value={draftStock} onChange={event => setDraftStock(event.target.value as StockFilter)}>
-        <option value="">Todos</option><option value="bajo">Stock bajo</option><option value="agotado">Agotados</option><option value="reponer">Por reponer</option></select></label>
+        {stockOptions}</select></label>
       <div className="inventory-filter-actions"><Button variant="secondary" onClick={() => { setDraftCategory(''); setDraftBrand(''); setDraftStock('') }}>Limpiar</Button><Button variant="primary" disabled={lookupLoading || !!lookupError} onClick={() => {
         setCategoryId(draftCategory ? Number(draftCategory) : undefined); setBrandId(draftBrand ? Number(draftBrand) : undefined); setStockFilter(draftStock)
         setPage(1); setFiltersOpen(false)
@@ -244,7 +257,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
         <table>
           <caption className="sr-only">Existencias, costo promedio y valor del inventario por producto</caption>
           <thead><tr><th scope="col">Código de barras</th><th scope="col">Producto</th><th scope="col">Marca</th>
-            <th scope="col" className="inventory-number">Existencia</th><th scope="col" className="inventory-number">Costo unitario</th><th scope="col" className="inventory-number">Costo total</th></tr></thead>
+            <th scope="col" className="inventory-number">Existencia</th><th scope="col" className="inventory-number">Costo unitario</th><th scope="col" className="inventory-number">Costo total</th><th scope="col">Último movimiento</th></tr></thead>
           <tbody>{data.items.map(item => <tr key={item.idProducto}>
             <td data-label="Código" className="inventory-barcode">{item.codigoBarra || 'Sin código'}</td><td data-label="Producto"><strong>{item.nombre}</strong>{!isMobile && item.categoria && <small className="inventory-product-category">{item.categoria}</small>}</td><td data-label="Marca">{item.marca}</td>
             <td data-label="Existencia" className="inventory-number">{item.stock.toLocaleString('es-GT')}</td>
@@ -256,6 +269,7 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
                   <span style={{ width: Math.max(0, Math.min(100, item.valorInventario / data.valorInventarioTotal * 100)) + '%' }} />
                 </div>}
             </td>
+            <td data-label="Último movimiento" className={item.ultimaVenta ? 'inventory-last-sale' : 'inventory-last-sale is-never'}>{lastSaleText(item.ultimaVenta)}</td>
           </tr>)}</tbody>
         </table>
         {isMobile && pages > 1 && pagination}

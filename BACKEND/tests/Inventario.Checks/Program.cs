@@ -2,11 +2,13 @@ using System.ComponentModel.DataAnnotations;
 using API_SISTEMA.Data;
 using API_SISTEMA.Models;
 using API_SISTEMA.Services.Productos;
+using API_SISTEMA.Services.Ventas;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 await using var connection = new SqliteConnection("Data Source=:memory:");
 await connection.OpenAsync();
+connection.CreateFunction<string, string>("btrim", s => s.Trim());
 var options = new DbContextOptionsBuilder<SistemaDbContext>().UseSqlite(connection).Options;
 await using var db = new InventoryDb(options);
 await db.Database.EnsureCreatedAsync();
@@ -54,14 +56,59 @@ Check(((allResponse.Result as Microsoft.AspNetCore.Mvc.OkObjectResult)?.Value as
     "Controlador sin estadoStock conserva todos los productos");
 var invalidResponse = await controller.ListarInventario(service, estadoStock: "invalido");
 Check(invalidResponse.Result is Microsoft.AspNetCore.Mvc.BadRequestObjectResult, "Controlador rechaza un estado desconocido");
-Console.WriteLine("12 comprobaciones de inventario aprobadas; SQLite temporal.");
+
+// Ventas para «sin movimiento», «último movimiento» y «más vendidos». Reloj fijo: 28/12/2026 12:00 (Guatemala).
+var reloj = new FixedClock(new DateTimeOffset(2026, 12, 28, 18, 0, 0, TimeSpan.Zero));
+db.rols.Add(new Rol { id_rol = 1, nombre = "ADMINISTRADOR", descripcion = "Prueba", estado = true });
+db.usuarios.Add(new Usuario { id_usuario = 1, id_rol = 1, nombre = "Usuario", apellido = "Prueba", usuario = "prueba", telefono = "123", estado = true });
+db.cliente.Add(new Cliente { id_cliente = 1, nombre = "Cliente", estado = true });
+db.estado_venta.Add(new EstadoVenta { id_estado_venta = 1, descripcion = "Pagada", estado = true });
+db.caja.Add(new Caja { id_caja = 1, nombre_caja = "Caja", estado = true });
+db.sesioncaja.AddRange(new SesionCaja { id_sesion_caja = 1, id_caja = 1, id_usuario_apertura = 1, fecha_apertura = new DateTime(2026, 9, 1) },
+    new SesionCaja { id_sesion_caja = 2, id_caja = 1, id_usuario_apertura = 1, fecha_apertura = new DateTime(2026, 12, 1) });
+db.presentaciones.Add(new Presentacion { IdPresentacion = 1, Descripcion = "Unidad", Estado = true });
+db.Surtidos.Add(new Surtido { IdSurtido = 1, IdMarca = 1, Nombre = "Surtido", Productos = [new() { IdProducto = 1 }, new() { IdProducto = 3 }] });
+db.producto_presentaciones.AddRange(new ProductoPresentacion { id_producto_presentacion = 1, id_producto = 1, IdPresentacion = 1, unidades_equivalentes = 1, precio = 10, estado = true },
+    new ProductoPresentacion { id_producto_presentacion = 2, id_producto = 2, IdPresentacion = 1, unidades_equivalentes = 1, precio = 10, estado = true },
+    new ProductoPresentacion { id_producto_presentacion = 3, id_surtido = 1, IdPresentacion = 1, unidades_equivalentes = 6, precio = 30, estado = true });
+API_SISTEMA.Models.Ventas Venta(int id, DateTime fecha, int sesion) => new() { id_ventas = id, fecha_venta = fecha, id_cliente = 1, id_usuario = 1, origen = "POS", id_estado_venta = 1, id_sesion_caja = sesion, subtotal = 0, total = 0 };
+db.ventas.AddRange(Venta(1, new DateTime(2026, 10, 1), 1), Venta(2, new DateTime(2026, 12, 20), 2), Venta(3, new DateTime(2026, 12, 27), 2));
+db.detalle_Ventas.AddRange(
+    new DetalleVenta { id_detalle_venta = 1, id_venta = 1, id_producto = 2, cantidad = 3, precio = 10, subtotal = 30, id_producto_presentacion = 2, unidades_descontadas = 3 },
+    new DetalleVenta { id_detalle_venta = 2, id_venta = 2, id_producto = 1, cantidad = 5, precio = 10, subtotal = 50, id_producto_presentacion = 1, unidades_descontadas = 5 },
+    new DetalleVenta { id_detalle_venta = 3, id_venta = 3, id_surtido = 1, cantidad = 1, precio = 30, subtotal = 30, id_producto_presentacion = 3, unidades_descontadas = 6 });
+db.DetalleVentaSurtidos.AddRange(new DetalleVentaSurtido { IdDetalleVenta = 3, IdProducto = 3, Cantidad = 4, CostoUnitarioVenta = 1 },
+    new DetalleVentaSurtido { IdDetalleVenta = 3, IdProducto = 1, Cantidad = 2, CostoUnitarioVenta = 1 });
+await db.SaveChangesAsync();
+var withClock = new ProductoInventarioService(db, reloj);
+var last = (await withClock.Listar(new() { TamanoPagina = 10 })).Items.ToDictionary(i => i.IdProducto, i => i.UltimaVenta);
+Check(last[1] == new DateTime(2026, 12, 27) && last[2] == new DateTime(2026, 10, 1) && last[3] == new DateTime(2026, 12, 27) && last[4] is null,
+    "Último movimiento: venta más reciente, directa o dentro de un surtido; null si nunca se vendió");
+var still30 = await withClock.Listar(new() { DiasSinVenta = 30, TamanoPagina = 10 });
+Check(still30.Items.Select(i => i.IdProducto).Order().SequenceEqual(new[] { 2, 4 }), "Sin movimiento 30 días: sin ventas recientes, incluye los nunca vendidos");
+var still90 = await withClock.Listar(new() { DiasSinVenta = 90, TamanoPagina = 10 });
+Check(still90.Items.Select(i => i.IdProducto).SequenceEqual(new[] { 4 }), "Sin movimiento 90 días: la venta de hace 88 días sí cuenta");
+try { await withClock.Listar(new() { DiasSinVenta = 45 }); throw new Exception("Días inválidos aceptados"); }
+catch (ValidationException) { Console.WriteLine("OK Rechaza días sin venta distintos de 30, 60 o 90"); }
+var ranking = new ReporteProductosVendidosService(db, reloj);
+var month = await ranking.PorMes(2026, 12, 50);
+Check(month.Productos.Select(p => (p.IdProducto, p.Unidades, p.Monto)).SequenceEqual(new[] { (1, 7, 60m), (3, 4, 20m) }),
+    "Más vendidos del mes: suma ventas directas y sabores de surtidos, con el monto repartido");
+var session = await ranking.PorSesion(1, 10);
+Check(session.Productos.Select(p => p.IdProducto).SequenceEqual(new[] { 2 }), "Más vendidos de una sesión: solo sus ventas");
+var top1 = await ranking.PorSesion(2, 1);
+Check(top1.Productos.Single().IdProducto == 1 && top1.Productos.Single().Nombre == "A", "Respeta el límite y trae el nombre");
+Console.WriteLine("19 comprobaciones de inventario y más vendidos aprobadas; SQLite temporal.");
 sealed class InventoryDb(DbContextOptions<SistemaDbContext> options) : SistemaDbContext(options)
 {
     protected override void OnModelCreating(ModelBuilder b)
     {
         base.OnModelCreating(b);
-        var keep = new HashSet<Type> { typeof(Productos), typeof(Marca), typeof(Categoria), typeof(ProductoPresentacion), typeof(Presentacion) };
+        var keep = new HashSet<Type> { typeof(Productos), typeof(Marca), typeof(Categoria), typeof(ProductoPresentacion), typeof(Presentacion),
+            typeof(Usuario), typeof(Rol), typeof(Cliente), typeof(API_SISTEMA.Models.Ventas), typeof(DetalleVenta), typeof(EstadoVenta),
+            typeof(SesionCaja), typeof(Caja), typeof(Surtido), typeof(SurtidoProducto), typeof(DetalleVentaSurtido) };
         foreach (var e in b.Model.GetEntityTypes().ToArray())
             if (!keep.Contains(e.ClrType)) b.Ignore(e.ClrType);
     }
 }
+sealed class FixedClock(DateTimeOffset now) : TimeProvider { public override DateTimeOffset GetUtcNow() => now; }

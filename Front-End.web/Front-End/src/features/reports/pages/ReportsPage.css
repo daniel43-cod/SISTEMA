@@ -125,3 +125,28 @@
   .staff-shell.staff-shell-reports .staff-header .cost-bell { color: #ffffff; }
   .staff-shell.staff-shell-reports .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
 }
+
+/* Productos más vendidos (Caja activa y Mensual): ranking por unidades, el primero destacado. */
+.top-products { min-width: 0; margin-top: var(--space-6); }
+.top-products h3 { margin: 0 0 var(--space-3); font-size: var(--font-md); }
+.top-products-status { color: var(--color-text-muted); font-size: var(--font-sm); }
+.top-products-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.top-products-list > li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); }
+.top-products-list > li + li { border-top: 1px solid var(--color-border); border-radius: 0; }
+.top-products-list > li.is-first { padding-block: var(--space-3); border: 1px solid var(--color-primary-border); border-radius: var(--radius-card); background: var(--color-primary-soft); }
+.top-products-list > li.is-first + li { border-top: 0; }
+.top-products-rank { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--color-bg-subtle); color: var(--color-text-secondary); font-size: var(--font-sm); font-weight: 700; }
+.top-products-list > li.is-first .top-products-rank { background: var(--color-primary); color: #ffffff; }
+.top-products-name { display: grid; gap: var(--space-1); min-width: 0; }
+.top-products-name > strong { font-size: var(--font-sm); font-weight: 600; overflow-wrap: anywhere; }
+.top-products-list > li.is-first .top-products-name > strong { font-size: var(--font-md); }
+.top-products-bar { display: block; height: 6px; overflow: hidden; border-radius: 3px; background: var(--color-border); }
+.top-products-bar > span { display: block; height: 100%; border-radius: 3px; background: var(--color-primary); }
+.top-products-values { display: grid; justify-items: end; gap: var(--space-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.top-products-values > strong { font-size: var(--font-sm); font-weight: 700; }
+.top-products-values > span { font-size: var(--font-xs); color: var(--color-text-secondary); }
+.top-products-month { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: var(--space-6) 0 0; }
+.top-products-month h3 { margin: 0; font-size: var(--font-md); }
+.top-products-month select { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--color-border-strong); border-radius: var(--radius-control); background: #fff; color: var(--color-text); font: inherit; }
+.top-products-month + .top-products { margin-top: var(--space-3); }
+.top-products-month + .top-products > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

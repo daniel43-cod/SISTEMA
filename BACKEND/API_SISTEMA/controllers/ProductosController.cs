@@ -52,12 +52,13 @@ namespace API_SISTEMA.Controllers
             [FromQuery, Range(1, int.MaxValue)] int? idMarca = null,
             [FromQuery, Range(1, int.MaxValue)] int? idCategoria = null,
             [FromQuery, RegularExpression("^(bajo|agotado|reponer)$")] string? estadoStock = null,
+            [FromQuery, RegularExpression("^(30|60|90)$")] int? diasSinVenta = null,
             CancellationToken cancellationToken = default)
         {
             var filtro = new ProductoConsultaDto
             {
                 Pagina = pagina, TamanoPagina = tamanoPagina, Texto = texto,
-                IdMarca = idMarca, IdCategoria = idCategoria, EstadoStock = estadoStock
+                IdMarca = idMarca, IdCategoria = idCategoria, EstadoStock = estadoStock, DiasSinVenta = diasSinVenta
             };
             try { return Ok(await service.Listar(filtro, cancellationToken)); }
             catch (ValidationException ex) { return BadRequest(new { mensaje = ex.Message }); }

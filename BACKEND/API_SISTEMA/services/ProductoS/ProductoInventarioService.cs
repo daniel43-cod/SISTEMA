@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using API_SISTEMA.Data;
 using API_SISTEMA.Dtos.Productos;
+using API_SISTEMA.Utilidades;
 using Microsoft.EntityFrameworkCore;
 
 namespace API_SISTEMA.Services.Productos;
 
-public sealed class ProductoInventarioService(SistemaDbContext context)
+public sealed class ProductoInventarioService(SistemaDbContext context, TimeProvider? reloj = null)
 {
     public async Task<ProductoInventarioPaginaDto> Listar(ProductoConsultaDto filtro,
         CancellationToken cancellationToken = default)
@@ -33,6 +34,14 @@ public sealed class ProductoInventarioService(SistemaDbContext context)
         // Por reponer: los agotados y los de stock bajo juntos (para armar la lista de compra).
         if (filtro.EstadoStock == "reponer")
             consulta = consulta.Where(p => (p.Stock ?? 0) == 0 || (p.Stock > 0 && p.StockMinimo.HasValue && p.Stock < p.StockMinimo.Value));
+        // Sin movimiento: ninguna venta (directa o como parte de un surtido) desde hace N días.
+        if (filtro.DiasSinVenta is int dias)
+        {
+            if (dias is not (30 or 60 or 90)) throw new ValidationException("Los días sin venta deben ser 30, 60 o 90.");
+            var desde = RelojNegocio.Ahora(reloj).Date.AddDays(-dias);
+            consulta = consulta.Where(p => !context.detalle_Ventas.Any(d => d.id_producto == p.IdProducto && d.Venta.fecha_venta >= desde)
+                && !context.DetalleVentaSurtidos.Any(c => c.IdProducto == p.IdProducto && c.DetalleVenta.Venta.fecha_venta >= desde));
+        }
 
         // Resume todos los productos filtrados, antes de Skip/Take.
         var resumen = await consulta.GroupBy(_ => 1).Select(g => new
@@ -58,6 +67,18 @@ public sealed class ProductoInventarioService(SistemaDbContext context)
                 Marca = p.Marca.Nombre,
                
             }).ToListAsync(cancellationToken);
+
+        // Último movimiento de los productos de esta página: la venta más reciente, directa o dentro de un surtido.
+        var ids = items.Select(i => i.IdProducto).ToArray();
+        if (ids.Length > 0)
+        {
+            var directas = await context.detalle_Ventas.AsNoTracking().Where(d => d.id_producto.HasValue && ids.Contains(d.id_producto.Value))
+                .GroupBy(d => d.id_producto!.Value).Select(g => new { Id = g.Key, Fecha = g.Max(d => d.Venta.fecha_venta) }).ToListAsync(cancellationToken);
+            var surtidos = await context.DetalleVentaSurtidos.AsNoTracking().Where(c => ids.Contains(c.IdProducto))
+                .GroupBy(c => c.IdProducto).Select(g => new { Id = g.Key, Fecha = g.Max(c => c.DetalleVenta.Venta.fecha_venta) }).ToListAsync(cancellationToken);
+            var ultima = directas.Concat(surtidos).GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Max(x => x.Fecha));
+            foreach (var item in items) item.UltimaVenta = ultima.TryGetValue(item.IdProducto, out var fecha) ? fecha : null;
+        }
 
         return new ProductoInventarioPaginaDto
         {

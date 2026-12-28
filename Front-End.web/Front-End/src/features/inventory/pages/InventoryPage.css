@@ -206,3 +206,10 @@
 @media (max-width: 800px) {
   .inventory-table-scroll > .inventory-pagination { justify-content: center; margin: 0; padding: var(--space-4) 0 var(--space-6); }
 }
+
+/* Último movimiento (última venta). PC: columna al final. Teléfono: renglón completo al pie de la tarjeta. */
+.inventory-page td.inventory-last-sale { white-space: nowrap; color: var(--color-text-secondary); font-size: var(--font-sm); }
+.inventory-page td.inventory-last-sale.is-never { color: var(--color-warning); font-weight: 600; }
+@media (max-width: 800px) {
+  .inventory-page td.inventory-last-sale { grid-column: 1 / -1; grid-row: 4; white-space: normal; text-align: left; }
+}

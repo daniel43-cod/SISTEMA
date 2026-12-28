@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
@@ -9,6 +9,7 @@ import { parseCashSession } from '../../cash/api/cashApi'
 import './ReportsPage.css'
 import { SalesPeriodReport } from './SalesPeriodReport'
 import { Button } from '../../../shared/ui/Button'
+import { TopProducts } from './TopProducts'
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 const date = new Intl.DateTimeFormat('es-GT', { dateStyle: 'short', timeStyle: 'short' })
 function SalesChart({ report, purchasesReport, expensesReport }: { report: SalesReport
@@ -259,6 +260,7 @@ const [purchasesError, setPurchasesError] = useState('')
   const [report, setReport] = useState<SalesReport | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const expired = useCallback(() => logout('La sesión ya no es válida.'), [logout])
   useEffect(() => {
     if (!token || !admin) return
     const controller = new AbortController()
@@ -367,6 +369,7 @@ const [purchasesError, setPurchasesError] = useState('')
       
       {report.cantidadVentas === 0 && <p>No hay ventas registradas en esta sesión.</p>}
       <SalesChart key={sessionId} report={report} purchasesReport={purchasesReport} expensesReport={expensesReport} />
+      {token && <TopProducts token={token} query={{ idSesionCaja: sessionId }} top={10} title="Más vendidos en esta caja" revision={revision} onUnauthorized={expired} />}
     </>)}
     {/* La carga y el "no disponible" ya se ven en las tarjetas; aquí solo los errores con reintento. */}
     {sessionId > 0 && !purchasesLoading && purchasesError && <div role="alert">
