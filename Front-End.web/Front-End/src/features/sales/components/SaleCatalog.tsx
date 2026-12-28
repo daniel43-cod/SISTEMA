@@ -235,7 +235,7 @@ export function SaleCatalog({ onClose, ...props }: Props) {
           }}>{item.nombre}</button></li>)}
         </ul>}
       </div>}
-      <Button variant="secondary" className="sale-catalog-back" onClick={onClose}>Ver venta</Button>
+      <Button variant="secondary" className="sale-catalog-back" onClick={onClose}><span className="sale-catalog-back-desktop">Ver venta</span><span className="sale-catalog-back-mobile">Ver carrito</span></Button>
       <div className="sale-catalog-search"><input type="search" aria-label="Buscar producto en todo el catálogo" placeholder="Buscar producto" maxLength={200}
         value={search} disabled={props.disabled} onChange={event => changeSearch(event.target.value)} />
         {(query || scanned || scanPending) && <button type="button" disabled={props.disabled} aria-label="Limpiar búsqueda" title="Limpiar búsqueda" onClick={() => changeSearch('')}>×</button>}

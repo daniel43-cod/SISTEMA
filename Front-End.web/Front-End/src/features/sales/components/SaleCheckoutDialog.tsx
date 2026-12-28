@@ -37,8 +37,13 @@ export function SaleCheckoutDialog({ total, received, onReceived, pending, block
     <form onSubmit={onRegister} aria-busy={pending}>
       <h2 id={title}>Cobrar venta</h2>
       <p className="sales-checkout-dialog-total">Total <strong>{money(total)}</strong></p>
-      <label>Pago inicial (Q)<input ref={input} type="text" inputMode="decimal" placeholder="0.00" value={received}
-        disabled={blocked} aria-invalid={payment === null} onChange={event => onReceived(event.target.value)} /></label>
+      <div className="sales-checkout-dialog-payment">
+        <label>Pago inicial (Q)<input ref={input} type="text" inputMode="decimal" placeholder="0.00" value={received}
+          disabled={blocked} aria-invalid={payment === null} onChange={event => onReceived(event.target.value)} /></label>
+        {/* "Todo": escribe el total exacto como pago inicial (no registra la venta). */}
+        <Button variant="secondary" className="sales-checkout-dialog-all" disabled={blocked || pending}
+          aria-label={`Pagar todo: ${money(total)}`} onClick={() => onReceived((total / 100).toFixed(2))}>Todo</Button>
+      </div>
       <p>Saldo pendiente <strong>{payment === null ? '—' : money(Math.max(0, total - payment))}</strong></p>
       {payment !== null && payment > total && <p>Cambio <strong>{money(payment - total)}</strong></p>}
       {payment === null && <p role="alert" className="sales-error">Ingresa un importe válido con hasta dos decimales.</p>}

@@ -32,6 +32,14 @@
 /* Navegación compartida del catálogo de ventas en PC y móvil. */
 .sale-catalog-toolbar { justify-content: flex-start; gap: var(--space-2); }
 .sale-catalog-toolbar .sale-catalog-back { flex-shrink: 0; margin-left: auto; margin-right: 0; }
+/* PC: "Ver venta" con borde. Teléfono: "Ver carrito" como texto, sin borde. */
+.sale-catalog-back-mobile { display: none; }
+@media (max-width: 800px) {
+  .sale-catalog-back-desktop { display: none; }
+  .sale-catalog-back-mobile { display: inline; }
+  .sale-catalog-toolbar button.btn.btn-secondary.sale-catalog-back,
+  .sale-catalog-toolbar button.btn.btn-secondary.sale-catalog-back:hover:not(:disabled) { padding-inline: var(--space-1); border-color: transparent; background: transparent; box-shadow: none; color: var(--color-primary); font-weight: 600; }
+}
 .sale-catalog-categories-label { color: var(--color-text); font-size: var(--font-sm); letter-spacing: .03em; }
 .sale-catalog-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sale-catalog-category-menu { position: relative; min-width: 0; max-width: calc(100% - 100px); }

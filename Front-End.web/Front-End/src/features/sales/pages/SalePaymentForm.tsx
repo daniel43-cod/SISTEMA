@@ -18,6 +18,7 @@ import { loadFel } from '../api/felApi'
 import type { FelDocument } from '../api/felApi'
 import type { SaleDetail, SaleHistory } from '../api/salesApi'
 import { Button } from '../../../shared/ui/Button'
+import { FEL_HABILITADO } from '../../../shared/config/features'
 
 const money = new Intl.NumberFormat('es-GT', { style: 'currency', currency: 'GTQ' })
 export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: SaleHistory; onClose: () => void; onPaid: () => void; onSaving: (value: boolean) => void }) {
@@ -183,7 +184,8 @@ export function SalePaymentForm({ sale, onClose, onPaid, onSaving }: { sale: Sal
       }
     } finally { busy.current = false; onSaving(false); if (alive.current) setSaving(false) }
   }
-  const invoiceAction = felDocument?.estado === 'CERTIFICADA' && felDocument.pdf ?
+  // Sin certificación por ahora (FEL_HABILITADO): no se muestra "Certificar" ni "Ver factura".
+  const invoiceAction = !FEL_HABILITADO ? null : felDocument?.estado === 'CERTIFICADA' && felDocument.pdf ?
     <a className="fel-secondary-button" href={felDocument.pdf} target="_blank" rel="noopener noreferrer">Ver factura</a> :
     <Button variant="secondary" className="fel-secondary-button" disabled={saving || certifying || felLoading} aria-haspopup="dialog" aria-expanded={certificationOpen} onClick={() => setCertificationOpen(true)}>
       Certificar

@@ -19,6 +19,7 @@ import './SalesPage.css'
 import './SaleListPage.css'
 import { Button } from '../../../shared/ui/Button'
 import { titleCase } from '../../../shared/text/titleCase'
+import { FEL_HABILITADO } from '../../../shared/config/features'
 
 function SaleFelBadge({ status, loading }: { status?: FelListStatus; loading: boolean }) {
   const view = felStatusView(status, loading)
@@ -163,7 +164,8 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
   useEffect(() => {
     const controller = new AbortController()
     setFelStatuses({}); setFelStatusesError(false)
-    if (!token || !rows.length) { setFelStatusesLoading(false); return () => controller.abort() }
+    // Sin certificación por ahora: no se consultan ni se muestran los estados FEL.
+    if (!FEL_HABILITADO || !token || !rows.length) { setFelStatusesLoading(false); return () => controller.abort() }
     setFelStatusesLoading(true)
     void loadFelStatuses(rows.map(sale => sale.id_ventas), token, controller.signal).then(result => {
       if (!controller.signal.aborted) setFelStatuses(Object.fromEntries(result.map(status => [status.id_venta, status])))
@@ -315,7 +317,7 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
                     <strong className="sale-mobile-card-client" title={sale.cliente}>{sale.cliente}</strong>
                     <span className={sale.saldo_pendiente === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo_pendiente === 0 ? 'Pagada' : sale.estado}</span>
                   </span>
-                  <span className="sale-mobile-total-row"><strong className="sale-mobile-card-total">{money.format(sale.total)}</strong><SaleFelBadge status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} /></span>
+                  <span className="sale-mobile-total-row"><strong className="sale-mobile-card-total">{money.format(sale.total)}</strong>{FEL_HABILITADO && <SaleFelBadge status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} />}</span>
                   {sale.saldo_pendiente > 0 && <span className="sale-mobile-card-balance">Saldo <strong>{money.format(sale.saldo_pendiente)}</strong></span>}
                 </button>
                 <div className="sale-mobile-card-options">
@@ -340,7 +342,7 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
                   onKeyDown={event => { if (!saving && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); setSelected(sale); setSuccess('') } }}
                   onClick={() => { if (!saving) { setSelected(sale); setSuccess('') } }}>
                   <td className="sale-history-time">{saleTime(sale.fecha_venta)}</td>
-                  <td className="sale-history-name sale-history-client-cell" title={sale.cliente}><span className="sale-history-client-text">{sale.cliente}</span><SaleFelMark status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} /></td><td className="sale-history-name sale-history-seller" title={sale.usuario}>{titleCase(sale.usuario)}</td><td className="sale-list-money sale-history-total">{money.format(sale.total)}</td>
+                  <td className="sale-history-name sale-history-client-cell" title={sale.cliente}><span className="sale-history-client-text">{sale.cliente}</span>{FEL_HABILITADO && <SaleFelMark status={felStatuses[sale.id_ventas]} loading={felStatusesLoading} />}</td><td className="sale-history-name sale-history-seller" title={sale.usuario}>{titleCase(sale.usuario)}</td><td className="sale-list-money sale-history-total">{money.format(sale.total)}</td>
 
                   <td className="sale-list-money">{sale.saldo_pendiente > 0 ? <span className="sale-history-due">{money.format(sale.saldo_pendiente)}</span> : <span className="sale-history-zero" aria-label="Sin saldo">—</span>}</td>
                   <td><span className={sale.saldo_pendiente === 0 ? 'sale-list-status is-paid' : 'sale-list-status'}>{sale.saldo_pendiente === 0 ? 'Pagada' : sale.estado}</span></td>
