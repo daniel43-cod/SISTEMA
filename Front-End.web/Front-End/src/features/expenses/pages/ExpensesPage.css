@@ -182,3 +182,13 @@
 .expense-panel .expense-total-card .refresh-button:hover:not(:disabled) { background: rgb(255 255 255 / .15); }
 .expense-panel .expense-total-card button:focus-visible { outline-color: var(--color-surface); }
 .expense-panel .expense-total-card .expense-filter-button span { background: var(--color-surface); color: var(--color-info); opacity: 1; }
+
+/* Barra azul de Gastos (teléfono), igual que Compras y Caja: ☰, título «Gastos» y campana en blanco.
+   .staff-shell doble: en el paquete de producción StaffLayout.css va después y la pone blanca. */
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-expenses .staff-header { background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-expenses .staff-header .staff-page-heading h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; letter-spacing: 0; color: #ffffff; }
+  .staff-shell.staff-shell-expenses .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-expenses .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-expenses .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}

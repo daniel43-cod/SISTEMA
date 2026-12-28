@@ -61,3 +61,14 @@
   .orders-products-heading h3 { margin: 0; font-size: var(--font-sm); color: var(--color-text-muted); }
   .orders-dialog .orders-detail-cards caption, .orders-dialog .orders-prepare-bottom { display: none; }
 }
+
+/* Barra azul de Pedidos (teléfono), igual que Ventas y Caja: ☰, título «Pedidos» y campana en blanco.
+   .staff-shell doble: en el paquete de producción StaffLayout.css va después y le quitaba el fondo. */
+.orders-mobile-title { display: none; }
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-orders .staff-header { justify-content: flex-start; background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-orders .orders-mobile-title { display: block; flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; color: #ffffff; }
+  .staff-shell.staff-shell-orders .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-orders .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-orders .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}

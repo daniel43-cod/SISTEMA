@@ -158,6 +158,11 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
         <span>{Number(!!categoryId) + Number(!!brandId)}</span>
       </button>}    </div>
   )
+  const pagination = <nav className="inventory-pagination" aria-label="Páginas de inventario">
+        <button className="icon-btn icon-btn-outline" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
+        <span>Página {page} de {pages}</span>
+        <button className="icon-btn icon-btn-outline" type="button" disabled={page >= pages || page >= 100000} onClick={() => setPage(value => value + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
+      </nav>
   return <section className="inventory-page" aria-label="Consulta de inventario" aria-busy={loading}>
     {isMobile && headerTarget && createPortal(<div className="inventory-mobile-heading"><h2>Inventario</h2><RefreshButton label="Actualizar inventario" loading={loading || lookupLoading} onClick={() => { clearCatalogLookupCache(); setRevision(value => value + 1) }} /></div>, headerTarget)}
 
@@ -237,12 +242,10 @@ export function InventoryPage({ searchRequest }: { searchRequest?: InventorySear
             </td>
           </tr>)}</tbody>
         </table>
+        {isMobile && pages > 1 && pagination}
       </div> : <p>No hay productos{ text ? ' que coincidan con la búsqueda' : ' en esta página'}.</p>}
-      {pages > 1 && <nav className="inventory-pagination" aria-label="Páginas de inventario">
-        <button className="icon-btn icon-btn-outline" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)} aria-label="Página anterior" title="Página anterior"><span aria-hidden="true">←</span></button>
-        <span>Página {page} de {pages}</span>
-        <button className="icon-btn icon-btn-outline" type="button" disabled={page >= pages || page >= 100000} onClick={() => setPage(value => value + 1)} aria-label="Página siguiente" title="Página siguiente"><span aria-hidden="true">→</span></button>
-      </nav>}
+      {/* PC: las páginas van debajo de la tabla. Teléfono: van dentro de la lista, después de la última tarjeta. */}
+      {pages > 1 && (!isMobile || !data.items.length) && pagination}
     </>}
   </section>
 }

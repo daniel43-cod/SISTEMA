@@ -241,3 +241,19 @@
   .clients-card-chevron { display: block; flex-shrink: 0; color: var(--color-text-muted); font-size: var(--font-xl); line-height: 1; }
   .clients-list-panel tr.clients-row:active { background: var(--color-primary-soft); }
 }
+
+/* Resumen de la lista de clientes (teléfono): sin «Total por cobrar»; Clientes y Ventas con saldo en una misma fila. */
+@media (max-width: 800px) {
+  .clients-summary.clients-summary-list > article.is-due { display: none; }
+  .clients-summary.clients-summary-list > article:first-child { grid-column: auto; padding-bottom: 0; border-bottom: 0; }
+  .clients-summary.clients-summary-list > article:nth-child(2) { padding-left: var(--space-3); border-left: 1px solid rgb(255 255 255 / .3); }
+}
+
+/* Barra azul de Clientes (teléfono), igual que los demás módulos: ☰, el título «Clientes» que ya tenía y campana en blanco. */
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-clients .staff-header { background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-clients .clients-mobile-title { color: #ffffff; }
+  .staff-shell.staff-shell-clients .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-clients .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-clients .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}

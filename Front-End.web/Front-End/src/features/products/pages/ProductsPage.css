@@ -484,3 +484,26 @@
   .product-catalog-browser .product-category-card,
   .product-catalog-browser .product-brand-card { box-sizing: border-box; width: 100%; }
 }
+
+/* Barra azul de Productos (teléfono), como el carrito de Nueva venta: azul solo en la fila de ☰, título y campana;
+   el buscador va debajo, sobre el fondo de la página. .staff-shell doble: StaffLayout.css va después en producción. */
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-products .staff-header { row-gap: var(--space-4); padding: var(--space-2) var(--space-3) var(--space-3); border-bottom: 0; box-shadow: none; color: #ffffff;
+    background: linear-gradient(to bottom, var(--color-primary) 0 60px, var(--color-bg) 60px); }
+  .staff-shell.staff-shell-products .staff-header:has(#staff-product-search[hidden]) { padding-bottom: var(--space-2); background: var(--color-primary); }
+  .staff-shell.staff-shell-products .staff-header .staff-page-heading h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; letter-spacing: 0; color: #ffffff; }
+  .staff-shell.staff-shell-products .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-products .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-products .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+  .staff-shell.staff-shell-products #staff-product-search .product-search.product-search-compact { padding: 0; border: 0; background: transparent; }
+  .staff-shell.staff-shell-products #staff-product-search .product-search-bar { max-width: none; }
+  .staff-shell.staff-shell-products #staff-product-search .product-search-input { height: 48px; border-color: var(--color-border-input); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text-secondary); }
+}
+
+/* Buscador y todo lo que muestra debajo (resultados, «No se encontraron productos», avisos):
+   dentro de la cabecera heredaban el texto blanco y no se veían. */
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-products #staff-product-search .product-search { color: var(--color-text); }
+  .staff-shell.staff-shell-products #staff-product-search .product-search-suggestions { color: var(--color-text); }
+  .staff-shell.staff-shell-products #staff-product-search .product-search-suggestions [role="option"][aria-selected="true"] { color: var(--color-primary); }
+}

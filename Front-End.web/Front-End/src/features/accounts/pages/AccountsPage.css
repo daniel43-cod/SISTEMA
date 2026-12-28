@@ -71,3 +71,19 @@
   .accounts-panel :is(th, td):last-child { width: 56px; text-align: center; }
   .accounts-panel .accounts-detail-button { width: 32px; min-width: 32px; min-height: 32px; }
 }
+
+/* Teléfono: las páginas van al final de la lista, después de la última tarjeta (se llega bajando). */
+@media (max-width: 800px) {
+  .accounts-panel .accounts-table-scroll > .accounts-pagination { margin: 0; padding: var(--space-4) 0 var(--space-6); }
+}
+
+/* Barra azul de Cuentas (teléfono), igual que Pedidos: ☰, título «Cuentas» y campana en blanco.
+   .staff-shell doble: en el paquete de producción StaffLayout.css va después y le quitaba el fondo. */
+.accounts-mobile-title { display: none; }
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-accounts .staff-header { justify-content: flex-start; min-height: 60px; padding-block: var(--space-2); background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-accounts .accounts-mobile-title { display: block; flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; color: #ffffff; }
+  .staff-shell.staff-shell-accounts .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-accounts .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-accounts .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}

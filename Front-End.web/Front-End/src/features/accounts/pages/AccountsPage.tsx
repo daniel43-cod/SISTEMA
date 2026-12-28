@@ -64,6 +64,14 @@ export function AccountsPage() {
   }, [token, allowed, type, page, applied, revision, unauthorized])
   if (!allowed) return null
   function paid() { setSelected(null); setRevision(v => v + 1) }
+  const pagination = <nav className="accounts-pagination" aria-label={`Páginas de cuentas, página actual ${page}`}>
+        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página anterior" title="Página anterior" disabled={page === 1 || saving} onClick={() => setPage(v => v - 1)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        </button>
+        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página siguiente" title="Página siguiente" disabled={!data?.hayMas || saving} onClick={() => setPage(v => v + 1)}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+        </button>
+      </nav>
   return <section className="accounts-panel" aria-label="Cuentas">
 
     <div className="accounts-totals">
@@ -117,15 +125,9 @@ export function AccountsPage() {
             <span className="accounts-mobile-date">{date.format(new Date(a.fecha))}</span>
           </div>
         </li>)}
-      </ul>}</div>}
-      <nav className="accounts-pagination" aria-label={`Páginas de cuentas, página actual ${page}`}>
-        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página anterior" title="Página anterior" disabled={page === 1 || saving} onClick={() => setPage(v => v - 1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-        </button>
-        <button className="icon-btn icon-btn-outline" type="button" aria-label="Página siguiente" title="Página siguiente" disabled={!data.hayMas || saving} onClick={() => setPage(v => v + 1)}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-        </button>
-      </nav>
+      </ul>}{!desktopView && pagination}</div>}
+      {/* PC: las páginas van debajo de la tabla. Teléfono: van dentro de la lista, después de la última tarjeta. */}
+      {(desktopView || data.items.length === 0) && pagination}
     </>}
     {selected && type === 'cobrar' && <SalePaymentForm key={selected.id} sale={{ id_ventas: selected.id, cliente: selected.nombre, usuario: selected.usuario, subtotal: selected.subtotal, descuento: selected.descuento,
       total: selected.total, ganancia_total: selected.ganancia ?? undefined, saldo_pendiente: selected.saldo, estado: 'Pendiente', fecha_venta: selected.fecha }} onClose={() => setSelected(null)} onPaid={paid} onSaving={setSaving} />}

@@ -434,3 +434,35 @@
   .purchases-page .purchase-editor-panel .purchase-entry-cards tr:focus-within input:not(:disabled) { background: var(--surface); }
   .purchases-page .purchase-editor-panel .purchase-entry-cards td input:disabled { background: var(--color-bg-subtle); }
 }
+
+/* Barra azul de Compras (teléfono), igual que Caja y Pedidos: ☰, título «Compras» y campana en blanco.
+   .staff-shell doble: en el paquete de producción StaffLayout.css va después y la pone blanca. */
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-purchases .staff-header { background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-purchases .staff-header .staff-page-heading h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; letter-spacing: 0; color: #ffffff; }
+  .staff-shell.staff-shell-purchases .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-purchases .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-purchases .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}
+
+/* Teléfono: el botón + flotante tapaba la última compra. Se quita el espacio gris fijo de 80px de abajo de la página
+   (no se desplazaba y tapaba las tarjetas) y el espacio va dentro de la lista, para que la última tarjeta suba por encima del botón. */
+@media (max-width: 800px) {
+  .staff-shell-purchases .purchases-page:not(.purchases-page-editing) { padding-bottom: 0; }
+  .purchases-page:not(.purchases-page-editing) .purchase-history-panel > .purchase-mobile-history { padding-bottom: calc(56px + var(--space-6) + var(--space-4)); }
+}
+
+/* Registrar compra, datos del proveedor (teléfono): sin tarjeta ni fondo blanco propio; los campos quedan
+   directamente sobre el fondo de la página, como los datos del cliente en Nueva venta. */
+@media (max-width: 800px) {
+  .purchases-page .purchase-editor-panel .purchase-supplier-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+}
+
+/* Registrar compra, agregar productos (teléfono): sin el fondo blanco que lo hacía ver como una tarjeta;
+   queda sobre el fondo de la página. Cada producto agregado sigue como tarjeta blanca, como en el carrito de Nueva venta. */
+@media (max-width: 800px) {
+  .purchases-page .purchase-step-products .purchase-mobile-cart,
+  .purchases-page .purchase-step-products .purchase-cart-header,
+  .purchases-page .purchase-step-products .purchase-cart-top { background: transparent; }
+  .purchases-page .purchase-step-products .purchase-cart-card { background: var(--color-surface); }
+}
