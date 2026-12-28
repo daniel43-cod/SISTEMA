@@ -5,6 +5,7 @@ import { clearSaleDraft, loadSaleDraft, saveSaleDraft } from '../utils/saleDraft
 import type { SurtidoCatalogSelection } from '../../public-catalog/types/product'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { useAuth } from '../../auth'
 import { ApiError } from '../../../shared/api/ApiError'
 import { RefreshButton } from '../../../shared/ui/RefreshButton'
@@ -36,10 +37,12 @@ function formatSalePhone(value: string): string {
   return digits.length > 4 ? digits.slice(0, 4) + ' ' + digits.slice(4) : digits
 }
 
-export function SalesPage({ order, onCancelOrder, onOrderConfirmed, searchTarget }: {
+export function SalesPage({ order, onCancelOrder, onOrderConfirmed, searchTarget, titleTarget }: {
   order?: OrderDetail; onCancelOrder?: () => void; onOrderConfirmed?: () => void
-  /** Hueco de la cabecera (teléfono): el buscador del carrito va a la par del botón de menú. */
+  /** Hueco de la cabecera (teléfono): el buscador del carrito va debajo del título. */
   searchTarget?: HTMLDivElement | null
+  /** Hueco de la cabecera (teléfono): título «Nueva venta» a la par del botón de menú. */
+  titleTarget?: HTMLDivElement | null
 } = {}) {
   const seeded = useRef(false)
   const paymentDialogRef = useRef<HTMLDialogElement>(null)
@@ -540,6 +543,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed, searchTarget
       </div>
     </dialog>
     <section className="sales-card" aria-labelledby="sale-title">
+      {titleTarget && createPortal(<p className="sales-header-title" aria-hidden="true">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</p>, titleTarget)}
       <div className="sales-heading"><h2 id="sale-title">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</h2>
         {!customerStep && <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
           disabled={pending} onClick={showCustomerStep}>Ver cliente</Button>}

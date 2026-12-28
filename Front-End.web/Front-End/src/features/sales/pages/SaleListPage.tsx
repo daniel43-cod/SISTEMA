@@ -197,9 +197,14 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
   </svg>
   const mobileToolbar = (
 <div className="sale-mobile-toolbar">
-        <h2>Ventas</h2>
-        <button type="button" className="sale-mobile-icon" aria-label="Buscar ventas en esta página" aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen(value => !value)}>
-          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /></svg>
+        {/* El buscador se abre en la barra, en lugar del título; la lupa pasa a ×, que cierra y borra lo escrito. */}
+        {mobileSearchOpen
+          ? <label className="sale-mobile-search-bar"><span className="sr-only">Buscar en esta página</span><input type="search" autoFocus placeholder="Cliente, número o responsable" value={mobileSearch} onChange={event => setMobileSearch(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); setMobileSearchOpen(false); setMobileSearch('') } }} /></label>
+          : <h2>Ventas</h2>}
+        <button type="button" className={mobileSearchOpen ? 'sale-mobile-icon sale-mobile-search-close' : 'sale-mobile-icon'} aria-label={mobileSearchOpen ? 'Cerrar búsqueda' : 'Buscar ventas en esta página'} aria-expanded={mobileSearchOpen} onClick={() => { if (mobileSearchOpen) setMobileSearch(''); setMobileSearchOpen(value => !value) }}>
+          {mobileSearchOpen
+            ? <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            : <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /></svg>}
         </button>
         {isAdmin && <button type="button" className="sale-mobile-icon sale-mobile-user-filter" aria-label="Filtrar ventas por usuario y fecha" aria-expanded={mobileFiltersOpen} onClick={() => setMobileFiltersOpen(value => !value)}>
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 5h18M6 11h12M9 17h6" /></svg>
@@ -275,7 +280,6 @@ export function SaleListPage({ toolbarTarget }: { toolbarTarget?: HTMLDivElement
       </div>
 
       {toolbarTarget ? createPortal(mobileToolbar, toolbarTarget) : mobileToolbar}
-      {mobileSearchOpen && <label className="sale-mobile-search">Buscar en esta página<input type="search" autoFocus placeholder="Cliente, número de venta o responsable" value={mobileSearch} onChange={event => setMobileSearch(event.target.value)} /></label>}
       {isAdmin && mobileFiltersOpen && !desktopView && createPortal(<dialog ref={mobileFiltersDialog} className="sales-page sale-list-view sale-mobile-filter-dialog" aria-label="Filtros de ventas" onCancel={event => { event.preventDefault(); setMobileFiltersOpen(false) }}><div className="sale-mobile-filters" onKeyDown={event => {
         if (event.key === 'Escape') { setMobileFiltersOpen(false); document.querySelector<HTMLButtonElement>('.sale-mobile-user-filter')?.focus() }
       }}>

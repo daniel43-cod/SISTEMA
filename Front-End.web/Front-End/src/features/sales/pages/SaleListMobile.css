@@ -53,3 +53,20 @@
   .sale-list-view .sale-page-arrow-desktop { display: none; }
   .sale-list-view .sale-page-arrow-mobile { display: inline; font-size: var(--font-xl); line-height: 1; }
 }
+
+/* Buscador dentro de la barra azul, en el lugar del título «Ventas». */
+.sale-mobile-search-bar { display: none; }
+@media (max-width: 800px) {
+  .sale-mobile-toolbar .sale-mobile-search-bar { display: block; flex: 1; min-width: 0; margin: 0; }
+  .sales-page .sale-mobile-toolbar .sale-mobile-search-bar > input,
+  .staff-header .sale-mobile-toolbar .sale-mobile-search-bar > input { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); font-size: var(--font-md); }
+  .staff-header .sale-mobile-toolbar .sale-mobile-search-bar > input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0; }
+  .staff-header .sale-mobile-toolbar .sale-mobile-search-bar > input::-webkit-search-cancel-button { -webkit-appearance: none; }
+}
+
+/* La × queda encima del buscador, al final del campo blanco (como el escáner en el carrito). */
+@media (max-width: 800px) {
+  .staff-header .sale-mobile-toolbar .sale-mobile-search-bar > input { padding-right: 48px; }
+  .staff-shell-sale-list .staff-header .sale-mobile-toolbar button.sale-mobile-icon.sale-mobile-search-close { position: relative; z-index: 1; width: 40px; min-height: 40px; height: 40px; margin-left: calc(-44px - var(--space-3)); margin-right: 4px; color: var(--color-primary); }
+  .staff-shell-sale-list .staff-header .sale-mobile-toolbar button.sale-mobile-icon.sale-mobile-search-close:focus-visible { outline-color: var(--color-primary); outline-offset: -2px; }
+}

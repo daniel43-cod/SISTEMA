@@ -271,3 +271,11 @@
   .staff-shell:is(.staff-shell-sales, .staff-shell-orders, .staff-shell-reports, .staff-shell-users, .staff-shell-accounts, .staff-shell-clients) .staff-header { display: none; }
   .staff-shell:is(.staff-shell-sales, .staff-shell-orders, .staff-shell-reports, .staff-shell-users, .staff-shell-accounts, .staff-shell-clients) .staff-content { padding-top: var(--page-gutter); }
 }
+
+/* Teléfono: el menú abierto cubre también la barra de arriba; tocar el fondo oscuro lo cierra. */
+.staff-menu-backdrop { display: none; }
+@media (max-width: 800px) {
+  .staff-shell .staff-sidebar { top: 0; max-height: 100dvh; z-index: 45; }
+  .staff-shell .staff-menu.is-open { max-height: calc(100dvh - var(--staff-mobile-nav-height)); }
+  .staff-menu-backdrop { display: block; position: fixed; inset: 0; z-index: 44; background: #0f172a66; }
+}

@@ -72,6 +72,7 @@ export function StaffLayout() {
   const [cashHeaderTarget, setCashHeaderTarget] = useState<HTMLDivElement | null>(null)
   const [saleToolbarTarget, setSaleToolbarTarget] = useState<HTMLDivElement | null>(null)
   const [salesSearchTarget, setSalesSearchTarget] = useState<HTMLDivElement | null>(null)
+  const [salesTitleTarget, setSalesTitleTarget] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!accountOpen) return
@@ -147,6 +148,8 @@ export function StaffLayout() {
   return (
     <div className={`staff-shell ${current.id === 'listado-ventas' ? 'staff-shell-sale-list ' : ''}${current.id === 'caja' ? 'staff-shell-cash ' : current.id === 'ventas' ? 'staff-shell-sales ' : ''}${current.id === 'productos' ? 'staff-shell-products' : current.id === 'inventario' ? 'staff-shell-inventory' : current.id === 'compras' ? 'staff-shell-purchases' : current.id === 'pedidos' ? 'staff-shell-orders' : current.id === 'usuarios' ? 'staff-shell-users' : current.id === 'reportes' ? 'staff-shell-reports' : current.id === 'gastos' ? 'staff-shell-expenses' : current.id === 'cuentas' ? 'staff-shell-accounts' : current.id === 'clientes' ? 'staff-shell-clients' : ''}`}>
       <a className="staff-skip" href="#staff-content">Ir al contenido</a>
+      {/* Teléfono: tocar fuera del menú abierto lo cierra. */}
+      {!desktop && menuOpen && <div className="staff-menu-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />}
       <aside className="staff-sidebar">
         <div className="staff-brand">
           <img src={`${import.meta.env.BASE_URL}icono_principal.jpeg`} width="42" height="42" alt="" />
@@ -189,6 +192,7 @@ export function StaffLayout() {
           </div>}
           {current.id === 'listado-ventas' && <div className="staff-sale-mobile-toolbar" ref={setSaleToolbarTarget} />}
           {current.id === 'caja' && <div className="cash-header-data" ref={setCashHeaderTarget} />}
+          {current.id === 'ventas' && <div className="staff-sales-title" ref={setSalesTitleTarget} />}
           {current.id === 'ventas' && <div className="staff-sales-search" ref={setSalesSearchTarget} hidden={menuOpen} />}
           <div id="staff-inventory-search" hidden={current.id !== 'inventario' || menuOpen} />
           <div id="staff-product-search" hidden={current.id !== 'productos' || menuOpen} />
@@ -198,7 +202,7 @@ export function StaffLayout() {
 
           {items.filter(item => visited.includes(item.id) || item.id === current.id).map(item => (
             <Activity key={session.user.id + ':' + session.user.role + ':' + item.id} mode={item.id === current.id ? 'visible' : 'hidden'}>
-              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} searchTarget={desktop ? null : salesSearchTarget} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
+              {item.id === 'clientes' ? <ClientsPage key={session.user.id} onOpenAccounts={() => selectSection('cuentas')} /> : item.id === 'cuentas' ? <AccountsPage key={session.user.id} /> : item.id === 'reportes' ? <ReportsPage key={session.user.id} /> : item.id === 'pedidos' ? <OrdersPage key={session.user.id} /> : item.id === 'listado-ventas' ? <SaleListPage key={session.user.id} toolbarTarget={saleToolbarTarget} /> : item.id === 'ventas' ? <SalesPage key={session.user.id} searchTarget={desktop ? null : salesSearchTarget} titleTarget={desktop ? null : salesTitleTarget} /> : item.id === 'usuarios' ? <UsersPage key={session.user.id} /> : item.id === 'inventario' ? <InventoryPage key={session.user.id} searchRequest={inventorySearch} /> : item.id === 'productos' ? <ProductsPage editRequest={productEdit} onEditClosed={() => setProductEdit(null)} /> : item.id === 'caja' ? <CashPage key={session.user.id} onOpenChange={setCashOpen} headerTarget={cashHeaderTarget} onAddExpense={() => { setExpenseCreateRequest(value => value + 1); selectSection('gastos') }} /> : item.id === 'compras' ? <PurchasesPage key={session.user.id} /> : item.id === 'gastos' ? <ExpensesPage key={session.user.id} createRequest={expenseCreateRequest} /> : <section className="staff-empty" aria-labelledby="staff-empty-title">
             <span className="staff-empty-icon"><NavigationIcon section={item.id} /></span>
             <h2 id="staff-empty-title">{item.label} estará disponible próximamente</h2>
             <p>Por ahora, las operaciones de esta sección aún no están habilitadas.</p>

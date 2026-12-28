@@ -11,11 +11,20 @@
      .staff-sales-search de StaffLayout; sin carrito (datos del cliente) la cabecera queda como siempre. */
   .staff-sales-search:not(:has(.sales-cart-search)) { display: none; }
   .staff-sales-search { min-width: 0; }
+  /* Barra azul en todos los pasos con ☰, título «Nueva venta» y campana, todo en blanco. */
+  /* .staff-shell doble: StaffLayout.css se carga después y pone la cabecera de ventas en blanco. */
+  .staff-shell.staff-shell-sales .staff-header { border-bottom: 0; box-shadow: none; background: var(--color-primary); color: #ffffff; }
+  .staff-shell-sales .staff-header .staff-menu-toggle { color: #ffffff; }
+  .staff-shell-sales .staff-header .staff-menu-toggle:focus-visible { outline-color: #ffffff; }
+  .staff-sales-title { display: flex; align-items: center; min-width: 0; }
+  .staff-sales-title .sales-header-title { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; color: #ffffff; }
+  /* Carrito: dos filas. Azul solo en la del título (☰ + «Nueva venta»); el buscador va debajo, sobre el fondo de la página. */
   .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) {
-    grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2);
-    padding-inline: var(--space-2) var(--space-3); border-bottom: 0; box-shadow: none; background: var(--color-primary); color: #ffffff;
+    display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: 60px auto; align-items: center; column-gap: var(--space-2); row-gap: var(--space-3);
+    height: auto; padding: 0 var(--space-3) var(--space-3);
+    background: linear-gradient(to bottom, var(--color-primary) 0 60px, var(--color-bg) 60px);
   }
-  .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) .staff-menu-toggle { color: #ffffff; }
+  .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) .staff-sales-search { grid-column: 1 / -1; }
   /* En el carrito no va la campana de avisos: el buscador usa ese espacio. */
   .staff-shell-sales .staff-header:has(.staff-sales-search .sales-cart-search) .cost-bell { display: none; }
   .staff-sales-search .sales-cart-search { position: relative; margin: 0; padding: 0; background: transparent; }
@@ -23,14 +32,16 @@
   /* Buscador blanco (en la cabecera, o arriba del carrito al preparar un pedido). */
   :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input { flex: 1; width: auto; min-width: 0; min-height: 48px; padding: 0 52px 0 14px; border: 0; border-radius: var(--radius-card); background: var(--color-surface); font-size: var(--font-md); color: var(--color-text); }
   .sales-page .sales-cart-open .sales-cart-search > input { border: 1px solid var(--color-border-input); }
+  /* Fuera del azul el buscador también lleva borde. */
+  .staff-shell-sales .staff-sales-search .sales-cart-search > input { border: 1px solid var(--color-border-input); }
   :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 0; }
   /* Escanear: dentro del buscador, al extremo derecho (margen negativo: se monta sobre el campo).
      Desaparece mientras hay texto escrito y vuelve al borrarlo. */
   :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > .sales-cart-scan { position: relative; z-index: 1; flex: none; width: 40px; height: 40px; margin: 0 4px 0 calc(-44px - var(--space-2)); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-primary); }
   :is(.sales-page .sales-cart-open, .staff-sales-search) .sales-cart-search > input:not(:placeholder-shown) ~ .sales-cart-scan { display: none; }
-  /* Presentaciones visibles: botón blanco semitransparente sobre la cabecera azul. */
-  .staff-sales-search .sales-presentation-cart > summary { display: grid; place-items: center; width: 44px; height: 48px; min-height: 0; padding: 0; border: 0; border-radius: var(--radius-card); background: rgb(255 255 255 / .14); color: #ffffff; list-style: none; cursor: pointer; }
-  .staff-sales-search .sales-presentation-cart[open] > summary { background: var(--color-surface); color: var(--color-primary); }
+  /* Presentaciones visibles: botón con borde, a la par del buscador (ya fuera del azul). */
+  .staff-sales-search .sales-presentation-cart > summary { display: grid; place-items: center; width: 44px; height: 48px; min-height: 0; padding: 0; border: 1px solid var(--color-border-input); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-primary); list-style: none; cursor: pointer; }
+  .staff-sales-search .sales-presentation-cart[open] > summary { border-color: var(--color-primary-border); background: var(--color-primary-soft); color: var(--color-primary); }
   .staff-sales-search .sales-presentation-cart > fieldset { color: var(--color-text); }
 
 
