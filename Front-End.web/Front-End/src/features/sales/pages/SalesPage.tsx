@@ -21,6 +21,7 @@ import type { SaleDraft, SaleOption } from '../utils/saleSearch'
 import { cashCents, saleLineTotal, saleTotals } from '../utils/saleValidation'
 import type { SaleLine, SaleProduct } from '../utils/saleValidation'
 import './SalesPage.css'
+import './SaleCustomerMobile.css'
 import type { OrderDetail } from '../../orders/api/ordersApi'
 import { confirmOrderSale } from '../../orders/api/ordersApi'
 import { createOperationId } from '../utils/operationId'
@@ -498,8 +499,10 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
           </fieldset>
   )
   const customerStep = !mobileCartVisible && mobileProductKey === null && !order
-  const presentationPreferences = (className: string) => <details className={`sales-presentation-preferences ${className}`}>
-    <summary>Presentaciones visibles</summary>
+  const presentationPreferences = (className: string, compact = false) => <details className={`sales-presentation-preferences ${className}`}>
+    <summary title={compact ? 'Presentaciones visibles' : undefined}>{compact
+      ? <><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg><span className="sr-only">Presentaciones visibles</span></>
+      : 'Presentaciones visibles'}</summary>
     <fieldset>
       <legend>Mostrar al agregar productos</legend>
       {presentationNames.map(name => <label key={name}>
@@ -527,8 +530,6 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
     </dialog>
     <section className="sales-card" aria-labelledby="sale-title">
       <div className="sales-heading"><h2 id="sale-title">{order ? 'Preparar venta del pedido' : 'Nueva venta'}</h2>
-        {/* En los datos del cliente (teléfono), en lugar de "Ver cliente" va "Presentaciones visibles". */}
-        {customerStep && presentationNames.length > 0 && presentationPreferences('sales-presentation-heading')}
         {!customerStep && <Button variant="text" size="sm" className="sales-mobile-customer-heading" aria-controls={customerFieldsId}
           disabled={pending} onClick={() => {
             setMobileCartVisible(false)
@@ -545,7 +546,8 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
       {loading && <p role="status">Cargando catálogo y clientes…</p>}
       {loadError && <p className="sales-error" role="alert">{loadError}</p>}
       {draftNotice && <p role="status">{draftNotice}</p>}
-      {!order && presentationNames.length > 0 && presentationPreferences(customerStep ? 'sales-presentation-body-step' : '')}
+      {/* PC: debajo del título. Teléfono: a la par del buscador del carrito (ver MobileSaleCart). */}
+      {!order && presentationNames.length > 0 && presentationPreferences('sales-presentation-body-step')}
       {error && <p className="sales-error" role="alert">{error}</p>}
       <form id={saleFormId} onSubmit={submit} onInvalidCapture={event => {
         if (!order && !customerId && !name.trim() && event.target instanceof HTMLInputElement &&
@@ -571,6 +573,7 @@ export function SalesPage({ order, onCancelOrder, onOrderConfirmed }: {
             <MobileSaleCart rows={rows} options={options} isPresentationVisible={isPresentationVisible} token={token ?? ''} disabled={blocked} onConfigureSurtido={openSurtido}
               onOpenCatalog={() => setCatalogOpen(true)} onChoose={chooseCartProduct}
               onQuantity={changeCartQuantity} onRemove={removeRow} onDiscount={changeCartDiscount}
+              searchAction={!order && presentationNames.length > 0 ? presentationPreferences('sales-presentation-cart', true) : undefined}
               />
 
           </div>

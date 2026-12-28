@@ -10,6 +10,12 @@ type Props = {
   onNameChange: (value: string) => void; onPending: (pending: boolean) => void; onUnauthorized: () => void; onFailure: () => void
 }
 
+/** Iniciales para el círculo de cada cliente en la lista del teléfono (solo presentación). */
+function initials(name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  return words.slice(0, 2).map(word => word[0]).join('').toLocaleUpperCase() || '?'
+}
+
 export function SaleCustomerPicker({ customers, token, disabled, value, formId, onSelect, onNext, onNameChange, onPending, onUnauthorized, onFailure }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -74,7 +80,8 @@ export function SaleCustomerPicker({ customers, token, disabled, value, formId, 
     {expanded && <ul ref={list} id={listId} role="listbox" className="sale-customer-options" aria-label="Clientes encontrados">
       {matches.map((customer, i) => <li key={customer.id_cliente} id={`${listId}-${customer.id_cliente}`} role="option"
         aria-selected={i === index} onMouseEnter={() => setActive(i)} onMouseDown={event => event.preventDefault()}
-        onClick={() => void choose(customer)}>{customer.nombre}<small>#{customer.id_cliente}</small></li>)}
+        onClick={() => void choose(customer)}><span className="sale-customer-avatar" aria-hidden="true">{initials(customer.nombre)}</span>
+        <span className="sale-customer-option-name">{customer.nombre}</span><small>#{customer.id_cliente}</small></li>)}
     </ul>}
     {pending && <p role="status">Cargando datos del cliente…</p>}
     {error && <p className="sales-error" role="alert">{error}</p>}

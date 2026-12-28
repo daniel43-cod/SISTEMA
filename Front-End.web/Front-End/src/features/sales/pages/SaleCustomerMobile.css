@@ -1,0 +1,60 @@
+/* Nueva venta en el teléfono: paso de datos del cliente (rediseño móvil).
+   Solo estilos: la lógica sigue en SalesPage y SaleCustomerPicker. La PC no usa estas reglas. */
+.sale-customer-avatar { display: none; }
+
+@media (max-width: 800px) {
+  /* Sin panel exterior: las tarjetas van directo sobre el fondo de la página. */
+  .staff-shell-sales .staff-content .sales-card:has(.sales-customer-step) { border: 0; border-radius: 0; background: transparent; box-shadow: none; padding: 0; }
+  /* El total ya está en la barra de abajo: sin el resumen de arriba (ni el espacio que le reservaba la cabecera). */
+  .sales-page .sales-fields:has(.sales-customer-step) > .sales-mobile-summary { display: none; }
+  .sales-page .sales-card:has(.sales-customer-step) > .sales-heading { min-height: 0; margin: 0; padding-right: 0; }
+  .staff-shell-sales .sales-customer-step { background: transparent; padding: 12px 0 calc(112px + env(safe-area-inset-bottom)); }
+  .sales-page .sales-customer-step > .sales-customer-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; padding: 0; border: 0; }
+
+  /* Secciones Datos personales y Contacto, sin tarjeta: solo el título y los campos. */
+  .sales-customer-step .sales-customer-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .sales-customer-step .sales-customer-group > h3 { display: block; grid-column: 1 / -1; margin: 0; font-size: var(--font-xs); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--color-text-secondary); }
+
+  /* Etiqueta arriba ("Teléfono · opcional") y campo debajo, a todo el ancho. */
+  .sales-customer-step .sales-customer-group label { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-1); min-width: 0; font-size: var(--font-sm); font-weight: 600; color: var(--color-text-secondary); }
+  .sales-customer-step .sales-customer-optional { display: inline; font-weight: 400; color: var(--color-text-muted); }
+  .sales-customer-step .sales-customer-optional::before { content: '· '; }
+  .sales-page .sales-customer-step .sales-customer-group input {
+    flex: 1 0 100%; box-sizing: border-box; min-width: 0; min-height: 48px; margin: 0; padding: 0 14px;
+    border: 1px solid var(--color-border-input); border-radius: var(--radius-card); background: var(--color-surface);
+    font-size: var(--font-md); font-weight: 400; color: var(--color-text);
+  }
+  /* La etiqueta ya dice si es opcional: el texto de ayuda dentro del campo sobra y se corta en los campos angostos. */
+  .sales-page .sales-customer-step .sales-customer-group input::placeholder { color: transparent; }
+  .sales-page .sales-customer-step .sales-customer-group input:focus-visible { outline: 0; border-color: var(--color-primary); box-shadow: 0 0 0 1px var(--color-primary); }
+  .sales-page .sales-customer-step .sales-customer-group input:disabled { background: var(--color-bg-subtle); color: var(--color-text-secondary); }
+  .sales-page .sales-customer-step .sale-customer-search input { min-height: 52px; }
+  .sales-customer-step .sale-customer-search { display: block; }
+  .sales-customer-step .sale-customer-search > label { width: 100%; }
+  .sales-customer-step .sale-customer-picker { min-width: 0; }
+  .sales-customer-step .sale-customer-picker > p { margin: var(--space-2) 0 0; font-size: var(--font-sm); }
+
+  /* Clientes encontrados: lista dentro de la tarjeta, con iniciales. */
+  .sales-customer-step .sale-customer-options { position: static; max-height: 264px; margin: var(--space-2) 0 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); box-shadow: none; overflow-y: auto; overscroll-behavior: contain; }
+  .sales-customer-step .sale-customer-options li { justify-content: flex-start; gap: var(--space-3); min-height: 60px; padding: 10px 14px; border-bottom: 1px solid var(--color-bg-subtle); font-size: var(--font-md); font-weight: 600; color: var(--color-text); }
+  .sales-customer-step .sale-customer-options li:last-child { border-bottom: 0; }
+  .sales-customer-step .sale-customer-options li[aria-selected="true"] { background: var(--color-primary-soft); color: var(--color-primary); box-shadow: none; }
+  .sales-customer-step .sale-customer-avatar { display: flex; flex: none; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: var(--radius-pill); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--font-sm); font-weight: 700; }
+  .sales-customer-step .sale-customer-options li[aria-selected="true"] .sale-customer-avatar { background: var(--color-surface); }
+  .sales-customer-step .sale-customer-option-name { flex: 1; min-width: 0; }
+  .sales-customer-step .sale-customer-options small { font-size: var(--font-xs); font-weight: 500; }
+
+  /* Contacto: sin título; Teléfono y Dirección en la misma fila; el Correo abajo, a todo el ancho. */
+  .sales-customer-step .sales-customer-contact > h3 { display: none; }
+  .sales-customer-step .sales-customer-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
+  .sales-customer-step .sales-customer-contact > label:nth-of-type(2) { grid-column: 1 / -1; order: 1; }
+
+  .sales-page .sales-customer-step .sales-add-product, .sales-page .sales-customer-step .sales-mobile-return-cart { display: none; }
+
+  /* Barra fija de abajo: solo el botón "Continuar a productos". */
+  .sales-customer-continue { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-4); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .sales-customer-continue > div { display: none; } /* Sin total: solo el botón. */
+  .sales-page .sales-customer-continue > button,
+  .sales-page .sales-customer-continue > button.btn { flex: 1; min-height: 52px; border-radius: var(--radius-card); font-size: var(--font-md); font-weight: 600; }
+  .sales-customer-continue > button > span { font-size: var(--font-lg); }
+}

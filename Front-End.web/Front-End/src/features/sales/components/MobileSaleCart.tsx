@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { SaleSurtidoBreakdown } from './SaleSurtidoBreakdown'
 import { findBarcode } from '../api/salesApi'
@@ -17,8 +18,10 @@ type Props = {
   onOpenCatalog: () => void
   onConfigureSurtido: (option: SaleOption) => void
   onRemove: (key: number) => void; onDiscount: (key: number, value: string) => void
+  /** Control extra a la par del buscador (p. ej. "Presentaciones visibles"). */
+  searchAction?: ReactNode
 }
-export function MobileSaleCart({ rows, options, isPresentationVisible, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido }: Props) {
+export function MobileSaleCart({ rows, options, isPresentationVisible, token, disabled, onChoose, onQuantity, onRemove, onDiscount, onOpenCatalog, onConfigureSurtido, searchAction }: Props) {
   const [query, setQuery] = useState('')
   const [editor, setEditor] = useState<{ option: SaleOption; quantity: string; discount: string } | null>(null)
   const quantityInput = useRef<HTMLInputElement>(null)
@@ -130,6 +133,7 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
         setQuery(code); setBarcodeOptions(null); setActive(0); setError('')
         void searchCode(code)
       }} />}
+      {searchAction}
       {visible && <ul id={`${id}-matches`} className="sales-cart-matches" role="listbox" aria-label="Productos y presentaciones">
         {matches.map((option, i) => <li key={option.presentation.id_producto_presentacion} id={`${id}-option-${i}`}
           role="option" aria-selected={i === index} onPointerDown={event => event.preventDefault()} onClick={() => choose(option)}>

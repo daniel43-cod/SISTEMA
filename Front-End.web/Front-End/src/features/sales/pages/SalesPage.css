@@ -316,36 +316,7 @@
 /* Las agrupaciones conservan la distribución actual en escritorio. */
 .sales-customer-group { display: contents; }
 .sales-customer-group > h3, .sales-customer-optional, .sales-customer-continue { display: none; }
-@media (max-width: 800px) {
-  .staff-shell-sales .sales-customer-step { background: var(--color-bg); padding: 12px 8px calc(100px + env(safe-area-inset-bottom)); }
-  .sales-page .sales-customer-step > .sales-customer-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); border: 0; padding: 0; }
-  .sales-customer-step .sales-customer-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 20px; background: #fff; }
-  .sales-customer-step .sales-customer-group > h3 { display: block; margin: 0 0 2px; font-size: var(--font-xs); letter-spacing: .04em; text-transform: uppercase; color: var(--color-text-muted); }
-  .sales-customer-step .sales-customer-group label { position: relative; display: grid; gap: var(--space-2); font-size: var(--font-md); font-weight: 500; color: var(--color-text); }
-  .sales-customer-step .sales-customer-optional { display: block; position: absolute; top: 0; right: 0; font-size: var(--font-xs); font-weight: 400; color: var(--color-text-muted); }
-  .sales-customer-step .sale-customer-search label::after { content: 'obligatorio'; position: absolute; top: 0; right: 0; font-size: var(--font-xs); font-weight: 400; color: var(--color-text-muted); }
-  .sales-page .sales-customer-step .sales-customer-group input { min-height: 54px; padding: 14px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-card); font-size: var(--font-md); background: #fff; }
-  .sales-customer-step .sale-customer-search { display: block; }
-  .sales-customer-step .sale-customer-search > label { width: 100%; }
-  .sales-customer-step .sale-customer-picker { min-width: 0; }
-  .sales-customer-step .sales-customer-documents { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
-  .sales-customer-step .sales-customer-documents > h3 { grid-column: 1 / -1; }
-  .sales-customer-step .sales-customer-documents label { padding-top: 18px; }
-  .sales-customer-step .sales-customer-documents .sales-customer-optional { top: 0; }
-  /* Contacto: Teléfono y Dirección en la misma fila; el Correo abajo, a todo el ancho. */
-  .sales-customer-step .sales-customer-contact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); }
-  .sales-customer-step .sales-customer-contact > h3 { grid-column: 1 / -1; }
-  .sales-customer-step .sales-customer-contact > label { padding-top: 18px; }
-  .sales-customer-step .sales-customer-contact > label:nth-of-type(2) { grid-column: 1 / -1; order: 1; }
-  .sales-page .sales-customer-step .sales-add-product, .sales-page .sales-customer-step .sales-mobile-return-cart { display: none; }
-  .sales-customer-continue { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-4); padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: #fff; }
-  .sales-customer-continue > div { display: grid; gap: var(--space-1); min-width: 78px; }
-  .sales-customer-continue > div > span { font-size: var(--font-xs); color: var(--color-text-muted); }
-  .sales-customer-continue strong { font-size: var(--font-lg); }
-  .sales-page .sales-customer-continue > button:where(:not(.btn)) { flex: 1; }
-  .sales-page .sales-customer-continue > button.btn { flex: 1; }
-  .sales-customer-continue > button > span { font-size: var(--font-xl); }
-}
+/* Paso de datos del cliente en el teléfono: SaleCustomerMobile.css. */
 
 @media (max-width: 800px) {
   .sales-mobile-summary { gap: var(--space-2); max-width: calc(100% - 122px); }
@@ -361,13 +332,15 @@
   .sales-cart-title-row h3 { margin: 0; }
 }
 .sales-heading-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
-/* "Presentaciones visibles" en la cabecera: solo en el teléfono, en los datos del cliente (donde iba "Ver cliente"). */
-.sales-presentation-heading { display: none; }
+/* "Presentaciones visibles" en el teléfono: botón con ícono a la par del buscador del carrito.
+   La lista se abre debajo de la fila del buscador, alineada a la derecha. */
 @media (max-width: 800px) {
   .sales-presentation-body-step { display: none; }
-  .sales-presentation-heading { display: block; position: relative; }
-  .sales-presentation-heading summary { color: var(--color-primary); font-size: var(--font-sm); font-weight: 600; }
-  .sales-presentation-heading fieldset { position: absolute; top: 100%; left: 0; z-index: 30; width: min(20rem, calc(100vw - 32px)); padding: var(--space-3) var(--space-4);
+  .sales-presentation-cart { flex: none; }
+  .sales-page .sales-presentation-cart > summary { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); color: var(--color-primary); background: var(--color-surface); list-style: none; }
+  .sales-presentation-cart > summary::-webkit-details-marker { display: none; }
+  .sales-presentation-cart[open] > summary { border-color: var(--color-primary-border); background: var(--color-primary-soft); }
+  .sales-presentation-cart > fieldset { position: absolute; top: 100%; right: 0; z-index: 30; width: min(20rem, calc(100vw - 32px)); margin: 6px 0 0; padding: var(--space-3) var(--space-4); box-sizing: border-box;
     border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: 0 8px 24px rgb(15 23 42 / .15); }
 }
 .sales-presentation-preferences summary { min-height: 44px; padding: 11px 0; box-sizing: border-box; cursor: pointer; }
