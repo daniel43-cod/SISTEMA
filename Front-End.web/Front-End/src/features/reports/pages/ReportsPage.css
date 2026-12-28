@@ -115,3 +115,13 @@
 @media (max-width: 800px) {
   .daily-sales-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
 }
+
+/* Barra azul con el título «Reportes» (teléfono), igual que los demás módulos. En PC no se muestra. */
+.reports-mobile-title { display: none; }
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-reports .staff-header { justify-content: flex-start; background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-reports .reports-mobile-title { display: block; flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; color: #ffffff; }
+  .staff-shell.staff-shell-reports .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-reports .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-reports .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}

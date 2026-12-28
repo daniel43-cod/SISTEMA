@@ -186,6 +186,8 @@ export function StaffLayout() {
           {current.id === 'clientes' && <h1 className="clients-mobile-title">Clientes</h1>}
           {current.id === 'pedidos' && <h1 className="orders-mobile-title">Pedidos</h1>}
           {current.id === 'cuentas' && <h1 className="accounts-mobile-title">Cuentas</h1>}
+          {current.id === 'usuarios' && <h1 className="users-mobile-title">Usuarios</h1>}
+          {current.id === 'reportes' && <h1 className="reports-mobile-title">Reportes</h1>}
           {current.id !== 'ventas' && current.id !== 'inventario' && current.id !== 'listado-ventas' && current.id !== 'caja' && current.id !== 'pedidos' && current.id !== 'usuarios' && current.id !== 'reportes' && current.id !== 'cuentas' && current.id !== 'clientes' && <div className="staff-page-heading">
             <div>{current.id !== 'productos' && <span className="staff-eyebrow">{current.group}</span>}
               <div className="staff-title-row"><h1>{current.label}</h1></div>

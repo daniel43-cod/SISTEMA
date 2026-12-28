@@ -147,3 +147,13 @@
 .users-password-field input { box-sizing: border-box; width: 100%; padding-right: 52px; }
 .users-password-field .users-password-toggle { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--color-primary); cursor: pointer; }
 .users-password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -3px; border-radius: var(--radius-control); }
+
+/* Barra azul con el título «Usuarios» (teléfono), igual que los demás módulos. En PC no se muestra. */
+.users-mobile-title { display: none; }
+@media (max-width: 800px) {
+  .staff-shell.staff-shell-users .staff-header { justify-content: flex-start; background: var(--color-primary); border-bottom: 0; box-shadow: none; color: #ffffff; }
+  .staff-shell.staff-shell-users .users-mobile-title { display: block; flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-lg); font-weight: 700; color: #ffffff; }
+  .staff-shell.staff-shell-users .staff-header .staff-menu-toggle,
+  .staff-shell.staff-shell-users .staff-header .cost-bell { color: #ffffff; }
+  .staff-shell.staff-shell-users .staff-header :is(.staff-menu-toggle, .cost-bell):focus-visible { outline-color: #ffffff; }
+}
