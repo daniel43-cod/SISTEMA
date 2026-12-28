@@ -28,6 +28,8 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
   /** Fila cuyo campo de descuento está abierto (solo pantalla). */
   const [discountEditing, setDiscountEditing] = useState<number | null>(null)
   const [editor, setEditor] = useState<{ option: SaleOption; quantity: string; discount: string } | null>(null)
+  /** Ventana de cantidad: campo de descuento abierto (solo pantalla). */
+  const [editorDiscountOpen, setEditorDiscountOpen] = useState(false)
   const quantityInput = useRef<HTMLInputElement>(null)
   const searchInput = useRef<HTMLInputElement>(null)
   const editorDialog = useRef<HTMLDialogElement>(null)
@@ -41,7 +43,8 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
       const visibleTop = viewport?.offsetTop ?? 0
       dialog?.style.setProperty('--editor-visible-height', `${Math.max(1, height - 24)}px`)
       const dialogHeight = dialog?.getBoundingClientRect().height ?? 0
-      const top = visibleTop + Math.max(12, height - dialogHeight - 16)
+      // Hoja inferior: pegada al borde de abajo de lo visible (encima del teclado si está abierto).
+      const top = visibleTop + Math.max(12, height - dialogHeight)
       dialog?.style.setProperty('--editor-visible-top', `${top}px`)
     }
     positionEditor()
@@ -82,6 +85,7 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
     }
     const existing = rows.find(row => row.selection?.presentation.id_producto_presentacion === option.presentation.id_producto_presentacion)
     setEditor({ option, quantity: existing?.selection?.quantity ?? '', discount: existing?.selection?.discount ?? '0.00' })
+    setEditorDiscountOpen(false)
     request.current?.abort()
     setQuery(''); setOpen(false); setBarcodeOptions(null); setError(''); setPending(false)
   }
@@ -147,43 +151,71 @@ export function MobileSaleCart({ rows, options, isPresentationVisible, token, di
     </div>
   )
 
+  // Ventana de cantidad: total de la línea para el botón y si el producto ya está en el carrito (solo pantalla).
+  let editorTotal: number | null = null
+  if (editor) {
+    try { editorTotal = saleLineTotal({ product: editor.option.product, presentation: editor.option.presentation, quantity: editor.quantity, discount: editor.discount }) / 100 } catch { editorTotal = null }
+  }
+  const editorInCart = !!editor && rows.some(row => row.selection?.presentation.id_producto_presentacion === editor.option.presentation.id_producto_presentacion)
+  function closeEditor() { setEditor(null); setError(''); searchInput.current?.focus() }
+  function addFromEditor() {
+    if (!editor) return
+    try {
+      saleLineTotal({ product: editor.option.product, presentation: editor.option.presentation, quantity: editor.quantity, discount: editor.discount })
+      if (!onChoose(editor.option, editor.quantity, editor.discount)) { setError('No se pudo agregar el producto. Revisa las existencias y los importes.'); return }
+      setEditor(null); setError(''); searchInput.current?.focus()
+    } catch (failure) { setError((failure as Error).message); quantityInput.current?.focus() }
+  }
+
   return <div className="sales-mobile-cart">
     {searchTarget ? createPortal(searchBox, searchTarget) : searchBox}
     {pending && <p role="status">Buscando código…</p>}
     {error && <p role="alert" className="sales-error">{error}</p>}
     {query.trim() && !matches.length && !pending && <Button variant="secondary" disabled={disabled} onClick={() => void searchCode()}>Buscar código</Button>}
     {editor && createPortal(<dialog ref={editorDialog} className="sales-page sales-cart-editor-dialog" aria-labelledby={`${id}-editor-title`}
-      onCancel={event => { event.preventDefault(); setEditor(null); setError(''); searchInput.current?.focus() }}>
+      onCancel={event => { event.preventDefault(); closeEditor() }}>
       <fieldset className="sales-cart-product-editor" disabled={disabled} aria-labelledby={`${id}-editor-title`}>
-      <legend id={`${id}-editor-title`}>{editor.option.product.nombre}</legend>
-      <p>{editor.option.presentation.presentacion} · {money(editor.option.presentation.precio)} c/u</p>
+      {/* Hoja inferior: barrita, nombre con × para cerrar, presentación · precio · existencia. */}
+      <span className="sales-cart-editor-handle" aria-hidden="true" />
+      <div className="sales-cart-editor-heading">
+        <legend id={`${id}-editor-title`}>{editor.option.product.nombre}</legend>
+        <button type="button" className="sales-cart-editor-close" aria-label="Cerrar sin agregar" title="Cerrar" onClick={closeEditor}><span aria-hidden="true">×</span></button>
+      </div>
+      <p>{editor.option.presentation.presentacion} · {money(editor.option.presentation.precio)} c/u · Existencia: {editor.option.product.stock} uds</p>
       <div className="sales-cart-editor-fields">
-        <label>Cantidad
-          <input ref={quantityInput} type="number" inputMode="numeric" min="1" step="1" placeholder="Cantidad"
-            value={editor.quantity} onChange={event => { setEditor({ ...editor, quantity: event.target.value }); setError('') }}
-            onKeyDown={event => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                event.currentTarget.closest('fieldset')?.querySelector<HTMLInputElement>('[data-editor-discount]')?.focus()
-              }
-            }} />
-        </label>
-        <label>Descuento (Q)
-          <input data-editor-discount type="text" inputMode="decimal" placeholder="0.00" value={editor.discount}
+        <div className="sales-cart-editor-quantity">
+          <span className="sales-cart-editor-label" id={`${id}-editor-quantity`}>Cantidad</span>
+          <div className="sales-cart-quantity" role="group" aria-labelledby={`${id}-editor-quantity`}>
+            <button className="stepper-btn" type="button" aria-label="Reducir cantidad" disabled={(Number(editor.quantity) || 0) <= 1}
+              onClick={() => { setEditor({ ...editor, quantity: String(Math.max(1, (Number(editor.quantity) || 0) - 1)) }); setError('') }}>−</button>
+            <input ref={quantityInput} type="number" inputMode="numeric" min="1" step="1" placeholder="0" aria-labelledby={`${id}-editor-quantity`}
+              value={editor.quantity} onChange={event => { setEditor({ ...editor, quantity: event.target.value }); setError('') }}
+              onKeyDown={event => {
+                if (event.key === 'Enter') {
+                  event.preventDefault()
+                  // Con el descuento abierto, Enter pasa a ese campo; si no, agrega al carrito.
+                  const discountField = event.currentTarget.closest('fieldset')?.querySelector<HTMLInputElement>('[data-editor-discount]')
+                  if (discountField) discountField.focus(); else addFromEditor()
+                }
+              }} />
+            <button className="stepper-btn" type="button" aria-label="Aumentar cantidad"
+              onClick={() => { setEditor({ ...editor, quantity: String((Number(editor.quantity) || 0) + 1) }); setError('') }}>+</button>
+          </div>
+        </div>
+        {editorDiscountOpen ? <label className="sales-cart-editor-discount">Descuento (Q)
+          <input data-editor-discount type="text" inputMode="decimal" placeholder="0.00" value={editor.discount} autoFocus
             onChange={event => { setEditor({ ...editor, discount: event.target.value }); setError('') }}
-            onKeyDown={event => { if (event.key === 'Enter') event.preventDefault() }} />
-        </label>
+            onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); addFromEditor() } }} />
+        </label> : <button type="button" className={`sales-cart-discount-link${Number(editor.discount) > 0 ? ' has-discount' : ''}`}
+          onClick={() => setEditorDiscountOpen(true)}>
+          {Number(editor.discount) > 0 ? `Descuento ${money(Number(editor.discount))}` : 'Agregar descuento'}
+        </button>}
       </div>
       {error && <p role="alert" className="sales-error">{error}</p>}
       <div className="sales-cart-editor-actions">
-        <Button variant="secondary" onClick={() => { setEditor(null); setError(''); searchInput.current?.focus() }}>Cancelar</Button>
-        <Button variant="primary" onClick={() => {
-          try {
-            saleLineTotal({ product: editor.option.product, presentation: editor.option.presentation, quantity: editor.quantity, discount: editor.discount })
-            if (!onChoose(editor.option, editor.quantity, editor.discount)) { setError('No se pudo agregar el producto. Revisa las existencias y los importes.'); return }
-            setEditor(null); setError(''); searchInput.current?.focus()
-          } catch (failure) { setError((failure as Error).message); quantityInput.current?.focus() }
-        }}>Listo</Button>
+        <Button variant="primary" className="sales-cart-editor-add" onClick={addFromEditor}>
+          <span>{editorInCart ? 'Actualizar carrito' : 'Agregar al carrito'}</span>{editorTotal !== null && <span>{money(editorTotal)}</span>}
+        </Button>
       </div>
     </fieldset></dialog>, document.body)}
     <div className="sales-cart-title-row"><h3>Carrito ({selectedRows.length})</h3><Button variant="secondary" size="sm" className="sales-cart-catalog-button" disabled={disabled} onClick={onOpenCatalog}>Ver catálogo</Button></div>
